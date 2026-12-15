@@ -14,6 +14,9 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          persist-credentials: true
 
       - name: Set up Python 3.11
         uses: actions/setup-python@v5
@@ -29,8 +32,17 @@ jobs:
         run: python vcp_screener.py
 
       - name: Commit and push updated vcp_signals.json
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          git config --local user.email "github-actions[bot]@users.noreply.github.com"
-          git config --local user.name "github-actions[bot]"
-          git add vcp_signals.json
-          git diff --quiet && git diff --staged --quiet || (git commit -m "chore: update VCP screener signals" && git push)
+          test -f vcp_signals.json || { echo "ERROR: vcp_signals.json was not generated"; exit 1; }
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f vcp_signals.json
+          if git diff --staged --quiet; then
+            echo "No changes to vcp_signals.json"
+            exit 0
+          fi
+          git commit -m "chore: update VCP screener signals"
+          git push "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:main
