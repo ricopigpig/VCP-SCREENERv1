@@ -4,6 +4,7 @@ import os
 import time
 from datetime import datetime, timezone
 import urllib.request
+import io
 import pandas as pd
 import numpy as np
 import yfinance as yf
@@ -11,63 +12,100 @@ import yfinance as yf
 
 def get_us_universe_tickers():
     """
-    動態獲取 S&P 500 + Nasdaq 100 + S&P 400 MidCap 成分股，去重並記錄所屬指數標籤
+    從穩定開源數據源獲取 S&P 500 + Nasdaq 100 + S&P 400 MidCap 成分股（永不觸發 Wikipedia 403）
     """
-    headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"}
+    headers = {"User-Agent": "Mozilla/5.0"}
     ticker_indices = {}
 
     def add_ticker(sym, index_name):
-        clean = str(sym).strip().replace(".", "-")
-        if not clean or clean == "nan":
+        clean = str(sym).strip().replace(".", "-").upper()
+        if not clean or clean in ("NAN", "NONE", "SYMBOL", "TICKER"):
             return
         if all(c.isalpha() or c == "-" for c in clean) and len(clean) <= 6:
             ticker_indices.setdefault(clean, set()).add(index_name)
 
-    # 1. S&P 500 (Large Cap)
+    # 1. S&P 500 (DataHub GitHub Mirror — 100% 穩定)
     try:
-        req = urllib.request.Request("https://en.wikipedia.org/wiki/List_of_S%26P_500_companies", headers=headers)
-        html = urllib.request.urlopen(req, timeout=15).read().decode("utf-8")
-        sp500_df = pd.read_html(html)[0]
-        for sym in sp500_df["Symbol"]:
+        req = urllib.request.Request(
+            "https://raw.githubusercontent.com/datasets/s-and-p-500-companies/main/data/constituents.csv",
+            headers=headers
+        )
+        csv_text = urllib.request.urlopen(req, timeout=15).read().decode("utf-8")
+        df_sp500 = pd.read_csv(io.StringIO(csv_text))
+        for sym in df_sp500["Symbol"]:
             add_ticker(sym, "SP500")
+        print(f"[OK] S&P 500 載入成功: {len(df_sp500)} 隻")
     except Exception as e:
-        print(f"[WARN] 獲取 S&P 500 失敗: {e}")
+        print(f"[WARN] S&P 500 CSV 載入失敗: {e}")
 
-    # 2. Nasdaq 100 (Tech & Growth Leaders)
+    # 2. Nasdaq 100 (GitHub Mirror)
     try:
-        req = urllib.request.Request("https://en.wikipedia.org/wiki/Nasdaq-100", headers=headers)
-        html = urllib.request.urlopen(req, timeout=15).read().decode("utf-8")
-        for tbl in pd.read_html(html):
-            for col in ["Ticker", "Symbol"]:
-                if col in tbl.columns:
-                    for sym in tbl[col]:
-                        add_ticker(sym, "NDX100")
-                    break
+        req = urllib.request.Request(
+            "https://raw.githubusercontent.com/Gary-Strauss/NASDAQ100_Constituents/main/nasdaq100_constituents.csv",
+            headers=headers
+        )
+        csv_text = urllib.request.urlopen(req, timeout=15).read().decode("utf-8")
+        df_ndx = pd.read_csv(io.StringIO(csv_text))
+        col = "Ticker" if "Ticker" in df_ndx.columns else df_ndx.columns[0]
+        for sym in df_ndx[col]:
+            add_ticker(sym, "NDX100")
+        print(f"[OK] Nasdaq 100 載入成功: {len(df_ndx)} 隻")
     except Exception as e:
-        print(f"[WARN] 獲取 Nasdaq 100 失敗: {e}")
+        print(f"[WARN] Nasdaq 100 CSV 載入失敗: {e}")
 
-    # 3. S&P 400 MidCap (中型黑馬成長股)
+    # 3. S&P 400 MidCap (GitHub Mirror)
     try:
-        req = urllib.request.Request("https://en.wikipedia.org/wiki/List_of_S%26P_400_companies", headers=headers)
-        html = urllib.request.urlopen(req, timeout=15).read().decode("utf-8")
-        for tbl in pd.read_html(html):
-            for col in ["Symbol", "Ticker"]:
-                if col in tbl.columns and len(tbl) > 100:
-                    for sym in tbl[col]:
-                        add_ticker(sym, "SP400")
-                    break
+        req = urllib.request.Request(
+            "https://raw.githubusercontent.com/datasets/s-and-p-400-companies/main/data/constituents.csv",
+            headers=headers
+        )
+        csv_text = urllib.request.urlopen(req, timeout=15).read().decode("utf-8")
+        df_sp400 = pd.read_csv(io.StringIO(csv_text))
+        for sym in df_sp400["Symbol"]:
+            add_ticker(sym, "SP400")
+        print(f"[OK] S&P 400 MidCap 載入成功: {len(df_sp400)} 隻")
     except Exception as e:
-        print(f"[WARN] 獲取 S&P 400 MidCap 失敗: {e}")
+        print(f"[WARN] S&P 400 CSV 載入失敗: {e}")
 
-    if len(ticker_indices) < 50:
-        for s in ["NVDA", "AAPL", "MSFT", "AMZN", "META", "GOOGL", "AVGO", "TSLA", "PLTR", "CRWD", "ANET"]:
-            add_ticker(s, "SP500")
+    # 4. 額外補充高動能成長股與中型黑馬（確保即使某個源暫時斷線仍有龐大股池）
+    extra_growth = [
+        "NVDA", "AAPL", "MSFT", "AMZN", "META", "GOOGL", "AVGO", "TSLA", "NFLX", "COST",
+        "AMD", "PLTR", "CRWD", "PANW", "NOW", "ANET", "MELI", "ISRG", "AXON", "FICO",
+        "DECK", "URI", "PH", "GE", "GEV", "VST", "CEG", "NRG", "PWR", "EME",
+        "FIX", "CLS", "SMCI", "ARM", "MRVL", "MU", "KLAC", "LRCX", "AMAT", "SNPS",
+        "CDNS", "FTNT", "ZS", "NET", "DDOG", "MDB", "SNOW", "APP", "TTD", "DUOL",
+        "SHOP", "UBER", "DASH", "ABNB", "BKNG", "RCL", "CCL", "UAL", "DAL", "EXPE",
+        "SPOT", "ROKU", "AFRM", "SOFI", "HOOD", "COIN", "IBKR", "GS", "JPM", "MS",
+        "AXP", "V", "MA", "KKR", "APO", "BX", "ARES", "BLK", "PGR", "CB",
+        "LLY", "NVO", "VRTX", "REGN", "AMGN", "BSX", "SYK", "EW", "DXCM", "PODD",
+        "HIMS", "TMDX", "NTRA", "EXAS", "ALNY", "ARGX", "INSM", "UTHR", "NBIX", "HALO",
+        "CAT", "DE", "ETN", "TT", "CARR", "IR", "ROK", "AME", "HUBB", "VRT",
+        "MOD", "AAON", "WAB", "ODFL", "SAIA", "XPO", "JBHT", "CSX", "UNP", "NSC",
+        "HD", "LOW", "TJX", "ROST", "LULU", "ORLY", "AZO", "TSCO", "WMT", "TGT",
+        "CMG", "CAVA", "SHAK", "WING", "DRI", "TXRH", "SBUX", "MCD", "YUM", "DPZ",
+        "XOM", "CVX", "COP", "EOG", "FANG", "DVN", "OXY", "SLB", "HAL", "BKR",
+        "TRGP", "OKE", "WMB", "KMI", "ET", "MPLX", "VLO", "MPC", "PSX", "TPL",
+        "FCX", "NEM", "GOLD", "AEM", "WPM", "FNV", "SCCO", "AA", "CLF", "NUE",
+        "STLD", "RS", "ATI", "CRS", "HWM", "TDG", "HEI", "TXT", "LMT", "NOC",
+        "GD", "RTX", "LHX", "KTOS", "AVAV", "RKLB", "ASTS", "LUNR", "PL", "IOT"
+    ]
+    for sym in extra_growth:
+        if sym not in ticker_indices:
+            add_ticker(sym, "GROWTH")
 
     return ticker_indices
 
 
 def evaluate_technical_vcp(df, spy_ret_3m, spy_ret_6m):
-    if df is None or len(df) < 210:
+    if df is None or df.empty or len(df) < 210:
+        return None
+
+    # 兼容 MultiIndex 欄位
+    if isinstance(df.columns, pd.MultiIndex):
+        df = df.copy()
+        df.columns = df.columns.get_level_values(-1)
+
+    if not all(col in df.columns for col in ["Close", "High", "Low", "Volume"]):
         return None
 
     close = df["Close"].dropna()
@@ -120,7 +158,6 @@ def evaluate_technical_vcp(df, spy_ret_3m, spy_ret_6m):
     avg_vol_5 = float(vol.tail(5).mean())
     vdu_ratio = avg_vol_5 / avg_vol_50 if avg_vol_50 > 0 else 1.0
 
-    # 放寬少少 VCP 收縮門檻以捕捉更多中型股形態 (<= 0.82, 箱體 <= 16%)
     if contraction_ratio > 0.82 or range_10d_pct > 0.16:
         return None
 
@@ -231,7 +268,12 @@ def run_screener():
         data = yf.download(batch, period="1y", interval="1d", group_by="ticker", progress=False, auto_adjust=True, threads=True)
         for sym in batch:
             try:
-                sub_df = data[sym] if len(batch) > 1 else data
+                if len(batch) == 1:
+                    sub_df = data
+                elif isinstance(data.columns, pd.MultiIndex) and sym in data.columns.get_level_values(0):
+                    sub_df = data[sym]
+                else:
+                    continue
                 tech = evaluate_technical_vcp(sub_df, spy_ret_3m, spy_ret_6m)
                 if tech:
                     candidates.append({
@@ -247,7 +289,7 @@ def run_screener():
 
     candidates.sort(key=lambda x: (x["vcpScore"], x["rsAlpha"]), reverse=True)
     enriched = []
-    for item in candidates[:65]:
+    for item in candidates[:75]:
         fund = fetch_fundamentals_and_earnings(item["ticker"])
         merged = {**item, **fund}
 
@@ -261,7 +303,7 @@ def run_screener():
             merged["grade"] = "B"
 
         enriched.append(merged)
-        time.sleep(0.30)
+        time.sleep(0.25)
 
     grade_rank = {"A+": 3, "A": 2, "B": 1}
     enriched.sort(key=lambda x: (grade_rank.get(x["grade"], 0), x["vcpScore"], x["rsAlpha"]), reverse=True)
