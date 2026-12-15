@@ -1,6 +1,59 @@
 {
-  "updatedAt": "2026-12-15 10:01 UTC",
-  "universeCount": 11,
-  "matchedCount": 0,
-  "candidates": []
+  "updatedAt": "2026-12-15 10:06 UTC",
+  "universeCount": 556,
+  "matchedCount": 2,
+  "candidates": [
+    {
+      "ticker": "PTC",
+      "indices": [
+        "SP500"
+      ],
+      "price": 196.45,
+      "pivotPrice": 197.15,
+      "stopLoss": 195.06,
+      "stopDistPct": 1.06,
+      "pctFrom52wHigh": -0.36,
+      "pctAbove52wLow": 81.06,
+      "contractionRatio": 0.32,
+      "range10dPct": 0.57,
+      "vduRatio": 0.44,
+      "rsAlpha": 63.4,
+      "vcpScore": 100,
+      "companyName": "PTC Inc.",
+      "sector": "Technology",
+      "epsGrowthYoY": -54.8,
+      "revGrowthYoY": -24.7,
+      "roePct": 28.5,
+      "daysToEarnings": 56,
+      "nextEarningsDate": "2027-02-09",
+      "earningsSafe": true,
+      "grade": "B"
+    },
+    {
+      "ticker": "AWK",
+      "indices": [
+        "SP500"
+      ],
+      "price": 158.21,
+      "pivotPrice": 160.49,
+      "stopLoss": 149.43,
+      "stopDistPct": 6.89,
+      "pctFrom52wHigh": -1.42,
+      "pctAbove52wLow": 33.96,
+      "contractionRatio": 0.81,
+      "range10dPct": 6.52,
+      "vduRatio": 1.0,
+      "rsAlpha": 26.2,
+      "vcpScore": 60,
+      "companyName": "American Water Works Company, I",
+      "sector": "Utilities",
+      "epsGrowthYoY": 2.1,
+      "revGrowthYoY": 4.1,
+      "roePct": 9.9,
+      "daysToEarnings": 64,
+      "nextEarningsDate": "2027-02-17",
+      "earningsSafe": true,
+      "grade": "B"
+    }
+  ]
 }
