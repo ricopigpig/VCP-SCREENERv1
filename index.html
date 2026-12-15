@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VCP Screener Radar — S&amp;P 500 &amp; Nasdaq 100 Automated Scanner</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '"Noto Sans TC"', 'system-ui', 'sans-serif'],
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { background-color: #060911; color: #e2e8f0; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .glass-card {
+      background: rgba(12, 18, 32, 0.92);
+      border: 1px solid rgba(51, 65, 85, 0.55);
+      box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.55);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-emerald-500/30 selection:text-emerald-200">
+
+  <!-- Toast Stack -->
+  <div id="toast-box" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none max-w-sm"></div>
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 bg-slate-950/90 backdrop-blur-xl border-b border-slate-800/80">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-400 via-indigo-500 to-emerald-500 flex items-center justify-center shadow-lg shadow-indigo-500/25 shrink-0">
+          <svg class="w-5 h-5 text-slate-950" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white">VCP SCREENER RADAR</h1>
+            <span class="px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-300 border border-sky-500/30 text-[10px] font-bold">
+              S&amp;P 500 + NASDAQ 100
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-400">Stage 2 Trend Template • VCP Volatility Contraction • EPS &amp; Sales Acceleration • Cross-Platform (Windows / Mac / iOS)</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="flex items-center bg-slate-900 border border-slate-700/80 rounded-xl px-2.5 py-1.5 text-xs">
+          <span class="text-slate-400 mr-1.5 whitespace-nowrap">Cloud JSON URL:</span>
+          <input id="json-source-url" type="url" placeholder="貼上 GitHub raw vcp_signals.json 網址..."
+            class="w-44 sm:w-64 bg-transparent text-slate-200 focus:outline-none text-xs" />
+        </div>
+        <button id="btn-fetch-cloud" type="button"
+          class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold transition cursor-pointer">
+          ↻ 同步最新選股
+        </button>
+        <label class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 text-xs font-semibold transition cursor-pointer">
+          匯入 JSON
+          <input id="local-json-input" type="file" accept=".json" class="hidden" />
+        </label>
+        <button id="btn-load-sample" type="button"
+          class="px-3 py-2 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-300 border border-indigo-500/30 text-xs font-bold transition cursor-pointer">
+          ✨ 載入示範雷達
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-6 space-y-5">
+
+    <!-- Summary Strip -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="glass-card rounded-2xl p-4">
+        <div class="text-xs text-slate-400">Scan Universe (掃描池)</div>
+        <div id="stat-universe" class="text-2xl font-extrabold text-white tabular-nums mt-1">503 Stocks</div>
+        <div class="text-[11px] text-slate-500 mt-1">S&amp;P 500 &amp; Nasdaq 100 Deduplicated</div>
+      </div>
+      <div class="glass-card rounded-2xl p-4">
+        <div class="text-xs text-slate-400">VCP Qualified (通過雙重篩選)</div>
+        <div id="stat-matched" class="text-2xl font-extrabold text-emerald-400 tabular-nums mt-1">0</div>
+        <div class="text-[11px] text-slate-500 mt-1">Stage 2 + Contraction + VDU</div>
+      </div>
+      <div class="glass-card rounded-2xl p-4">
+        <div class="text-xs text-slate-400">A+ Setup Grade (頂級動能股)</div>
+        <div id="stat-aplus" class="text-2xl font-extrabold text-sky-400 tabular-nums mt-1">0</div>
+        <div class="text-[11px] text-slate-500 mt-1">EPS ≥20% &amp; Sales ≥15% &amp; Safe Earnings</div>
+      </div>
+      <div class="glass-card rounded-2xl p-4">
+        <div class="text-xs text-slate-400">Last Cloud Scan (最近掃描時間)</div>
+        <div id="stat-updated" class="text-base font-bold text-amber-300 tabular-nums mt-2">尚未載入數據</div>
+        <div class="text-[11px] text-slate-500 mt-1">Automated Post-Market EOD</div>
+      </div>
+    </div>
+
+    <!-- Interactive Filter Bar -->
+    <div class="glass-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
+      <div class="flex flex-wrap items-center gap-3">
+        <div>
+          <label class="text-slate-400 mr-1">評級 (Grade):</label>
+          <select id="f-grade" class="px-2.5 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none">
+            <option value="ALL">全部 (All Grades)</option>
+            <option value="A+">僅看 A+ (頂級基本面+技術面)</option>
+            <option value="A">A 級或以上 (A+ / A)</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-slate-400 mr-1">最低季度 EPS 增長:</label>
+          <select id="f-eps" class="px-2.5 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none">
+            <option value="-999">不限</option>
+            <option value="15">≥ +15% YoY</option>
+            <option value="20" selected>≥ +20% YoY (Minervini 標準)</option>
+            <option value="
