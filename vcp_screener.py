@@ -9,42 +9,61 @@ import numpy as np
 import yfinance as yf
 
 
-def get_sp500_and_nasdaq100_tickers():
+def get_us_universe_tickers():
+    """
+    動態獲取 S&P 500 + Nasdaq 100 + S&P 400 MidCap 成分股，去重並記錄所屬指數標籤
+    """
     headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"}
-    tickers = set()
+    ticker_indices = {}
 
+    def add_ticker(sym, index_name):
+        clean = str(sym).strip().replace(".", "-")
+        if not clean or clean == "nan":
+            return
+        if all(c.isalpha() or c == "-" for c in clean) and len(clean) <= 6:
+            ticker_indices.setdefault(clean, set()).add(index_name)
+
+    # 1. S&P 500 (Large Cap)
     try:
         req = urllib.request.Request("https://en.wikipedia.org/wiki/List_of_S%26P_500_companies", headers=headers)
         html = urllib.request.urlopen(req, timeout=15).read().decode("utf-8")
         sp500_df = pd.read_html(html)[0]
-        for sym in sp500_df["Symbol"].astype(str):
-            tickers.add(sym.strip().replace(".", "-"))
+        for sym in sp500_df["Symbol"]:
+            add_ticker(sym, "SP500")
     except Exception as e:
-        print(f"[WARN] 獲取 S&P 500 名單失敗: {e}")
+        print(f"[WARN] 獲取 S&P 500 失敗: {e}")
 
+    # 2. Nasdaq 100 (Tech & Growth Leaders)
     try:
         req = urllib.request.Request("https://en.wikipedia.org/wiki/Nasdaq-100", headers=headers)
         html = urllib.request.urlopen(req, timeout=15).read().decode("utf-8")
-        tables = pd.read_html(html)
-        for tbl in tables:
+        for tbl in pd.read_html(html):
             for col in ["Ticker", "Symbol"]:
                 if col in tbl.columns:
-                    for sym in tbl[col].astype(str):
-                        clean = sym.strip().replace(".", "-")
-                        if clean.isalpha() or "-" in clean:
-                            tickers.add(clean)
+                    for sym in tbl[col]:
+                        add_ticker(sym, "NDX100")
                     break
     except Exception as e:
-        print(f"[WARN] 獲取 Nasdaq 100 名單失敗: {e}")
+        print(f"[WARN] 獲取 Nasdaq 100 失敗: {e}")
 
-    if len(tickers) < 50:
-        tickers.update([
-            "NVDA", "AAPL", "MSFT", "AMZN", "META", "GOOGL", "AVGO", "TSLA",
-            "NFLX", "COST", "AMD", "PLTR", "CRWD", "PANW", "NOW", "ANET",
-            "MELI", "ISRG", "AXON", "FICO", "DECK", "URI", "PH", "GE"
-        ])
+    # 3. S&P 400 MidCap (中型黑馬成長股)
+    try:
+        req = urllib.request.Request("https://en.wikipedia.org/wiki/List_of_S%26P_400_companies", headers=headers)
+        html = urllib.request.urlopen(req, timeout=15).read().decode("utf-8")
+        for tbl in pd.read_html(html):
+            for col in ["Symbol", "Ticker"]:
+                if col in tbl.columns and len(tbl) > 100:
+                    for sym in tbl[col]:
+                        add_ticker(sym, "SP400")
+                    break
+    except Exception as e:
+        print(f"[WARN] 獲取 S&P 400 MidCap 失敗: {e}")
 
-    return sorted(list(tickers))
+    if len(ticker_indices) < 50:
+        for s in ["NVDA", "AAPL", "MSFT", "AMZN", "META", "GOOGL", "AVGO", "TSLA", "PLTR", "CRWD", "ANET"]:
+            add_ticker(s, "SP500")
+
+    return ticker_indices
 
 
 def evaluate_technical_vcp(df, spy_ret_3m, spy_ret_6m):
@@ -68,11 +87,13 @@ def evaluate_technical_vcp(df, spy_ret_3m, spy_ret_6m):
     high_52w = float(high.tail(252).max())
     low_52w = float(low.tail(252).min())
 
+    # 流動性過濾：股價 > $12 且 50 日均成交額 > $20M
     avg_vol_50 = float(vol.tail(50).mean())
     avg_dollar_vol = cur_close * avg_vol_50
-    if cur_close < 12.0 or avg_dollar_vol < 25_000_000:
+    if cur_close < 12.0 or avg_dollar_vol < 20_000_000:
         return None
 
+    # Mark Minervini Stage 2 Trend Template
     c1 = cur_close > sma150 and cur_close > sma200
     c2 = sma150 > sma200
     c3 = sma200 > sma200_20d_ago
@@ -84,6 +105,7 @@ def evaluate_technical_vcp(df, spy_ret_3m, spy_ret_6m):
     if not (c1 and c2 and c3 and c4 and c5 and c6 and c7):
         return None
 
+    # VCP 波動率收縮計算
     tr = pd.concat([
         high - low,
         (high - close.shift(1)).abs(),
@@ -98,7 +120,8 @@ def evaluate_technical_vcp(df, spy_ret_3m, spy_ret_6m):
     avg_vol_5 = float(vol.tail(5).mean())
     vdu_ratio = avg_vol_5 / avg_vol_50 if avg_vol_50 > 0 else 1.0
 
-    if contraction_ratio > 0.78 or range_10d_pct > 0.14:
+    # 放寬少少 VCP 收縮門檻以捕捉更多中型股形態 (<= 0.82, 箱體 <= 16%)
+    if contraction_ratio > 0.82 or range_10d_pct > 0.16:
         return None
 
     ret_3m = (cur_close / float(close.iloc[-63])) - 1.0 if len(close) >= 64 else 0.0
@@ -187,8 +210,9 @@ def fetch_fundamentals_and_earnings(ticker):
 
 
 def run_screener():
-    print("=== VCP Automated Screener (S&P 500 + Nasdaq 100) ===")
-    tickers = get_sp500_and_nasdaq100_tickers()
+    print("=== VCP Automated Screener (S&P 500 + Nasdaq 100 + S&P 400 MidCap) ===")
+    ticker_indices = get_us_universe_tickers()
+    tickers = sorted(list(ticker_indices.keys()))
     print(f"總掃描股票池數量: {len(tickers)} 隻")
 
     spy_df = yf.download("SPY", period="1y", interval="1d", progress=False, auto_adjust=True)
@@ -210,7 +234,11 @@ def run_screener():
                 sub_df = data[sym] if len(batch) > 1 else data
                 tech = evaluate_technical_vcp(sub_df, spy_ret_3m, spy_ret_6m)
                 if tech:
-                    candidates.append({"ticker": sym, **tech})
+                    candidates.append({
+                        "ticker": sym,
+                        "indices": sorted(list(ticker_indices.get(sym, []))),
+                        **tech
+                    })
             except Exception:
                 continue
         time.sleep(1.0)
@@ -219,7 +247,7 @@ def run_screener():
 
     candidates.sort(key=lambda x: (x["vcpScore"], x["rsAlpha"]), reverse=True)
     enriched = []
-    for item in candidates[:45]:
+    for item in candidates[:65]:
         fund = fetch_fundamentals_and_earnings(item["ticker"])
         merged = {**item, **fund}
 
@@ -233,7 +261,7 @@ def run_screener():
             merged["grade"] = "B"
 
         enriched.append(merged)
-        time.sleep(0.35)
+        time.sleep(0.30)
 
     grade_rank = {"A+": 3, "A": 2, "B": 1}
     enriched.sort(key=lambda x: (grade_rank.get(x["grade"], 0), x["vcpScore"], x["rsAlpha"]), reverse=True)
