@@ -122,4 +122,291 @@
             <option value="-999">不限</option>
             <option value="15">≥ +15% YoY</option>
             <option value="20" selected>≥ +20% YoY (Minervini 標準)</option>
-            <option value="
+            <option value="35">≥ +35% YoY (高爆發)</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-slate-400 mr-1">最大止蝕距離:</label>
+          <select id="f-stop" class="px-2.5 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none">
+            <option value="100">不限</option>
+            <option value="8" selected>≤ 8.0% (緊湊止蝕)</option>
+            <option value="5">≤ 5.0% (極窄箱體)</option>
+          </select>
+        </div>
+        <label class="inline-flex items-center gap-1.5 text-slate-300 cursor-pointer bg-slate-950 px-3 py-1.5 rounded-xl border border-slate-700">
+          <input id="f-safe-earnings" type="checkbox" checked class="rounded text-emerald-500 focus:ring-0" />
+          <span>自動排除 14 日內公佈業績</span>
+        </label>
+      </div>
+
+      <input id="f-search" type="text" placeholder="搜尋代號或板塊 (e.g. NVDA / Technology)..."
+        class="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-white w-full sm:w-64 focus:border-emerald-500 focus:outline-none" />
+    </div>
+
+    <!-- Screener Results Table -->
+    <div class="glass-card rounded-2xl overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="bg-slate-950/90 border-b border-slate-800 text-slate-400 whitespace-nowrap">
+              <th class="py-3 px-3 font-semibold">Grade</th>
+              <th class="py-3 px-3 font-semibold">Ticker / Sector</th>
+              <th class="py-3 px-3 font-semibold text-right">Last Close</th>
+              <th class="py-3 px-3 font-semibold text-right text-emerald-400">VCP Pivot (突破價)</th>
+              <th class="py-3 px-3 font-semibold text-right text-amber-300">Tight Stop (止蝕位)</th>
+              <th class="py-3 px-3 font-semibold text-right">Stop %</th>
+              <th class="py-3 px-3 font-semibold text-right">Contraction / VDU</th>
+              <th class="py-3 px-3 font-semibold text-right">RS Alpha</th>
+              <th class="py-3 px-3 font-semibold text-right">EPS YoY</th>
+              <th class="py-3 px-3 font-semibold text-right">Sales YoY</th>
+              <th class="py-3 px-3 font-semibold text-center">Earnings Risk</th>
+              <th class="py-3 px-3 font-semibold text-center">Quick Copy</th>
+            </tr>
+          </thead>
+          <tbody id="screener-tbody" class="divide-y divide-slate-800/70"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const URL_STORAGE_KEY = 'vcp_screener_json_url_v1';
+      const DEFAULT_CLOUD_URL = 'https://raw.githubusercontent.com/ricopigpig/VCP-SCREENERv1/main/vcp_signals.json';
+      let screenerData = {
+        updatedAt: '尚未載入數據',
+        universeCount: 503,
+        candidates: []
+      };
+
+      function showToast(msg) {
+        const box = document.getElementById('toast-box');
+        const el = document.createElement('div');
+        el.className = 'pointer-events-auto px-4 py-3 rounded-xl bg-slate-900/95 border border-emerald-500/60 text-emerald-100 text-xs font-medium shadow-xl';
+        el.textContent = msg;
+        box.appendChild(el);
+        setTimeout(() => el.remove(), 3500);
+      }
+
+      function copyText(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        showToast(`已複製開倉參數：${text}`);
+      }
+
+      function renderTable() {
+        const gradeFilter = document.getElementById('f-grade').value;
+        const minEps = parseFloat(document.getElementById('f-eps').value);
+        const maxStop = parseFloat(document.getElementById('f-stop').value);
+        const safeOnly = document.getElementById('f-safe-earnings').checked;
+        const q = (document.getElementById('f-search').value || '').trim().toUpperCase();
+
+        const list = (screenerData.candidates || []).filter(item => {
+          if (gradeFilter === 'A+' && item.grade !== 'A+') return false;
+          if (gradeFilter === 'A' && item.grade !== 'A+' && item.grade !== 'A') return false;
+          if (minEps > -900) {
+            if (item.epsGrowthYoY === null || item.epsGrowthYoY === undefined || item.epsGrowthYoY < minEps) return false;
+          }
+          if (item.stopDistPct > maxStop) return false;
+          if (safeOnly && item.earningsSafe === false) return false;
+          if (q) {
+            const hay = `${item.ticker} ${item.companyName || ''} ${item.sector || ''}`.toUpperCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        document.getElementById('stat-universe').textContent = `${screenerData.universeCount || 503} Stocks`;
+        document.getElementById('stat-matched').textContent = list.length;
+        document.getElementById('stat-aplus').textContent = (screenerData.candidates || []).filter(c => c.grade === 'A+').length;
+        document.getElementById('stat-updated').textContent = screenerData.updatedAt || '—';
+
+        const tbody = document.getElementById('screener-tbody');
+        if (list.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="12" class="py-12 text-center text-slate-400">暫無符合目前篩選條件的 VCP 股票（可將「最低季度 EPS 增長」轉揀「不限」或放寬止蝕條件）</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = list.map(c => {
+          const gradeBadge = c.grade === 'A+'
+            ? `<span class="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-extrabold">A+ (${c.vcpScore})</span>`
+            : c.grade === 'A'
+              ? `<span class="px-2 py-0.5 rounded-md bg-sky-500/20 text-sky-300 border border-sky-500/40 font-bold">A (${c.vcpScore})</span>`
+              : `<span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 font-semibold">B (${c.vcpScore})</span>`;
+
+          const epsStr = c.epsGrowthYoY !== null && c.epsGrowthYoY !== undefined
+            ? `<span class="${c.epsGrowthYoY >= 20 ? 'text-emerald-400 font-bold' : 'text-slate-300'}">${c.epsGrowthYoY > 0 ? '+' : ''}${c.epsGrowthYoY}%</span>`
+            : `<span class="text-slate-500">N/A</span>`;
+
+          const revStr = c.revGrowthYoY !== null && c.revGrowthYoY !== undefined
+            ? `<span class="${c.revGrowthYoY >= 15 ? 'text-emerald-400 font-bold' : 'text-slate-300'}">${c.revGrowthYoY > 0 ? '+' : ''}${c.revGrowthYoY}%</span>`
+            : `<span class="text-slate-500">N/A</span>`;
+
+          const earnBadge = c.earningsSafe === false
+            ? `<span class="px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 text-[10px] font-bold">⚠️ ${c.daysToEarnings}d 業績</span>`
+            : `<span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 text-[10px] font-semibold">✓ Safe (${c.nextEarningsDate || 'Clear'})</span>`;
+
+          const copyPayload = `${c.ticker} | Pivot: $${c.pivotPrice} | Stop: $${c.stopLoss} (-${c.stopDistPct}%)`;
+
+          return `
+            <tr class="hover:bg-slate-900/60 transition whitespace-nowrap">
+              <td class="py-3 px-3">${gradeBadge}</td>
+              <td class="py-3 px-3">
+                <div class="flex items-center gap-1.5">
+                  <span class="font-extrabold text-white text-sm">${c.ticker}</span>
+                  <a href="https://www.tradingview.com/chart/?symbol=${encodeURIComponent(c.ticker)}" target="_blank" rel="noopener noreferrer"
+                    class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-sky-300">Chart ↗</a>
+                </div>
+                <div class="text-[10px] text-slate-400">${c.companyName || ''} • ${c.sector || ''}</div>
+              </td>
+              <td class="py-3 px-3 text-right font-semibold tabular-nums">$${Number(c.price).toFixed(2)}</td>
+              <td class="py-3 px-3 text-right font-extrabold text-emerald-400 tabular-nums">$${Number(c.pivotPrice).toFixed(2)}</td>
+              <td class="py-3 px-3 text-right font-bold text-amber-300 tabular-nums">$${Number(c.stopLoss).toFixed(2)}</td>
+              <td class="py-3 px-3 text-right tabular-nums font-semibold ${c.stopDistPct <= 6 ? 'text-emerald-300' : 'text-slate-300'}">${c.stopDistPct}%</td>
+              <td class="py-3 px-3 text-right tabular-nums text-slate-300">${c.contractionRatio}x / ${c.vduRatio}x</td>
+              <td class="py-3 px-3 text-right tabular-nums font-bold text-sky-300">+${c.rsAlpha}</td>
+              <td class="py-3 px-3 text-right tabular-nums">${epsStr}</td>
+              <td class="py-3 px-3 text-right tabular-nums">${revStr}</td>
+              <td class="py-3 px-3 text-center">${earnBadge}</td>
+              <td class="py-3 px-3 text-center">
+                <button type="button" data-copy="${copyPayload}"
+                  class="btn-copy-ticket px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 text-[11px] font-bold cursor-pointer">
+                  複製參數
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      async function fetchFromCloud(silent = false) {
+        const btn = document.getElementById('btn-fetch-cloud');
+        const urlInput = document.getElementById('json-source-url');
+        const remoteUrl = (urlInput.value || '').trim() || DEFAULT_CLOUD_URL;
+        localStorage.setItem(URL_STORAGE_KEY, remoteUrl);
+
+        if (btn) {
+          btn.disabled = true;
+          btn.textContent = '↻ 同步中...';
+        }
+
+        const targets = [];
+        if (window.location.hostname.endsWith('github.io')) {
+          targets.push(`./vcp_signals.json?t=${Date.now()}`);
+        }
+        const sep = remoteUrl.includes('?') ? '&' : '?';
+        targets.push(`${remoteUrl}${sep}t=${Date.now()}`);
+
+        let loaded = false;
+        let lastErr = '';
+
+        for (const target of targets) {
+          try {
+            const res = await fetch(target, { cache: 'no-store' });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const data = await res.json();
+            if (data && Array.isArray(data.candidates)) {
+              screenerData = data;
+              renderTable();
+              loaded = true;
+              showToast(`已成功同步最新雲端選股（共 ${screenerData.candidates.length} 隻）`);
+              break;
+            }
+          } catch (err) {
+            lastErr = err.message;
+          }
+        }
+
+        if (!loaded && !silent) {
+          showToast(`同步失敗：${lastErr || '請確認 GitHub 倉庫內已有 vcp_signals.json'}`);
+        }
+
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = '↻ 同步最新選股';
+        }
+      }
+
+      function loadSampleRadar() {
+        screenerData = {
+          updatedAt: '2026-12-15 21:30 UTC (Sample)',
+          universeCount: 503,
+          candidates: [
+            {
+              ticker: 'NVDA', companyName: 'NVIDIA Corp', sector: 'Technology',
+              price: 152.40, pivotPrice: 154.20, stopLoss: 146.50, stopDistPct: 4.99,
+              contractionRatio: 0.52, vduRatio: 0.64, rsAlpha: 28.4,
+              epsGrowthYoY: 103.2, revGrowthYoY: 94.0, nextEarningsDate: '2027-02-24', daysToEarnings: 71,
+              earningsSafe: true, vcpScore: 95, grade: 'A+'
+            },
+            {
+              ticker: 'PLTR', companyName: 'Palantir Technologies', sector: 'Technology',
+              price: 68.80, pivotPrice: 70.00, stopLoss: 65.40, stopDistPct: 6.57,
+              contractionRatio: 0.58, vduRatio: 0.68, rsAlpha: 42.1,
+              epsGrowthYoY: 85.0, revGrowthYoY: 30.0, nextEarningsDate: '2027-02-03', daysToEarnings: 50,
+              earningsSafe: true, vcpScore: 90, grade: 'A+'
+            },
+            {
+              ticker: 'COST', companyName: 'Costco Wholesale', sector: 'Consumer Defensive',
+              price: 942.00, pivotPrice: 948.50, stopLoss: 912.00, stopDistPct: 3.85,
+              contractionRatio: 0.49, vduRatio: 0.71, rsAlpha: 14.2,
+              epsGrowthYoY: 16.5, revGrowthYoY: 7.5, nextEarningsDate: '2027-03-06', daysToEarnings: 81,
+              earningsSafe: true, vcpScore: 85, grade: 'A'
+            },
+            {
+              ticker: 'AVGO', companyName: 'Broadcom Inc', sector: 'Technology',
+              price: 178.50, pivotPrice: 181.00, stopLoss: 170.20, stopDistPct: 5.97,
+              contractionRatio: 0.61, vduRatio: 0.75, rsAlpha: 19.6,
+              epsGrowthYoY: 28.4, revGrowthYoY: 44.0, nextEarningsDate: '2026-12-22', daysToEarnings: 7,
+              earningsSafe: false, vcpScore: 85, grade: 'B'
+            }
+          ]
+        };
+        renderTable();
+        showToast('已載入 S&P 500 + Nasdaq 100 示範雷達');
+      }
+
+      document.addEventListener('DOMContentLoaded', () => {
+        const savedUrl = localStorage.getItem(URL_STORAGE_KEY) || DEFAULT_CLOUD_URL;
+        document.getElementById('json-source-url').value = savedUrl;
+
+        document.getElementById('btn-fetch-cloud').addEventListener('click', () => fetchFromCloud(false));
+        document.getElementById('btn-load-sample').addEventListener('click', loadSampleRadar);
+
+        document.getElementById('local-json-input').addEventListener('change', (e) => {
+          const f = e.target.files?.[0];
+          if (!f) return;
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            try {
+              screenerData = JSON.parse(ev.target.result);
+              renderTable();
+              showToast('已成功匯入本機 vcp_signals.json');
+            } catch (err) {
+              showToast('JSON 格式無效');
+            }
+          };
+          reader.readAsText(f);
+        });
+
+        ['f-grade', 'f-eps', 'f-stop', 'f-safe-earnings', 'f-search'].forEach(id => {
+          document.getElementById(id).addEventListener('change', renderTable);
+          document.getElementById(id).addEventListener('input', renderTable);
+        });
+
+        document.getElementById('screener-tbody').addEventListener('click', (e) => {
+          const btn = e.target.closest('.btn-copy-ticket');
+          if (btn) copyText(btn.dataset.copy);
+        });
+
+        renderTable();
+        fetchFromCloud(true);
+      });
+    })();
+  </script>
+</body>
+</html>
