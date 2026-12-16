@@ -1,46 +1,46 @@
 {
-  "updatedAt": "2026-12-16 13:20 UTC",
+  "updatedAt": "2026-12-16 13:56 UTC",
   "macro": {
-    "healthScore": 16,
+    "healthScore": 13,
     "regime": "BEARISH_STRESS",
     "regimeLabel": "🔴 熊市調整 / 信用收緊 (Bearish Defense)",
     "recommendedExposurePct": 15,
     "recommendedSizing": "現金防守 / 僅限 0.25%–0.5% 極輕倉",
-    "pmPortfolioDirective": "🚨【PM 熊市防守指令】Macro Health 跌至 16/100，市寬惡化或信用利差擴闊，請將總敞口降至 15% 以下保留現金，弱勢持倉逢反彈減磅，切勿逆勢重倉！",
+    "pmPortfolioDirective": "🚨【PM 熊市防守指令】Macro Health 跌至 13/100，市寬惡化或信用利差擴闊，請將總敞口降至 15% 以下保留現金，弱勢持倉逢反彈減磅，切勿逆勢重倉！",
     "spyAbove50": false,
     "spyAbove200": false,
     "qqqAbove50": false,
-    "vix": 24.24,
-    "vix3m": 25.06,
-    "vixTermRatio": 0.967,
-    "hyOas": 3.91,
+    "vix": 24.4,
+    "vix3m": 25.83,
+    "vixTermRatio": 0.945,
+    "hyOas": 3.92,
     "hyOasChange": null,
-    "hygIefSpread20d": -3.13,
+    "hygIefSpread20d": -2.83,
     "aaaOas": 0.94,
     "bbbOas": 1.8,
-    "cccOas": 8.52,
-    "cccAaaSpread": 7.58,
+    "cccOas": 8.55,
+    "cccAaaSpread": 7.61,
     "fredDate": "Market Implied",
-    "fearGreedScore": 34.2,
+    "fearGreedScore": 27.8,
     "fearGreedRating": "Fear",
-    "rspSpyRatio": 0.3014,
-    "rspSpyMa20": 0.2986,
+    "rspSpyRatio": 0.3013,
+    "rspSpyMa20": 0.2989,
     "rspSpyBullish": false,
     "rspSpyStatus": "🟡 防守性抗跌 (比率>20MA 但 RSP跌穿50MA)",
-    "sphbSplvRatio": 1.6676,
-    "sphbSplvMa20": 1.6529,
+    "sphbSplvRatio": 1.6811,
+    "sphbSplvMa20": 1.6548,
     "sphbSplvBullish": false,
     "sphbSplvStatus": "🟡 弱勢反彈 (比率>20MA 但高Beta股仍處50MA下)",
     "breadth": {
-      "spxAbove20Pct": 23.0,
-      "spxAbove50Pct": 36.8,
-      "spxAbove200Pct": 49.0,
-      "ndxAbove20Pct": 24.7,
-      "ndxAbove50Pct": 32.0,
-      "ndxAbove200Pct": 43.3,
-      "universeNewHighs": 181,
-      "universeNewLows": 586,
-      "universeNetHighLow": -405
+      "spxAbove20Pct": 17.2,
+      "spxAbove50Pct": 27.2,
+      "spxAbove200Pct": 44.6,
+      "ndxAbove20Pct": 22.7,
+      "ndxAbove50Pct": 22.7,
+      "ndxAbove200Pct": 40.2,
+      "universeNewHighs": 173,
+      "universeNewLows": 745,
+      "universeNetHighLow": -572
     }
   },
   "etfRotation": [
@@ -53,12 +53,12 @@
       ],
       "quadrant": "Leading",
       "quadLabel": "🟢 Leading 領先",
-      "rsRatio": 106.49,
-      "rsMomentum": 117.72,
-      "compositeRs": 10.42,
-      "alpha1W": 0.9,
-      "alpha1M": 18.1,
-      "alpha3M": 11.72
+      "rsRatio": 107.84,
+      "rsMomentum": 117.53,
+      "compositeRs": 11.23,
+      "alpha1W": -0.13,
+      "alpha1M": 21.53,
+      "alpha3M": 14.97
     },
     {
       "ticker": "ITA",
@@ -69,12 +69,12 @@
       ],
       "quadrant": "Leading",
       "quadLabel": "🟢 Leading 領先",
-      "rsRatio": 104.67,
-      "rsMomentum": 110.98,
-      "compositeRs": 6.88,
-      "alpha1W": 4.41,
-      "alpha1M": 9.28,
-      "alpha3M": 9.67
+      "rsRatio": 104.07,
+      "rsMomentum": 111.27,
+      "compositeRs": 6.59,
+      "alpha1W": 3.3,
+      "alpha1M": 9.18,
+      "alpha3M": 7.83
     },
     {
       "ticker": "XBI",
@@ -85,12 +85,12 @@
       ],
       "quadrant": "Leading",
       "quadLabel": "🟢 Leading 領先",
-      "rsRatio": 104.31,
-      "rsMomentum": 107.41,
-      "compositeRs": 5.4,
-      "alpha1W": -0.25,
-      "alpha1M": 11.1,
-      "alpha3M": 8.9
+      "rsRatio": 105.13,
+      "rsMomentum": 107.0,
+      "compositeRs": 5.79,
+      "alpha1W": 3.32,
+      "alpha1M": 13.2,
+      "alpha3M": 9.0
     },
     {
       "ticker": "XLC",
@@ -101,12 +101,12 @@
       ],
       "quadrant": "Leading",
       "quadLabel": "🟢 Leading 領先",
-      "rsRatio": 102.59,
-      "rsMomentum": 109.13,
-      "compositeRs": 4.88,
-      "alpha1W": 2.32,
-      "alpha1M": 7.7,
-      "alpha3M": 3.46
+      "rsRatio": 102.8,
+      "rsMomentum": 108.78,
+      "compositeRs": 4.9,
+      "alpha1W": 1.58,
+      "alpha1M": 8.06,
+      "alpha3M": 4.36
     },
     {
       "ticker": "XLRE",
@@ -117,12 +117,12 @@
       ],
       "quadrant": "Leading",
       "quadLabel": "🟢 Leading 領先",
-      "rsRatio": 103.68,
-      "rsMomentum": 105.09,
-      "compositeRs": 4.17,
-      "alpha1W": 1.82,
-      "alpha1M": 5.68,
-      "alpha3M": 9.63
+      "rsRatio": 104.13,
+      "rsMomentum": 106.16,
+      "compositeRs": 4.84,
+      "alpha1W": 3.67,
+      "alpha1M": 5.27,
+      "alpha3M": 10.95
     },
     {
       "ticker": "XLP",
@@ -133,12 +133,12 @@
       ],
       "quadrant": "Leading",
       "quadLabel": "🟢 Leading 領先",
-      "rsRatio": 104.37,
-      "rsMomentum": 103.63,
-      "compositeRs": 4.11,
-      "alpha1W": -0.39,
-      "alpha1M": 3.97,
-      "alpha3M": 14.74
+      "rsRatio": 104.04,
+      "rsMomentum": 104.14,
+      "compositeRs": 4.07,
+      "alpha1W": 0.51,
+      "alpha1M": 1.87,
+      "alpha3M": 14.63
     },
     {
       "ticker": "XLV",
@@ -149,12 +149,12 @@
       ],
       "quadrant": "Leading",
       "quadLabel": "🟢 Leading 領先",
-      "rsRatio": 103.93,
-      "rsMomentum": 103.38,
-      "compositeRs": 3.74,
-      "alpha1W": -0.46,
-      "alpha1M": 2.01,
-      "alpha3M": 14.5
+      "rsRatio": 103.49,
+      "rsMomentum": 103.72,
+      "compositeRs": 3.57,
+      "alpha1W": -0.03,
+      "alpha1M": 0.56,
+      "alpha3M": 13.7
     },
     {
       "ticker": "XLY",
@@ -165,12 +165,12 @@
       ],
       "quadrant": "Leading",
       "quadLabel": "🟢 Leading 領先",
-      "rsRatio": 103.88,
-      "rsMomentum": 102.37,
-      "compositeRs": 3.35,
-      "alpha1W": 1.67,
-      "alpha1M": 3.76,
-      "alpha3M": 12.02
+      "rsRatio": 103.75,
+      "rsMomentum": 102.32,
+      "compositeRs": 3.25,
+      "alpha1W": 1.93,
+      "alpha1M": 3.14,
+      "alpha3M": 11.84
     },
     {
       "ticker": "XLU",
@@ -182,11 +182,11 @@
       "quadrant": "Leading",
       "quadLabel": "🟢 Leading 領先",
       "rsRatio": 103.07,
-      "rsMomentum": 103.2,
-      "compositeRs": 3.12,
-      "alpha1W": -1.26,
-      "alpha1M": 3.26,
-      "alpha3M": 10.45
+      "rsMomentum": 103.49,
+      "compositeRs": 3.21,
+      "alpha1W": 0.76,
+      "alpha1M": 1.89,
+      "alpha3M": 10.58
     },
     {
       "ticker": "XLI",
@@ -197,28 +197,12 @@
       ],
       "quadrant": "Leading",
       "quadLabel": "🟢 Leading 領先",
-      "rsRatio": 101.73,
-      "rsMomentum": 104.3,
-      "compositeRs": 2.63,
-      "alpha1W": 0.44,
-      "alpha1M": 3.62,
-      "alpha3M": 3.98
-    },
-    {
-      "ticker": "XLB",
-      "name": "基礎材料",
-      "group": "Sector",
-      "sectors": [
-        "Basic Materials"
-      ],
-      "quadrant": "Leading",
-      "quadLabel": "🟢 Leading 領先",
-      "rsRatio": 101.32,
-      "rsMomentum": 102.3,
-      "compositeRs": 1.67,
-      "alpha1W": -1.78,
-      "alpha1M": 1.56,
-      "alpha3M": 4.92
+      "rsRatio": 101.39,
+      "rsMomentum": 103.93,
+      "compositeRs": 2.28,
+      "alpha1W": 0.4,
+      "alpha1M": 3.04,
+      "alpha3M": 3.07
     },
     {
       "ticker": "IGV",
@@ -229,12 +213,12 @@
       ],
       "quadrant": "Leading",
       "quadLabel": "🟢 Leading 領先",
-      "rsRatio": 100.18,
-      "rsMomentum": 103.97,
-      "compositeRs": 1.51,
-      "alpha1W": 0.49,
-      "alpha1M": 2.42,
-      "alpha3M": -1.36
+      "rsRatio": 100.89,
+      "rsMomentum": 103.61,
+      "compositeRs": 1.84,
+      "alpha1W": -0.95,
+      "alpha1M": 4.52,
+      "alpha3M": 0.49
     },
     {
       "ticker": "KWEB",
@@ -246,12 +230,28 @@
       ],
       "quadrant": "Leading",
       "quadLabel": "🟢 Leading 領先",
-      "rsRatio": 100.7,
-      "rsMomentum": 101.95,
-      "compositeRs": 1.14,
-      "alpha1W": 5.61,
-      "alpha1M": 3.54,
-      "alpha3M": -2.4
+      "rsRatio": 100.65,
+      "rsMomentum": 103.36,
+      "compositeRs": 1.6,
+      "alpha1W": 4.44,
+      "alpha1M": 3.26,
+      "alpha3M": -1.9
+    },
+    {
+      "ticker": "XLB",
+      "name": "基礎材料",
+      "group": "Sector",
+      "sectors": [
+        "Basic Materials"
+      ],
+      "quadrant": "Leading",
+      "quadLabel": "🟢 Leading 領先",
+      "rsRatio": 100.95,
+      "rsMomentum": 101.72,
+      "compositeRs": 1.22,
+      "alpha1W": -1.18,
+      "alpha1M": 0.2,
+      "alpha3M": 4.21
     },
     {
       "ticker": "IWM",
@@ -260,11 +260,11 @@
       "sectors": [],
       "quadrant": "Leading",
       "quadLabel": "🟢 Leading 領先",
-      "rsRatio": 100.04,
-      "rsMomentum": 101.62,
-      "compositeRs": 0.59,
-      "alpha1W": -0.59,
-      "alpha1M": 1.56,
+      "rsRatio": 100.07,
+      "rsMomentum": 101.41,
+      "compositeRs": 0.54,
+      "alpha1W": 0.18,
+      "alpha1M": 1.33,
       "alpha3M": -0.81
     },
     {
@@ -276,26 +276,12 @@
       ],
       "quadrant": "Leading",
       "quadLabel": "🟢 Leading 領先",
-      "rsRatio": 100.26,
-      "rsMomentum": 100.94,
-      "compositeRs": 0.5,
-      "alpha1W": -1.32,
-      "alpha1M": -1.01,
-      "alpha3M": 2.41
-    },
-    {
-      "ticker": "FFTY",
-      "name": "IBD 50 動能龍頭",
-      "group": "Theme",
-      "sectors": [],
-      "quadrant": "Improving",
-      "quadLabel": "🔵 Improving 轉強",
-      "rsRatio": 99.23,
-      "rsMomentum": 102.59,
-      "compositeRs": 0.41,
-      "alpha1W": -0.5,
-      "alpha1M": 7.1,
-      "alpha3M": -8.42
+      "rsRatio": 100.2,
+      "rsMomentum": 100.58,
+      "compositeRs": 0.33,
+      "alpha1W": -1.37,
+      "alpha1M": -2.29,
+      "alpha3M": 3.21
     },
     {
       "ticker": "GLD",
@@ -306,12 +292,12 @@
       ],
       "quadrant": "Improving",
       "quadLabel": "🔵 Improving 轉強",
-      "rsRatio": 98.59,
-      "rsMomentum": 103.75,
-      "compositeRs": 0.39,
-      "alpha1W": 0.11,
-      "alpha1M": 1.9,
-      "alpha3M": -7.23
+      "rsRatio": 99.72,
+      "rsMomentum": 105.45,
+      "compositeRs": 1.73,
+      "alpha1W": 3.35,
+      "alpha1M": 3.03,
+      "alpha3M": -4.97
     },
     {
       "ticker": "AIQ",
@@ -323,28 +309,43 @@
       ],
       "quadrant": "Improving",
       "quadLabel": "🔵 Improving 轉強",
-      "rsRatio": 99.25,
-      "rsMomentum": 101.38,
-      "compositeRs": -0.0,
-      "alpha1W": 2.83,
-      "alpha1M": 1.04,
-      "alpha3M": -5.11
+      "rsRatio": 99.7,
+      "rsMomentum": 101.66,
+      "compositeRs": 0.38,
+      "alpha1W": 2.38,
+      "alpha1M": 3.18,
+      "alpha3M": -4.75
     },
     {
-      "ticker": "XLE",
-      "name": "能源板塊",
-      "group": "Sector",
+      "ticker": "FFTY",
+      "name": "IBD 50 動能龍頭",
+      "group": "Theme",
+      "sectors": [],
+      "quadrant": "Improving",
+      "quadLabel": "🔵 Improving 轉強",
+      "rsRatio": 98.98,
+      "rsMomentum": 102.9,
+      "compositeRs": 0.35,
+      "alpha1W": 0.06,
+      "alpha1M": 6.03,
+      "alpha3M": -8.86
+    },
+    {
+      "ticker": "ARKK",
+      "name": "顛覆性創新",
+      "group": "Theme",
       "sectors": [
-        "Energy"
+        "Technology",
+        "Healthcare"
       ],
       "quadrant": "Improving",
       "quadLabel": "🔵 Improving 轉強",
-      "rsRatio": 98.26,
-      "rsMomentum": 101.19,
-      "compositeRs": -0.72,
-      "alpha1W": -3.45,
-      "alpha1M": -2.74,
-      "alpha3M": -3.39
+      "rsRatio": 99.08,
+      "rsMomentum": 100.03,
+      "compositeRs": -0.59,
+      "alpha1W": 2.77,
+      "alpha1M": 3.99,
+      "alpha3M": -8.06
     },
     {
       "ticker": "TAN",
@@ -356,29 +357,28 @@
       ],
       "quadrant": "Improving",
       "quadLabel": "🔵 Improving 轉強",
-      "rsRatio": 96.86,
-      "rsMomentum": 101.95,
-      "compositeRs": -1.36,
-      "alpha1W": 1.69,
-      "alpha1M": -3.83,
-      "alpha3M": -10.45
+      "rsRatio": 97.56,
+      "rsMomentum": 101.42,
+      "compositeRs": -1.09,
+      "alpha1W": 2.72,
+      "alpha1M": -2.01,
+      "alpha3M": -9.52
     },
     {
-      "ticker": "ARKK",
-      "name": "顛覆性創新",
-      "group": "Theme",
+      "ticker": "XLE",
+      "name": "能源板塊",
+      "group": "Sector",
       "sectors": [
-        "Technology",
-        "Healthcare"
+        "Energy"
       ],
       "quadrant": "Lagging",
       "quadLabel": "🔴 Lagging 落後",
-      "rsRatio": 97.78,
-      "rsMomentum": 99.93,
-      "compositeRs": -1.47,
-      "alpha1W": 1.75,
-      "alpha1M": -0.28,
-      "alpha3M": -9.52
+      "rsRatio": 98.34,
+      "rsMomentum": 99.68,
+      "compositeRs": -1.19,
+      "alpha1W": -4.16,
+      "alpha1M": -3.62,
+      "alpha3M": -2.06
     },
     {
       "ticker": "XLK",
@@ -389,12 +389,12 @@
       ],
       "quadrant": "Lagging",
       "quadLabel": "🔴 Lagging 落後",
-      "rsRatio": 97.41,
-      "rsMomentum": 97.03,
-      "compositeRs": -2.72,
-      "alpha1W": 0.72,
-      "alpha1M": -2.49,
-      "alpha3M": -8.84
+      "rsRatio": 97.69,
+      "rsMomentum": 97.24,
+      "compositeRs": -2.47,
+      "alpha1W": 0.21,
+      "alpha1M": -0.8,
+      "alpha3M": -8.81
     },
     {
       "ticker": "URA",
@@ -407,12 +407,12 @@
       ],
       "quadrant": "Lagging",
       "quadLabel": "🔴 Lagging 落後",
-      "rsRatio": 93.78,
-      "rsMomentum": 99.48,
-      "compositeRs": -4.23,
-      "alpha1W": 0.38,
-      "alpha1M": -2.25,
-      "alpha3M": -23.55
+      "rsRatio": 94.77,
+      "rsMomentum": 99.21,
+      "compositeRs": -3.67,
+      "alpha1W": 1.24,
+      "alpha1M": 0.93,
+      "alpha3M": -22.39
     },
     {
       "ticker": "SOXX",
@@ -423,12 +423,12 @@
       ],
       "quadrant": "Lagging",
       "quadLabel": "🔴 Lagging 落後",
-      "rsRatio": 95.44,
-      "rsMomentum": 95.3,
-      "compositeRs": -4.61,
-      "alpha1W": 1.39,
-      "alpha1M": -5.81,
-      "alpha3M": -14.52
+      "rsRatio": 96.32,
+      "rsMomentum": 95.75,
+      "compositeRs": -3.88,
+      "alpha1W": 3.14,
+      "alpha1M": -1.99,
+      "alpha3M": -14.7
     },
     {
       "ticker": "IBIT",
@@ -439,15 +439,15 @@
       ],
       "quadrant": "Lagging",
       "quadLabel": "🔴 Lagging 落後",
-      "rsRatio": 87.55,
-      "rsMomentum": 69.78,
-      "compositeRs": -18.67,
-      "alpha1W": 0.84,
-      "alpha1M": -24.91,
-      "alpha3M": -31.31
+      "rsRatio": 87.68,
+      "rsMomentum": 69.69,
+      "compositeRs": -18.61,
+      "alpha1W": 0.55,
+      "alpha1M": -23.28,
+      "alpha3M": -31.9
     }
   ],
-  "universeCount": 6015,
+  "universeCount": 6018,
   "matchedCount": 0,
   "candidates": []
 }
