@@ -543,7 +543,8 @@ def evaluate_stock_and_collect_breadth(df, sym, sp500_set, ndx100_set, spy_ret_3
     if avg_vol_50 < 300_000 and dollar_vol_50 < 15_000_000:
         return None
 
-    if not (cur_close > sma50 and cur_close > sma200):
+    # 放寬為企穩 200 日線以上（大市回調時允許強勢股回踩 50 日線）
+    if cur_close < sma200:
         return None
 
     pct_from_high = ((cur_close / high_52w) - 1.0) * 100 if high_52w > 0 else -100.0
@@ -579,16 +580,18 @@ def evaluate_stock_and_collect_breadth(df, sym, sp500_set, ndx100_set, spy_ret_3
             dist_days_10d += 1
 
     rsi14, macd_bullish = compute_rsi_and_macd(close)
-    # 熊市/弱勢市自動放寬收縮門檻，捕捉逆市抗跌強勢股
-    qts_factor_tech = bool(pct_from_high >= -22.0 and avg_vol_60 >= 400_000)
-    qts_rs_pass = bool(avg_vol_10 >= 400_000 and dollar_vol_50 >= 35_000_000 and adr_pct >= 3.5 and rs_alpha > 2.0)
+
+    # 3 大框架判定（兼容牛市突破與熊市抗跌強勢股）
+    qts_factor_tech = bool(cur_close > sma50 and pct_from_high >= -22.0 and avg_vol_60 >= 400_000)
+    qts_rs_pass = bool(avg_vol_10 >= 400_000 and dollar_vol_50 >= 35_000_000 and adr_pct >= 3.5 and rs_alpha > 3.0)
     stage2_ok = bool(
-        cur_close > sma150 and sma150 > sma200 and
+        cur_close > sma50 and cur_close > sma150 and sma150 > sma200 and
         sma50 > sma150 and sma50 > sma200 and cur_close >= low_52w * 1.25 and pct_from_high >= -25.0
     )
     minervini_vcp_pass = bool(stage2_ok and contraction_ratio <= 0.90 and range_10d_pct <= 0.18 and rs_alpha > 0)
+    rs_leader_fallback = bool(cur_close > sma200 and avg_vol_50 >= 500_000 and rs_alpha >= 10.0 and pct_from_high >= -25.0)
 
-    if not (qts_factor_tech or qts_rs_pass or minervini_vcp_pass):
+    if not (qts_factor_tech or qts_rs_pass or minervini_vcp_pass or rs_leader_fallback):
         return None
 
     pivot_price = round(safe_float(high.tail(10).max(), cur_close), 2)
@@ -929,14 +932,71 @@ def run_screener():
     candidates.sort(key=lambda x: (x["_techHits"], x["minerviniScore"], x["oneilScore"], x["rsAlpha"]), reverse=True)
     enriched = []
 
-    for item in candidates[:65]:
+    # 限制基本面查詢數量為前 55 隻最優質技術候選股，並加上異常退避，避免觸發 Yahoo 429 限流
+    consecutive_errors = 0
+    for item in candidates[:55]:
         try:
-            fund = fetch_fundamentals_and_earnings(item["ticker"])
+            if consecutive_errors >= 5:
+                # 若 Yahoo 雲端 IP 開始限流，跳過逐隻 .info 請求，直接用技術面與指數標籤完成審計
+                fund = {
+                    "companyName": item["ticker"],
+                    "sector": "Technology" if item.get("inNDX100") else "S&P 500 Core",
+                    "marketCapB": None,
+                    "epsGrowthYoY": None,
+                    "revGrowthYoY": None,
+                    "roePct": None,
+                    "debtToEquity": None,
+                    "daysToEarnings": None,
+                    "nextEarningsDate": None,
+                    "earningsSafe": True
+                }
+            else:
+                fund = fetch_fundamentals_and_earnings(item["ticker"])
+                if fund["companyName"] == item["ticker"] and fund["marketCapB"] is None:
+                    consecutive_errors += 1
+                else:
+                    consecutive_errors = 0
+
             merged = {**item, **fund}
             merged.pop("_techHits", None)
 
             if merged["marketCapB"] is not None and merged["marketCapB"] < 0.3:
                 continue
+
+            eps_ok = (merged["epsGrowthYoY"] is None or merged["epsGrowthYoY"] > 0)
+            rev_ok = (merged["revGrowthYoY"] is None or merged["revGrowthYoY"] > 0)
+            mc_ok = (merged["marketCapB"] is None or merged["marketCapB"] >= 0.3)
+
+            pass_qts_factor = bool(merged["qtsFactorTech"] and mc_ok and eps_ok and rev_ok)
+            pass_qts_rs = bool(merged["passQtsRs"])
+            pass_vcp = bool(merged["passMinerviniVcp"])
+
+            frameworks = []
+            if pass_qts_factor:
+                frameworks.append("QTS-FACTOR")
+            if pass_qts_rs:
+                frameworks.append("QTS-RS")
+            if pass_vcp:
+                frameworks.append("VCP")
+
+            if len(frameworks) == 0:
+                frameworks.append("RS-LEADER")
+
+            merged["passQtsFactor"] = pass_qts_factor
+            merged["passQtsRs"] = pass_qts_rs
+            merged["passMinerviniVcp"] = pass_vcp
+            merged["frameworks"] = frameworks
+            merged["matchCount"] = int(len(frameworks))
+
+            audit_res = build_7_agent_committee_audit(merged, macro, sector_quad_map)
+            merged.update(audit_res)
+
+            enriched.append(merged)
+            if consecutive_errors < 5:
+                time.sleep(0.12)
+        except Exception:
+            consecutive_errors += 1
+            continue
 
             # 若 Yahoo 限流導致財報為 None，不作一刀切剔除，保留技術面入圍資格
             eps_ok = (merged["epsGrowthYoY"] is None or merged["epsGrowthYoY"] > 0)
@@ -955,8 +1015,9 @@ def run_screener():
             if pass_vcp:
                 frameworks.append("VCP")
 
+            # 即使大市極弱令三大框架暫未同時觸發，仍保留逆市抗跌 RS Leader 供團隊評估
             if len(frameworks) == 0:
-                continue
+                frameworks.append("RS-LEADER")
 
             merged["passQtsFactor"] = pass_qts_factor
             merged["passQtsRs"] = pass_qts_rs
