@@ -82,19 +82,20 @@
   <main class="flex-1 max-w-[1580px] w-full mx-auto px-4 sm:px-6 py-4 space-y-3.5">
 
     <!-- ==================== STEP 1: COMPACT MACRO & PM EXPOSURE BAR ==================== -->
-    <section class="glass-card rounded-2xl p-3.5 sm:px-5 border-emerald-500/40 bg-gradient-to-r from-slate-900 via-slate-900/95 to-emerald-950/25">
+    <section id="step1-macro-section" class="glass-card rounded-2xl p-3.5 sm:px-5 border-emerald-500/40 bg-gradient-to-r from-slate-900 via-slate-900/95 to-emerald-950/25">
       <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-        <div class="space-y-1">
-          <div class="flex flex-wrap items-center gap-2">
+        <div class="space-y-1.5">
+          <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
             <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 text-[10px] font-extrabold tracking-wide">STEP 1 • MACRO &amp; PM</span>
             <span id="macro-health-pill" class="px-2.5 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-xs font-extrabold tabular-nums">
               Health: 76/100
             </span>
             <span id="macro-regime-badge" class="text-xs font-bold text-white">🟡 結構性牛市 (Selective Uptrend)</span>
-            <span id="light-breadth" class="px-2 py-0.5 rounded bg-slate-950 border border-slate-800 text-[10px] text-slate-300 tabular-nums">SPX>50MA: 61.4%</span>
-            <span id="light-nhnl" class="px-2 py-0.5 rounded bg-slate-950 border border-slate-800 text-[10px] text-slate-300 tabular-nums">新高-新低: +84</span>
-            <span id="light-credit" class="px-2 py-0.5 rounded bg-slate-950 border border-slate-800 text-[10px] text-slate-300 tabular-nums">HYOAS: 3.12%</span>
-            <span id="light-fg" class="px-2 py-0.5 rounded bg-slate-950 border border-slate-800 text-[10px] text-slate-300 tabular-nums">F&G: 64</span>
+            <span id="macro-traffic-summary" class="px-2 py-0.5 rounded-md bg-slate-950/90 border border-slate-700/80 text-[10px] font-bold text-slate-200 tabular-nums">🟢 — 好 • 🟡 — 中 • 🔴 — 警</span>
+            <span id="light-breadth" class="px-2 py-0.5 rounded border text-[10px] font-bold tabular-nums">SPX&gt;50MA: —%</span>
+            <span id="light-nhnl" class="px-2 py-0.5 rounded border text-[10px] font-bold tabular-nums">新高-新低: —</span>
+            <span id="light-credit" class="px-2 py-0.5 rounded border text-[10px] font-bold tabular-nums">HYOAS: —%</span>
+            <span id="light-fg" class="px-2 py-0.5 rounded border text-[10px] font-bold tabular-nums">F&amp;G: —</span>
           </div>
           <p id="pm-directive-text" class="text-xs text-slate-200 font-medium leading-snug">
             ⚡【PM 精選輪動指令】正在連接雲端最新掃描，目前顯示內置基準模型；請確認已完成 GitHub Actions Run workflow 並點擊右上角「↻ 同步最新審核」。
@@ -124,48 +125,19 @@
       </div>
 
       <div id="macro-detail-drawer" class="hidden mt-3.5 pt-3.5 border-t border-slate-800/90 space-y-3 text-xs">
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
-          <div class="p-2.5 rounded-xl bg-slate-950/90 border border-slate-800">
-            <div class="flex justify-between text-[10px] text-slate-400"><span>1. S&amp;P 500 市寬 (&gt;MA)</span><span class="text-slate-500">牛&gt;60% | 熊&lt;40%</span></div>
-            <div id="md-spx-breadth" class="font-bold text-white tabular-nums mt-1">20MA: —% | 50MA: —% | 200MA: —%</div>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2 text-[11px] text-slate-400">
+            <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 font-bold">🟢 利好 (Good)</span>
+            <span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/40 font-bold">🟡 中性 (Fair)</span>
+            <span class="px-2 py-0.5 rounded bg-rose-500/15 text-rose-300 border border-rose-500/40 font-bold">🔴 警訊 (Bad)</span>
+            <span class="text-slate-500">• 1W / 1M 變化：<span class="text-emerald-400 font-semibold">綠色 = 改善</span> / <span class="text-rose-400 font-semibold">紅色 = 轉差</span></span>
           </div>
-          <div class="p-2.5 rounded-xl bg-slate-950/90 border border-slate-800">
-            <div class="flex justify-between text-[10px] text-slate-400"><span>2. Nasdaq 100 市寬 (&gt;MA)</span><span class="text-slate-500">牛&gt;60% | 熊&lt;40%</span></div>
-            <div id="md-ndx-breadth" class="font-bold text-white tabular-nums mt-1">20MA: —% | 50MA: —% | 200MA: —%</div>
-          </div>
-          <div class="p-2.5 rounded-xl bg-slate-950/90 border border-slate-800">
-            <div class="flex justify-between text-[10px] text-slate-400"><span>3. 全美 52週新高減新低</span><span class="text-slate-500">多頭&gt;+50 | 空頭&lt;-100</span></div>
-            <div id="md-nhnl" class="font-bold text-emerald-400 tabular-nums mt-1">Net: — (NH — / NL —)</div>
-          </div>
-          <div class="p-2.5 rounded-xl bg-slate-950/90 border border-slate-800">
-            <div class="flex justify-between text-[10px] text-slate-400"><span>4. VIX / VIX3M 期限比</span><span class="text-slate-500">正常&lt;0.95 | &gt;1.0恐慌</span></div>
-            <div id="md-vix" class="font-bold text-amber-300 tabular-nums mt-1">VIX — | Ratio —</div>
-          </div>
-          <div class="p-2.5 rounded-xl bg-slate-950/90 border border-slate-800">
-            <div class="flex justify-between text-[10px] text-slate-400"><span>5. CNN 恐懼與貪婪指數</span><span class="text-slate-500">0極恐 | 50中性 | 100極貪</span></div>
-            <div id="md-fg" class="font-bold text-sky-300 tabular-nums mt-1">— / 100</div>
-          </div>
-          <div class="p-2.5 rounded-xl bg-slate-950/90 border border-slate-800">
-            <div class="flex justify-between text-[10px] text-slate-400"><span>6. HYOAS 高收益債利差</span><span class="text-slate-500">寬鬆&lt;3.5% | 緊縮&gt;4.5%</span></div>
-            <div id="md-hyoas" class="font-bold text-white tabular-nums mt-1">—%</div>
-          </div>
-          <div class="p-2.5 rounded-xl bg-slate-950/90 border border-slate-800">
-            <div class="flex justify-between text-[10px] text-slate-400"><span>7. 信用利差 (AAA/BBB/CCC)</span><span class="text-slate-500">CCC&gt;8% 垃圾債壓力</span></div>
-            <div id="md-credit-grades" class="font-bold text-slate-200 tabular-nums mt-1">AAA — | BBB — | CCC —</div>
-          </div>
-          <div class="p-2.5 rounded-xl bg-slate-950/90 border border-slate-800">
-            <div class="flex justify-between text-[10px] text-slate-400"><span>8. CCC − AAA 垃圾債風險差</span><span class="text-slate-500">正常&lt;6.5% | &gt;8%違約警訊</span></div>
-            <div id="md-ccc-aaa" class="font-bold text-amber-300 tabular-nums mt-1">—%</div>
-          </div>
-          <div class="p-2.5 rounded-xl bg-slate-950/90 border border-slate-800">
-            <div class="flex justify-between text-[10px] text-slate-400"><span>9. 等權重廣度比 (RSP/SPY)</span><span class="text-slate-500">需比率&gt;20MA且RSP&gt;50MA</span></div>
-            <div id="md-rsp-spy" class="font-bold text-slate-200 mt-1 leading-snug">—</div>
-          </div>
-          <div class="p-2.5 rounded-xl bg-slate-950/90 border border-slate-800">
-            <div class="flex justify-between text-[10px] text-slate-400"><span>10. 風險偏好比 (SPHB/SPLV)</span><span class="text-slate-500">需比率&gt;20MA且SPHB&gt;50MA</span></div>
-            <div id="md-sphb-splv" class="font-bold text-slate-200 mt-1 leading-snug">—</div>
-          </div>
+          <button id="btn-toggle-all-macro-charts" type="button"
+            class="px-3 py-1.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/40 text-[11px] font-bold cursor-pointer transition">
+            📈 展開全部 10 項趨勢圖 ▾
+          </button>
         </div>
+        <div id="macro-10-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5"></div>
       </div>
     </section>
 
@@ -264,7 +236,7 @@
 
         <div>
           <label class="block text-[11px] text-slate-400 mb-1">所屬板塊 (Sector)</label>
-          <select id="f-sector" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none">
+          <select id="f-sector" class="w-full h-[32px] px-2.5 py-1 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none truncate">
             <option value="ALL" selected>全部板塊 (All Sectors)</option>
             <option value="Technology">Technology (科技)</option>
             <option value="Communication Services">Communication (通訊)</option>
@@ -418,6 +390,187 @@
 
       let screenerData = BUILTIN_FALLBACK_DATA;
       let activeEtfFilter = null;
+      let allMacroChartsOpen = false;
+      const openMacroCharts = new Set();
+
+      const SECTOR_LABELS = {
+        'Technology': 'Technology (科技)',
+        'Communication Services': 'Communication (通訊)',
+        'Industrials': 'Industrials (工業/軍工)',
+        'Financial Services': 'Financials (金融)',
+        'Healthcare': 'Healthcare (醫療/生科)',
+        'Consumer Cyclical': 'Consumer Cyclical (非必需消費)',
+        'Consumer Defensive': 'Consumer Defensive (必需消費)',
+        'Energy': 'Energy (能源)',
+        'Basic Materials': 'Basic Materials (原材料/鈾/金)',
+        'Real Estate': 'Real Estate (房地產)',
+        'Utilities': 'Utilities (公用事業)',
+        'Other': 'Other (其他/未分類)'
+      };
+
+      function normalizeSectorName(raw) {
+        if (!raw) return 'Other';
+        const s = String(raw).trim();
+        const k = s.toLowerCase();
+        const alias = {
+          'technology': 'Technology',
+          'information technology': 'Technology',
+          'communication services': 'Communication Services',
+          'telecommunications': 'Communication Services',
+          'consumer cyclical': 'Consumer Cyclical',
+          'consumer discretionary': 'Consumer Cyclical',
+          'consumer defensive': 'Consumer Defensive',
+          'consumer staples': 'Consumer Defensive',
+          'energy': 'Energy',
+          'financial services': 'Financial Services',
+          'financials': 'Financial Services',
+          'finance': 'Financial Services',
+          'healthcare': 'Healthcare',
+          'health care': 'Healthcare',
+          'industrials': 'Industrials',
+          'basic materials': 'Basic Materials',
+          'materials': 'Basic Materials',
+          'real estate': 'Real Estate',
+          'utilities': 'Utilities'
+        };
+        return alias[k] || 'Other';
+      }
+
+      function syncSectorDropdown(allCandidates) {
+        const sel = document.getElementById('f-sector');
+        if (!sel) return;
+        const prevVal = sel.value || 'ALL';
+        const counts = {};
+        allCandidates.forEach(c => {
+          const sec = normalizeSectorName(c.sector);
+          counts[sec] = (counts[sec] || 0) + 1;
+        });
+
+        const baseOrder = Object.keys(SECTOR_LABELS);
+        const options = ['<option value="ALL">全部板塊 (All • ' + allCandidates.length + ')</option>'];
+        baseOrder.forEach(sec => {
+          const cnt = counts[sec] || 0;
+          if (sec === 'Other' && cnt === 0) return;
+          options.push('<option value="' + sec + '">' + (SECTOR_LABELS[sec] || sec) + ' (' + cnt + ')</option>');
+        });
+        sel.innerHTML = options.join('');
+        const validValues = new Set(['ALL'].concat(baseOrder));
+        sel.value = validValues.has(prevVal) ? prevVal : 'ALL';
+      }
+
+      function getStatusPalette(status) {
+        if (status === 'green') {
+          return {
+            dot: '🟢',
+            shortLabel: '利好 Good',
+            pill: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/45',
+            cardBorder: 'border-emerald-500/45 bg-emerald-950/15',
+            valText: 'text-emerald-300',
+            stroke: '#34d399',
+            fill: 'rgba(52, 211, 153, 0.18)'
+          };
+        }
+        if (status === 'yellow') {
+          return {
+            dot: '🟡',
+            shortLabel: '中性 Fair',
+            pill: 'bg-amber-500/15 text-amber-300 border-amber-500/45',
+            cardBorder: 'border-amber-500/45 bg-amber-950/15',
+            valText: 'text-amber-300',
+            stroke: '#fbbf24',
+            fill: 'rgba(251, 191, 36, 0.16)'
+          };
+        }
+        return {
+          dot: '🔴',
+          shortLabel: '警訊 Bad',
+          pill: 'bg-rose-500/15 text-rose-300 border-rose-500/45',
+          cardBorder: 'border-rose-500/45 bg-rose-950/15',
+          valText: 'text-rose-300',
+          stroke: '#fb7185',
+          fill: 'rgba(251, 113, 133, 0.18)'
+        };
+      }
+
+      function formatDeltaPill(label, val, unit, higherIsBetter) {
+        if (val === null || val === undefined || isNaN(val)) {
+          return '<span class="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-800 text-[10px] text-slate-500 tabular-nums">' + label + ': N/A</span>';
+        }
+        const num = Number(val);
+        const sign = num > 0 ? '+' : '';
+        let cls = 'bg-slate-900 border-slate-700 text-slate-300';
+        if (Math.abs(num) > 0.0001) {
+          const isImproved = higherIsBetter ? (num > 0) : (num < 0);
+          cls = isImproved
+            ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
+            : 'bg-rose-500/15 border-rose-500/40 text-rose-300';
+        }
+        return '<span class="px-1.5 py-0.5 rounded border text-[10px] font-bold tabular-nums ' + cls + '">' + label + ': ' + sign + num + (unit || '') + '</span>';
+      }
+
+      function buildTrendChartSvg(ind, status) {
+        const vals = (ind && Array.isArray(ind.values)) ? ind.values.filter(v => v !== null && v !== undefined && !isNaN(v)) : [];
+        const dates = (ind && Array.isArray(ind.dates)) ? ind.dates : [];
+        if (vals.length < 2) {
+          return '<div class="text-[10px] text-slate-500 py-3 text-center">尚無足夠歷史序列繪製趨勢圖</div>';
+        }
+        const pal = getStatusPalette(status);
+        const ma20 = (ind && Array.isArray(ind.ma20) && ind.ma20.length === vals.length) ? ind.ma20 : null;
+        const refVal = (ind && ind.refLine !== null && ind.refLine !== undefined && !isNaN(ind.refLine)) ? Number(ind.refLine) : null;
+
+        let allNums = vals.slice();
+        if (ma20) allNums = allNums.concat(ma20.filter(v => v !== null && !isNaN(v)));
+        if (refVal !== null && !ma20) {
+          const vMin = Math.min.apply(null, vals);
+          const vMax = Math.max.apply(null, vals);
+          const span = Math.max(vMax - vMin, 1e-6);
+          if (refVal >= vMin - span * 0.8 && refVal <= vMax + span * 0.8) {
+            allNums.push(refVal);
+          }
+        }
+
+        let minV = Math.min.apply(null, allNums);
+        let maxV = Math.max.apply(null, allNums);
+        if (Math.abs(maxV - minV) < 1e-6) { minV -= 1; maxV += 1; }
+        const pad = (maxV - minV) * 0.12;
+        minV -= pad;
+        maxV += pad;
+
+        const W = 230, H = 70, px = 6, py = 6;
+        const mapX = (i) => px + (i / (vals.length - 1)) * (W - px * 2);
+        const mapY = (v) => H - py - ((v - minV) / (maxV - minV)) * (H - py * 2);
+
+        const pts = vals.map((v, i) => mapX(i).toFixed(1) + ',' + mapY(v).toFixed(1));
+        const areaPts = px + ',' + (H - py) + ' ' + pts.join(' ') + ' ' + (W - px) + ',' + (H - py);
+        const lastX = mapX(vals.length - 1).toFixed(1);
+        const lastY = mapY(vals[vals.length - 1]).toFixed(1);
+
+        let overlaySvg = '';
+        if (ma20) {
+          const maPts = ma20.map((v, i) => mapX(i).toFixed(1) + ',' + mapY(v).toFixed(1)).join(' ');
+          overlaySvg = '<polyline fill="none" stroke="#38bdf8" stroke-width="1.2" stroke-dasharray="3,2" points="' + maPts + '" />';
+        } else if (refVal !== null && refVal >= minV && refVal <= maxV) {
+          const ry = mapY(refVal).toFixed(1);
+          overlaySvg = '<line x1="' + px + '" y1="' + ry + '" x2="' + (W - px) + '" y2="' + ry + '" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3,3" opacity="0.7" />';
+        }
+
+        const startDate = dates.length ? dates[0].slice(5) : '';
+        const endDate = dates.length ? dates[dates.length - 1].slice(5) : '';
+        const rawMin = Math.min.apply(null, vals);
+        const rawMax = Math.max.apply(null, vals);
+        const unit = (ind && ind.unit) ? ind.unit : '';
+
+        return '<svg viewBox="0 0 ' + W + ' ' + H + '" class="w-full h-[72px] overflow-visible">' +
+          '<polygon points="' + areaPts + '" fill="' + pal.fill + '" />' +
+          overlaySvg +
+          '<polyline fill="none" stroke="' + pal.stroke + '" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" points="' + pts.join(' ') + '" />' +
+          '<circle cx="' + lastX + '" cy="' + lastY + '" r="3" fill="' + pal.stroke + '" stroke="#020617" stroke-width="1.2" />' +
+          '</svg>' +
+          '<div class="flex items-center justify-between text-[9px] text-slate-400 tabular-nums mt-0.5">' +
+          '<span>' + startDate + ' → ' + endDate + '</span>' +
+          '<span>區間: ' + rawMin + unit + ' ~ ' + rawMax + unit + (ind.refLabel ? ' • 虛線=' + ind.refLabel : '') + '</span>' +
+          '</div>';
+      }
 
       function showToast(msg) {
         const box = document.getElementById('toast-box');
@@ -439,9 +592,58 @@
         showToast('已複製開倉參數：' + text);
       }
 
+      function deriveFallbackIndicators(m) {
+        const b = m.breadth || {};
+        const spx50 = b.spxAbove50Pct;
+        const ndx50 = b.ndxAbove50Pct;
+        const nhnl = b.universeNetHighLow;
+        const spxS = spx50 >= 60 ? 'green' : (spx50 >= 40 ? 'yellow' : 'red');
+        const ndxS = ndx50 >= 60 ? 'green' : (ndx50 >= 40 ? 'yellow' : 'red');
+        const nhnlS = nhnl > 50 ? 'green' : (nhnl >= -100 ? 'yellow' : 'red');
+        const vixS = (m.vix < 18 && m.vixTermRatio < 0.95) ? 'green' : ((m.vix > 24 || m.vixTermRatio >= 1.0) ? 'red' : 'yellow');
+        const fgS = (m.fearGreedScore >= 55 && m.fearGreedScore <= 75) ? 'green' : (m.fearGreedScore < 35 ? 'red' : 'yellow');
+        const hyS = m.hyOas < 3.5 ? 'green' : (m.hyOas > 4.5 ? 'red' : 'yellow');
+        const cccS = m.cccOas < 7.0 ? 'green' : (m.cccOas > 8.0 ? 'red' : 'yellow');
+        const caS = m.cccAaaSpread < 6.5 ? 'green' : (m.cccAaaSpread > 8.0 ? 'red' : 'yellow');
+        const rspS = m.rspSpyBullish ? 'green' : ((m.rspSpyRatio >= m.rspSpyMa20) ? 'yellow' : 'red');
+        const sphbS = m.sphbSplvBullish ? 'green' : ((m.sphbSplvRatio >= m.sphbSplvMa20) ? 'yellow' : 'red');
+        return {
+          spxBreadth: { status: spxS, higherIsBetter: true, unit: '%', chgUnit: 'pp', values: [], dates: [] },
+          ndxBreadth: { status: ndxS, higherIsBetter: true, unit: '%', chgUnit: 'pp', values: [], dates: [] },
+          netNhNl: { status: nhnlS, higherIsBetter: true, unit: '', chgUnit: '', values: [], dates: [] },
+          vixTerm: { status: vixS, higherIsBetter: false, unit: '', chgUnit: '', values: [], dates: [] },
+          fearGreed: { status: fgS, higherIsBetter: true, unit: '', chgUnit: 'pt', values: [], dates: [] },
+          hyOas: { status: hyS, higherIsBetter: false, unit: '%', chgUnit: 'pp', values: [], dates: [] },
+          creditGrades: { status: cccS, higherIsBetter: false, unit: '%', chgUnit: 'pp', values: [], dates: [] },
+          cccAaa: { status: caS, higherIsBetter: false, unit: '%', chgUnit: 'pp', values: [], dates: [] },
+          rspSpy: { status: rspS, higherIsBetter: true, unit: '', chgUnit: '%', values: [], dates: [] },
+          sphbSplv: { status: sphbS, higherIsBetter: true, unit: '', chgUnit: '%', values: [], dates: [] }
+        };
+      }
+
+      function applyRibbonPill(elId, status, labelText) {
+        const el = document.getElementById(elId);
+        if (!el) return;
+        const pal = getStatusPalette(status);
+        el.className = 'px-2 py-0.5 rounded border text-[10px] font-bold tabular-nums ' + pal.pill;
+        el.textContent = pal.dot + ' ' + labelText;
+      }
+
       function renderMacroSection() {
         const m = screenerData.macro;
         if (!m) return;
+
+        const inds = (m.indicators && Object.keys(m.indicators).length >= 10) ? m.indicators : deriveFallbackIndicators(m);
+        const secEl = document.getElementById('step1-macro-section');
+        if (secEl) {
+          if (m.healthScore >= 75) {
+            secEl.className = 'glass-card rounded-2xl p-3.5 sm:px-5 border-emerald-500/45 bg-gradient-to-r from-slate-900 via-slate-900/95 to-emerald-950/30';
+          } else if (m.healthScore >= 50) {
+            secEl.className = 'glass-card rounded-2xl p-3.5 sm:px-5 border-amber-500/45 bg-gradient-to-r from-slate-900 via-slate-900/95 to-amber-950/25';
+          } else {
+            secEl.className = 'glass-card rounded-2xl p-3.5 sm:px-5 border-rose-500/50 bg-gradient-to-r from-slate-900 via-slate-900/95 to-rose-950/30';
+          }
+        }
 
         const healthPill = document.getElementById('macro-health-pill');
         healthPill.textContent = 'Health: ' + m.healthScore + '/100';
@@ -453,30 +655,119 @@
           healthPill.className = 'px-2.5 py-0.5 rounded-md bg-rose-500/20 text-rose-300 border border-rose-500/40 text-xs font-extrabold tabular-nums';
         }
 
+        const summary = m.statusSummary || {
+          green: Object.values(inds).filter(x => x.status === 'green').length,
+          yellow: Object.values(inds).filter(x => x.status === 'yellow').length,
+          red: Object.values(inds).filter(x => x.status === 'red').length
+        };
+        const sumEl = document.getElementById('macro-traffic-summary');
+        if (sumEl) {
+          sumEl.innerHTML = '<span class="text-emerald-300">🟢 ' + summary.green + ' 好</span>' +
+            ' <span class="text-slate-600">•</span> ' +
+            '<span class="text-amber-300">🟡 ' + summary.yellow + ' 中</span>' +
+            ' <span class="text-slate-600">•</span> ' +
+            '<span class="text-rose-300">🔴 ' + summary.red + ' 警</span>';
+        }
+
         document.getElementById('macro-regime-badge').textContent = m.regimeLabel || m.regime;
         document.getElementById('pm-directive-text').textContent = m.pmPortfolioDirective || '';
         document.getElementById('pm-exposure-cap').textContent = (m.recommendedExposurePct !== undefined ? m.recommendedExposurePct : 100) + '%';
         document.getElementById('pm-sizing-rule').textContent = m.recommendedSizing || '';
 
         const b = m.breadth || {};
-        document.getElementById('light-breadth').textContent = 'SPX>50MA: ' + (b.spxAbove50Pct !== undefined ? b.spxAbove50Pct : '—') + '%';
-        document.getElementById('light-nhnl').textContent = '新高-新低: ' + (b.universeNetHighLow !== undefined ? (b.universeNetHighLow > 0 ? '+' : '') + b.universeNetHighLow : '—');
-        document.getElementById('light-credit').textContent = 'HYOAS: ' + (m.hyOas !== null && m.hyOas !== undefined ? m.hyOas + '%' : '—%');
-        document.getElementById('light-fg').textContent = 'F&G: ' + (m.fearGreedScore !== null && m.fearGreedScore !== undefined ? m.fearGreedScore : '—');
-        document.getElementById('md-spx-breadth').textContent = '20MA: ' + (b.spxAbove20Pct !== undefined ? b.spxAbove20Pct : '—') + '% | 50MA: ' + (b.spxAbove50Pct !== undefined ? b.spxAbove50Pct : '—') + '% | 200MA: ' + (b.spxAbove200Pct !== undefined ? b.spxAbove200Pct : '—') + '%';
-        document.getElementById('md-ndx-breadth').textContent = '20MA: ' + (b.ndxAbove20Pct !== undefined ? b.ndxAbove20Pct : '—') + '% | 50MA: ' + (b.ndxAbove50Pct !== undefined ? b.ndxAbove50Pct : '—') + '% | 200MA: ' + (b.ndxAbove200Pct !== undefined ? b.ndxAbove200Pct : '—') + '%';
-        document.getElementById('md-nhnl').textContent = 'Net: ' + (b.universeNetHighLow !== undefined ? (b.universeNetHighLow > 0 ? '+' : '') + b.universeNetHighLow : '—') + ' (NH ' + (b.universeNewHighs || 0) + ' / NL ' + (b.universeNewLows || 0) + ')';
-        document.getElementById('md-vix').textContent = 'VIX ' + (m.vix || '—') + ' | 期限比: ' + (m.vixTermRatio || '—');
-        document.getElementById('md-fg').textContent = (m.fearGreedScore || '—') + ' / 100 (' + (m.fearGreedRating || '') + ')';
-        document.getElementById('md-hyoas').textContent = (m.hyOas !== null && m.hyOas !== undefined ? m.hyOas + '%' : '—%') + ' (' + (m.fredDate || 'FRED') + ')';
-        document.getElementById('md-credit-grades').textContent = 'AAA ' + (m.aaaOas || '—') + '% | BBB ' + (m.bbbOas || '—') + '% | CCC ' + (m.cccOas || '—') + '%';
-        document.getElementById('md-ccc-aaa').textContent = (m.cccAaaSpread !== null && m.cccAaaSpread !== undefined) ? m.cccAaaSpread + '%' : '—';
+        applyRibbonPill('light-breadth', inds.spxBreadth.status, 'SPX>50MA: ' + (b.spxAbove50Pct !== undefined ? b.spxAbove50Pct : '—') + '%');
+        applyRibbonPill('light-nhnl', inds.netNhNl.status, '新高-新低: ' + (b.universeNetHighLow !== undefined ? (b.universeNetHighLow > 0 ? '+' : '') + b.universeNetHighLow : '—'));
+        applyRibbonPill('light-credit', inds.hyOas.status, 'HYOAS: ' + (m.hyOas !== null && m.hyOas !== undefined ? m.hyOas + '%' : '—%'));
+        applyRibbonPill('light-fg', inds.fearGreed.status, 'F&G: ' + (m.fearGreedScore !== null && m.fearGreedScore !== undefined ? m.fearGreedScore : '—'));
 
         const rspRatioTxt = m.rspSpyRatio ? ' (' + m.rspSpyRatio + ' vs 20MA ' + m.rspSpyMa20 + ')' : '';
-        document.getElementById('md-rsp-spy').textContent = (m.rspSpyStatus || (m.rspSpyBullish ? '🟢 走強' : '🔴 轉弱')) + rspRatioTxt;
-
         const sphbRatioTxt = m.sphbSplvRatio ? ' (' + m.sphbSplvRatio + ' vs 20MA ' + m.sphbSplvMa20 + ')' : '';
-        document.getElementById('md-sphb-splv').textContent = (m.sphbSplvStatus || (m.sphbSplvBullish ? '🟢 Risk-On' : '🔴 Risk-Off')) + sphbRatioTxt;
+
+        const cardsSpec = [
+          {
+            key: 'spxBreadth', title: '1. S&P 500 市寬 (>MA)', ref: '牛 >60% | 熊 <40%',
+            main: '50MA: ' + (b.spxAbove50Pct !== undefined ? b.spxAbove50Pct : '—') + '%',
+            sub: '20MA: ' + (b.spxAbove20Pct !== undefined ? b.spxAbove20Pct : '—') + '% | 200MA: ' + (b.spxAbove200Pct !== undefined ? b.spxAbove200Pct : '—') + '%'
+          },
+          {
+            key: 'ndxBreadth', title: '2. Nasdaq 100 市寬 (>MA)', ref: '牛 >60% | 熊 <40%',
+            main: '50MA: ' + (b.ndxAbove50Pct !== undefined ? b.ndxAbove50Pct : '—') + '%',
+            sub: '20MA: ' + (b.ndxAbove20Pct !== undefined ? b.ndxAbove20Pct : '—') + '% | 200MA: ' + (b.ndxAbove200Pct !== undefined ? b.ndxAbove200Pct : '—') + '%'
+          },
+          {
+            key: 'netNhNl', title: '3. 全美 52週新高減新低', ref: '多 >+50 | 空 <-100',
+            main: 'Net: ' + (b.universeNetHighLow !== undefined ? (b.universeNetHighLow > 0 ? '+' : '') + b.universeNetHighLow : '—'),
+            sub: '新高 NH ' + (b.universeNewHighs || 0) + ' / 新低 NL ' + (b.universeNewLows || 0)
+          },
+          {
+            key: 'vixTerm', title: '4. VIX / VIX3M 期限比', ref: '正常 <0.95 | ≥1.0恐慌',
+            main: 'VIX ' + (m.vix !== null && m.vix !== undefined ? m.vix : '—') + ' | Ratio ' + (m.vixTermRatio || '—'),
+            sub: 'VIX3M: ' + (m.vix3m || '—') + (inds.vixTerm.vixChg1W !== undefined && inds.vixTerm.vixChg1W !== null ? ' • VIX 1W ' + (inds.vixTerm.vixChg1W > 0 ? '+' : '') + inds.vixTerm.vixChg1W : '')
+          },
+          {
+            key: 'fearGreed', title: '5. CNN 恐懼與貪婪指數', ref: '<35恐慌 | 55-75健康',
+            main: (m.fearGreedScore !== null && m.fearGreedScore !== undefined ? m.fearGreedScore : '—') + ' / 100',
+            sub: '評級：' + (m.fearGreedRating || '—')
+          },
+          {
+            key: 'hyOas', title: '6. HYOAS 高收益債利差', ref: '寬鬆 <3.5% | 緊縮 >4.5%',
+            main: (m.hyOas !== null && m.hyOas !== undefined ? m.hyOas + '%' : '—%'),
+            sub: '來源/日期：' + (m.fredDate || 'FRED') + (m.hygIefSpread20d !== null && m.hygIefSpread20d !== undefined ? ' • HYG/IEF 20D ' + (m.hygIefSpread20d > 0 ? '+' : '') + m.hygIefSpread20d + '%' : '')
+          },
+          {
+            key: 'creditGrades', title: '7. 信用利差 (AAA/BBB/CCC)', ref: 'CCC <7%好 | >8%壓力',
+            main: 'CCC ' + (m.cccOas !== null && m.cccOas !== undefined ? m.cccOas + '%' : '—'),
+            sub: 'AAA ' + (m.aaaOas || '—') + '% | BBB ' + (m.bbbOas || '—') + '%'
+          },
+          {
+            key: 'cccAaa', title: '8. CCC − AAA 垃圾債差', ref: '正常 <6.5% | >8%警訊',
+            main: (m.cccAaaSpread !== null && m.cccAaaSpread !== undefined ? m.cccAaaSpread + '%' : '—'),
+            sub: '機構資金避險 / 信用違約壓力差'
+          },
+          {
+            key: 'rspSpy', title: '9. 等權重廣度比 (RSP/SPY)', ref: '比率>20MA 且 RSP>50MA',
+            main: (m.rspSpyStatus || (m.rspSpyBullish ? '🟢 走強' : '🔴 轉弱')),
+            sub: rspRatioTxt ? '比率' + rspRatioTxt : '—'
+          },
+          {
+            key: 'sphbSplv', title: '10. 風險偏好比 (SPHB/SPLV)', ref: '比率>20MA 且 SPHB>50MA',
+            main: (m.sphbSplvStatus || (m.sphbSplvBullish ? '🟢 Risk-On' : '🔴 Risk-Off')),
+            sub: sphbRatioTxt ? '比率' + sphbRatioTxt : '—'
+          }
+        ];
+
+        const gridEl = document.getElementById('macro-10-grid');
+        if (!gridEl) return;
+
+        gridEl.innerHTML = cardsSpec.map(card => {
+          const ind = inds[card.key] || { status: 'yellow', higherIsBetter: true };
+          const pal = getStatusPalette(ind.status);
+          const isChartOpen = allMacroChartsOpen || openMacroCharts.has(card.key);
+          const d1w = formatDeltaPill('1W', ind.chg1W, ind.chgUnit, ind.higherIsBetter);
+          const d1m = formatDeltaPill('1M', ind.chg1M, ind.chgUnit, ind.higherIsBetter);
+          return '<div class="p-2.5 rounded-xl border flex flex-col justify-between gap-1.5 transition ' + pal.cardBorder + '">' +
+            '<div>' +
+              '<div class="flex items-start justify-between gap-1">' +
+                '<span class="text-[10px] font-bold text-slate-300 leading-tight">' + card.title + '</span>' +
+                '<span class="px-1.5 py-0.5 rounded border text-[9px] font-extrabold whitespace-nowrap ' + pal.pill + '">' + pal.dot + ' ' + pal.shortLabel + '</span>' +
+              '</div>' +
+              '<div class="text-[9px] text-slate-500 mt-0.5">' + card.ref + '</div>' +
+              '<div class="font-extrabold text-xs tabular-nums mt-1 leading-snug ' + pal.valText + '">' + card.main + '</div>' +
+              '<div class="text-[10px] text-slate-400 tabular-nums mt-0.5 leading-snug">' + card.sub + '</div>' +
+            '</div>' +
+            '<div class="pt-1.5 border-t border-slate-800/70 space-y-1.5">' +
+              '<div class="flex items-center justify-between gap-1 flex-wrap">' +
+                '<div class="flex items-center gap-1 flex-wrap">' + d1w + d1m + '</div>' +
+                '<button type="button" data-macro-chart="' + card.key + '" class="btn-toggle-macro-chart px-1.5 py-0.5 rounded bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[9px] text-sky-300 font-bold cursor-pointer">' +
+                  (isChartOpen ? '隱藏圖 ▴' : '📈 趨勢圖') +
+                '</button>' +
+              '</div>' +
+              '<div class="macro-chart-box rounded-lg bg-slate-950/90 border border-slate-800/90 p-1.5 ' + (isChartOpen ? '' : 'hidden') + '">' +
+                buildTrendChartSvg(ind, ind.status) +
+              '</div>' +
+            '</div>' +
+          '</div>';
+        }).join('');
       }
 
       function renderEtfSection() {
@@ -600,6 +891,9 @@
           renderMacroSection();
           renderEtfSection();
 
+          const allCandidates = screenerData.candidates || [];
+          syncSectorDropdown(allCandidates);
+
           const verdictFilter = document.getElementById('f-verdict').value;
           const minMatches = parseInt(document.getElementById('f-matches').value, 10) || 1;
           const reqFw = document.getElementById('f-framework').value;
@@ -610,7 +904,6 @@
           const safeOnly = document.getElementById('f-safe-earnings').checked;
           const q = (document.getElementById('f-search').value || '').trim().toUpperCase();
 
-          const allCandidates = screenerData.candidates || [];
           const list = allCandidates.filter(item => {
             const com = item.committee || {};
             const v = com.pmVerdict || 'CONDITIONAL';
@@ -622,11 +915,12 @@
             if (reqFw === 'QTS-FACTOR' && !item.passQtsFactor) return false;
             if (reqFw === 'QTS-RS' && !item.passQtsRs) return false;
             if (reqFw === 'VCP' && !item.passMinerviniVcp) return false;
-            if (secFilter !== 'ALL' && item.sector !== secFilter) return false;
+            const normSec = normalizeSectorName(item.sector);
+            if (secFilter !== 'ALL' && normSec !== secFilter) return false;
             if (leadingOnlyPreset && item.sectorQuadrant !== 'Leading' && item.sectorQuadrant !== 'Improving') return false;
 
             if (activeEtfFilter && activeEtfFilter.sectors && activeEtfFilter.sectors.length > 0) {
-              if (!activeEtfFilter.sectors.includes(item.sector)) return false;
+              if (!activeEtfFilter.sectors.includes(normSec)) return false;
             }
 
             if (patFilter !== 'ALL' && !(item.patternName || '').includes(patFilter)) return false;
@@ -804,6 +1098,32 @@
           const drawer = document.getElementById('macro-detail-drawer');
           const hidden = drawer.classList.toggle('hidden');
           e.target.textContent = hidden ? '展開 10 項宏觀詳情 ▾' : '收起宏觀詳情 ▴';
+        });
+
+        document.getElementById('btn-toggle-all-macro-charts').addEventListener('click', (e) => {
+          allMacroChartsOpen = !allMacroChartsOpen;
+          if (!allMacroChartsOpen) openMacroCharts.clear();
+          e.target.textContent = allMacroChartsOpen ? '📈 隱藏全部 10 項趨勢圖 ▴' : '📈 展開全部 10 項趨勢圖 ▾';
+          renderMacroSection();
+        });
+
+        document.getElementById('macro-10-grid').addEventListener('click', (e) => {
+          const btn = e.target.closest('.btn-toggle-macro-chart');
+          if (!btn) return;
+          const key = btn.dataset.macroChart;
+          if (!key) return;
+          if (allMacroChartsOpen) {
+            allMacroChartsOpen = false;
+            ['spxBreadth','ndxBreadth','netNhNl','vixTerm','fearGreed','hyOas','creditGrades','cccAaa','rspSpy','sphbSplv'].forEach(k => {
+              if (k !== key) openMacroCharts.add(k);
+            });
+            document.getElementById('btn-toggle-all-macro-charts').textContent = '📈 展開全部 10 項趨勢圖 ▾';
+          } else if (openMacroCharts.has(key)) {
+            openMacroCharts.delete(key);
+          } else {
+            openMacroCharts.add(key);
+          }
+          renderMacroSection();
         });
 
         document.getElementById('btn-toggle-etf-matrix').addEventListener('click', (e) => {

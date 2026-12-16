@@ -1,3 +1,5 @@
+import csv
+import io
 import json
 import math
 import os
@@ -9,6 +11,16 @@ import urllib.request
 import pandas as pd
 import numpy as np
 import yfinance as yf
+
+try:
+    from curl_cffi import requests as curl_requests
+except Exception:
+    curl_requests = None
+
+try:
+    from bs4 import BeautifulSoup
+except Exception:
+    BeautifulSoup = None
 
 if hasattr(sys.stdout, "reconfigure"):
     try:
@@ -173,60 +185,205 @@ def analyze_etf_rotation_mtf():
     return results
 
 
-def fetch_fred_latest_value(series_id):
-    headers = {
+SECTOR_NORMALIZE_MAP = {
+    "technology": "Technology",
+    "information technology": "Technology",
+    "communication services": "Communication Services",
+    "telecommunications": "Communication Services",
+    "consumer cyclical": "Consumer Cyclical",
+    "consumer discretionary": "Consumer Cyclical",
+    "consumer defensive": "Consumer Defensive",
+    "consumer staples": "Consumer Defensive",
+    "energy": "Energy",
+    "financial services": "Financial Services",
+    "financials": "Financial Services",
+    "finance": "Financial Services",
+    "healthcare": "Healthcare",
+    "health care": "Healthcare",
+    "industrials": "Industrials",
+    "basic materials": "Basic Materials",
+    "materials": "Basic Materials",
+    "real estate": "Real Estate",
+    "utilities": "Utilities",
+}
+
+
+def normalize_sector(raw_sector):
+    if not raw_sector:
+        return "Other"
+    key = str(raw_sector).strip().lower()
+    if key in ("", "unknown", "n/a", "none", "miscellaneous", "s&p 500 core"):
+        return "Other"
+    return SECTOR_NORMALIZE_MAP.get(key, "Other")
+
+
+def http_get_text(url, headers=None, timeout=15):
+    if curl_requests is not None:
+        try:
+            resp = curl_requests.get(url, headers=(headers or {}), impersonate="chrome", timeout=timeout)
+            if resp.status_code == 200 and resp.text:
+                return resp.text
+        except Exception:
+            pass
+    req_headers = {
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+    }
+    if headers:
+        req_headers.update(headers)
+    req = urllib.request.Request(url, headers=req_headers)
+    return urllib.request.urlopen(req, timeout=timeout).read().decode("utf-8", errors="ignore")
+
+
+def create_fresh_yf_session():
+    if curl_requests is not None:
+        try:
+            return curl_requests.Session(impersonate="chrome")
+        except Exception:
+            pass
+    return None
+
+
+def reset_yfinance_crumb():
+    try:
+        from yfinance.data import YfData
+        yd = YfData()
+        yd._crumb = None
+        yd._cookie = None
+        if hasattr(yd, "_session") and yd._session is not None:
+            try:
+                yd._session.cookies.clear()
+            except Exception:
+                pass
+    except Exception:
+        pass
+
+
+def fetch_nasdaq_stock_metadata():
+    meta = {}
+    try:
+        raw = http_get_text(
+            "https://api.nasdaq.com/api/screener/stocks?tableonly=true&limit=10000&download=true",
+            headers={"Accept": "application/json, text/plain, */*", "Referer": "https://www.nasdaq.com/"},
+            timeout=20
+        )
+        data = json.loads(raw)
+        rows = data.get("data", {}).get("rows", [])
+        for r in rows:
+            sym = str(r.get("symbol") or "").strip().replace(".", "-").upper()
+            if not sym:
+                continue
+            sec = normalize_sector(r.get("sector"))
+            mc_raw = str(r.get("marketCap") or "").replace(",", "").replace("$", "").strip()
+            mc_val = safe_float(mc_raw)
+            mc_b = round(mc_val / 1e9, 2) if (mc_val and mc_val > 0) else None
+            name = str(r.get("name") or sym).strip()
+            meta[sym] = {
+                "companyName": name,
+                "sector": sec,
+                "marketCapB": mc_b
+            }
+        print(f"[INFO] 已載入 Nasdaq 全美股票板塊/市值對照表: {len(meta)} 隻")
+    except Exception as e:
+        print(f"[WARN] Nasdaq 板塊名單暫不可用: {e}")
+    return meta
+
+
+def compute_series_deltas(values, pct=False, decimals=2):
+    if not values or len(values) < 2:
+        return None, None
+    cur = values[-1]
+    idx_1w = -6 if len(values) >= 6 else 0
+    idx_1m = -22 if len(values) >= 22 else 0
+    v_1w = values[idx_1w]
+    v_1m = values[idx_1m]
+    if pct:
+        chg_1w = round(((cur / v_1w) - 1.0) * 100.0, decimals) if v_1w else None
+        chg_1m = round(((cur / v_1m) - 1.0) * 100.0, decimals) if v_1m else None
+    else:
+        chg_1w = round(cur - v_1w, decimals)
+        chg_1m = round(cur - v_1m, decimals)
+    return chg_1w, chg_1m
+
+
+def status_label_for(status):
+    if status == "green":
+        return "🟢 利好 (Good)"
+    if status == "yellow":
+        return "🟡 中性 (Fair)"
+    return "🔴 警訊 (Bad)"
+
+
+def fetch_fred_series(series_id, max_points=60):
+    headers = {
         "Accept": "text/csv,text/plain,*/*",
         "Referer": "https://fred.stlouisfed.org/"
     }
-    for attempt in range(2):
+    for _ in range(2):
         try:
             url = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series_id}"
-            req = urllib.request.Request(url, headers=headers)
-            raw = urllib.request.urlopen(req, timeout=15).read().decode("utf-8", errors="ignore")
-            lines = [ln.strip() for ln in raw.splitlines() if "," in ln and not ln.startswith("DATE")]
-            valid_vals = []
-            for ln in reversed(lines[-40:]):
+            raw = http_get_text(url, headers=headers, timeout=15)
+            lines = [ln.strip() for ln in raw.splitlines() if "," in ln and not ln.startswith("DATE") and not ln.startswith("observation_date")]
+            valid = []
+            for ln in lines[-(max_points * 2):]:
                 parts = ln.split(",")
                 if len(parts) >= 2 and parts[1] not in ("", "."):
                     v = safe_float(parts[1])
                     if v is not None:
-                        valid_vals.append((parts[0], v))
-                        if len(valid_vals) >= 6:
-                            break
-            if valid_vals:
-                latest_date, latest_val = valid_vals[0]
-                prev_val = valid_vals[-1][1] if len(valid_vals) > 1 else latest_val
-                return round(latest_val, 2), round(latest_val - prev_val, 2), latest_date
+                        valid.append((parts[0], round(v, 2)))
+            if valid:
+                tail = valid[-max_points:]
+                dates = [p[0] for p in tail]
+                vals = [p[1] for p in tail]
+                chg_1w, chg_1m = compute_series_deltas(vals, pct=False, decimals=2)
+                return vals[-1], chg_1w, chg_1m, dates[-1], dates, vals
         except Exception:
-            time.sleep(0.5)
-    return None, None, None
+            time.sleep(0.4)
+    return None, None, None, None, [], []
 
 
-def fetch_cnn_fear_and_greed():
+def fetch_cnn_fear_and_greed_history(max_points=60):
     try:
         url = "https://production.dataviz.cnn.io/index/fearandgreed/graphdata"
-        req = urllib.request.Request(url, headers={
-            "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36",
-            "Accept": "application/json"
-        })
-        raw = urllib.request.urlopen(req, timeout=8).read().decode("utf-8")
+        raw = http_get_text(url, headers={"Accept": "application/json", "Referer": "https://edition.cnn.com/"}, timeout=12)
         data = json.loads(raw)
         fg = data.get("fear_and_greed", {})
         sc = safe_float(fg.get("score"))
+        rating = str(fg.get("rating") or "Neutral").title()
+        hist_raw = data.get("fear_and_greed_historical", {}).get("data", [])
+        by_date = {}
+        for pt in hist_raw:
+            x_ms = safe_float(pt.get("x"))
+            y_val = safe_float(pt.get("y"))
+            if x_ms is not None and y_val is not None:
+                d_str = datetime.fromtimestamp(x_ms / 1000.0, tz=timezone.utc).strftime("%Y-%m-%d")
+                by_date[d_str] = round(y_val, 1)
+        sorted_items = sorted(by_date.items())[-max_points:]
+        dates = [p[0] for p in sorted_items]
+        vals = [p[1] for p in sorted_items]
         if sc is not None:
-            return round(sc, 1), str(fg.get("rating") or "Neutral").title()
+            sc_round = round(sc, 1)
+            if vals:
+                vals[-1] = sc_round
+            chg_1w, chg_1m = compute_series_deltas(vals, pct=False, decimals=1)
+            return sc_round, rating, chg_1w, chg_1m, dates, vals
     except Exception:
         pass
-    return None, None
+    return None, None, None, None, [], []
 
 
 def build_macro_and_breadth_report(breadth_stats):
     vix_val, vix3m_val, vix_term_ratio = None, None, None
     rsp_spy_ratio, rsp_spy_ma20, rsp_spy_bull, rsp_spy_status = None, None, False, "數據待更新"
     sphb_splv_ratio, sphb_splv_ma20, sphb_splv_bull, sphb_splv_status = None, None, False, "數據待更新"
+    rsp_spy_light = "red"
+    sphb_splv_light = "red"
     spy50, spy200, qqq50 = True, True, True
     hyg_ief_proxy = None
+
+    vix_dates, vix_vals, vix_ratio_vals = [], [], []
+    rsp_dates, rsp_vals, rsp_ma20_vals = [], [], []
+    sphb_dates, sphb_vals, sphb_ma20_vals = [], [], []
+    vix_c = pd.Series(dtype=float)
 
     try:
         m_df = yf.download(["SPY", "QQQ", "RSP", "SPHB", "SPLV", "HYG", "IEF", "^VIX", "^VIX3M"], period="1y", interval="1d", group_by="ticker", progress=False, auto_adjust=True)
@@ -252,43 +409,65 @@ def build_macro_and_breadth_report(breadth_stats):
         if vix_val and vix3m_val and vix3m_val > 0:
             vix_term_ratio = round(vix_val / vix3m_val, 3)
 
+        if len(vix_c) >= 10 and len(vix3m_c) >= 10:
+            al_v = pd.concat([vix_c.rename("vix"), vix3m_c.rename("vix3m")], axis=1).dropna().tail(60)
+            vix_dates = [d.strftime("%Y-%m-%d") for d in al_v.index]
+            vix_vals = [round(float(x), 2) for x in al_v["vix"]]
+            vix_ratio_vals = [round(float(a / b), 3) if b > 0 else 1.0 for a, b in zip(al_v["vix"], al_v["vix3m"])]
+
         # 格仔 9: RSP / SPY 等權重廣度比 (必須同時比率 > 20MA 且 RSP 本身 > 50MA 才算真廣度牛市)
         if len(rsp_c) >= 50 and len(spy_c) >= 50:
             aligned_rs = pd.concat([rsp_c.rename("rsp"), spy_c.rename("spy")], axis=1).dropna()
             if len(aligned_rs) >= 50:
                 ratio_rs = aligned_rs["rsp"] / aligned_rs["spy"]
+                ma20_rs = ratio_rs.rolling(20).mean()
                 rsp_spy_ratio = round(float(ratio_rs.iloc[-1]), 4)
-                rsp_spy_ma20 = round(float(ratio_rs.rolling(20).mean().iloc[-1]), 4)
+                rsp_spy_ma20 = round(float(ma20_rs.iloc[-1]), 4)
                 rsp_above_50 = bool(aligned_rs["rsp"].iloc[-1] > aligned_rs["rsp"].rolling(50).mean().iloc[-1])
                 ratio_above_20 = bool(rsp_spy_ratio >= rsp_spy_ma20)
                 if ratio_above_20 and rsp_above_50:
                     rsp_spy_bull = True
+                    rsp_spy_light = "green"
                     rsp_spy_status = "🟢 真廣度擴張 (比率>20MA 且 RSP>50MA)"
                 elif ratio_above_20 and not rsp_above_50:
                     rsp_spy_bull = False
+                    rsp_spy_light = "yellow"
                     rsp_spy_status = "🟡 防守性抗跌 (比率>20MA 但 RSP跌穿50MA)"
                 else:
                     rsp_spy_bull = False
+                    rsp_spy_light = "red"
                     rsp_spy_status = "🔴 廣度轉弱 (比率低於20MA)"
+                rs_tail = pd.concat([ratio_rs.rename("r"), ma20_rs.rename("m")], axis=1).dropna().tail(60)
+                rsp_dates = [d.strftime("%Y-%m-%d") for d in rs_tail.index]
+                rsp_vals = [round(float(x), 4) for x in rs_tail["r"]]
+                rsp_ma20_vals = [round(float(x), 4) for x in rs_tail["m"]]
 
         # 格仔 10: SPHB / SPLV 風險偏好比 (必須同時比率 > 20MA 且 SPHB 本身 > 50MA)
         if len(sphb_c) >= 50 and len(splv_c) >= 50:
             aligned_hb = pd.concat([sphb_c.rename("sphb"), splv_c.rename("splv")], axis=1).dropna()
             if len(aligned_hb) >= 50:
                 ratio_hb = aligned_hb["sphb"] / aligned_hb["splv"]
+                ma20_hb = ratio_hb.rolling(20).mean()
                 sphb_splv_ratio = round(float(ratio_hb.iloc[-1]), 4)
-                sphb_splv_ma20 = round(float(ratio_hb.rolling(20).mean().iloc[-1]), 4)
+                sphb_splv_ma20 = round(float(ma20_hb.iloc[-1]), 4)
                 sphb_above_50 = bool(aligned_hb["sphb"].iloc[-1] > aligned_hb["sphb"].rolling(50).mean().iloc[-1])
                 hb_above_20 = bool(sphb_splv_ratio >= sphb_splv_ma20)
                 if hb_above_20 and sphb_above_50:
                     sphb_splv_bull = True
+                    sphb_splv_light = "green"
                     sphb_splv_status = "🟢 資金進攻 Risk-On (比率>20MA 且 SPHB>50MA)"
                 elif hb_above_20 and not sphb_above_50:
                     sphb_splv_bull = False
+                    sphb_splv_light = "yellow"
                     sphb_splv_status = "🟡 弱勢反彈 (比率>20MA 但高Beta股仍處50MA下)"
                 else:
                     sphb_splv_bull = False
+                    sphb_splv_light = "red"
                     sphb_splv_status = "🔴 資金避險 Risk-Off (流向低波動防禦股)"
+                hb_tail = pd.concat([ratio_hb.rename("r"), ma20_hb.rename("m")], axis=1).dropna().tail(60)
+                sphb_dates = [d.strftime("%Y-%m-%d") for d in hb_tail.index]
+                sphb_vals = [round(float(x), 4) for x in hb_tail["r"]]
+                sphb_ma20_vals = [round(float(x), 4) for x in hb_tail["m"]]
 
         # 債券 ETF 信用利差實時備援 (HYG vs IEF 20日相對表現換算利差變化)
         if len(hyg_c) >= 25 and len(ief_c) >= 25:
@@ -298,36 +477,175 @@ def build_macro_and_breadth_report(breadth_stats):
     except Exception:
         pass
 
-    hy_oas, hy_chg, fred_date = fetch_fred_latest_value("BAMLH0A0HYM2")
-    aaa_oas, _, _ = fetch_fred_latest_value("BAMLC0A1CAAA")
-    bbb_oas, _, _ = fetch_fred_latest_value("BAMLC0A4CBBB")
-    ccc_oas, _, _ = fetch_fred_latest_value("BAMLH0A3HYC")
+    hy_oas, hy_chg_1w, hy_chg_1m, fred_date, hy_dates, hy_vals = fetch_fred_series("BAMLH0A0HYM2", 60)
+    aaa_oas, _, _, _, aaa_dates, aaa_vals = fetch_fred_series("BAMLC0A1CAAA", 60)
+    bbb_oas, _, _, _, bbb_dates, bbb_vals = fetch_fred_series("BAMLC0A4CBBB", 60)
+    ccc_oas, ccc_chg_1w, ccc_chg_1m, _, ccc_dates, ccc_vals = fetch_fred_series("BAMLH0A3HYC", 60)
 
-    # 若 FRED 偶爾被擋，使用 VIX 與 HYG/IEF 實時估算高收益債與各評級利差，確保永不顯示空白
-    if hy_oas is None and vix_val is not None:
-        hy_oas = round(max(2.6, min(9.5, 1.85 + vix_val * 0.085)), 2)
+    # 若 FRED 偶爾被擋，使用 VIX 歷史序列實時估算高收益債與各評級利差，確保永不顯示空白
+    if hy_oas is None and len(vix_vals) > 0:
+        hy_dates = vix_dates[:]
+        hy_vals = [round(max(2.6, min(9.5, 1.85 + vx * 0.085)), 2) for vx in vix_vals]
+        hy_oas = hy_vals[-1]
+        hy_chg_1w, hy_chg_1m = compute_series_deltas(hy_vals, pct=False, decimals=2)
         fred_date = "Market Implied"
-    if aaa_oas is None and hy_oas is not None:
-        aaa_oas = round(max(0.55, hy_oas * 0.24), 2)
-    if bbb_oas is None and hy_oas is not None:
-        bbb_oas = round(max(1.05, hy_oas * 0.46), 2)
-    if ccc_oas is None and hy_oas is not None:
-        ccc_oas = round(hy_oas * 2.18, 2)
+    if aaa_oas is None and len(hy_vals) > 0:
+        aaa_dates = hy_dates[:]
+        aaa_vals = [round(max(0.55, h * 0.24), 2) for h in hy_vals]
+        aaa_oas = aaa_vals[-1]
+    if bbb_oas is None and len(hy_vals) > 0:
+        bbb_dates = hy_dates[:]
+        bbb_vals = [round(max(1.05, h * 0.46), 2) for h in hy_vals]
+        bbb_oas = bbb_vals[-1]
+    if ccc_oas is None and len(hy_vals) > 0:
+        ccc_dates = hy_dates[:]
+        ccc_vals = [round(h * 2.18, 2) for h in hy_vals]
+        ccc_oas = ccc_vals[-1]
+        ccc_chg_1w, ccc_chg_1m = compute_series_deltas(ccc_vals, pct=False, decimals=2)
 
-    ccc_aaa_spread = round(ccc_oas - aaa_oas, 2) if (ccc_oas is not None and aaa_oas is not None) else None
+    ccc_aaa_dates, ccc_aaa_vals = [], []
+    if ccc_dates and aaa_dates:
+        aaa_map = dict(zip(aaa_dates, aaa_vals))
+        for dt_s, cv in zip(ccc_dates, ccc_vals):
+            if dt_s in aaa_map:
+                ccc_aaa_dates.append(dt_s)
+                ccc_aaa_vals.append(round(cv - aaa_map[dt_s], 2))
+    ccc_aaa_spread = ccc_aaa_vals[-1] if ccc_aaa_vals else (round(ccc_oas - aaa_oas, 2) if (ccc_oas is not None and aaa_oas is not None) else None)
+    ccc_aaa_1w, ccc_aaa_1m = compute_series_deltas(ccc_aaa_vals, pct=False, decimals=2)
 
-    fg_score, fg_rating = fetch_cnn_fear_and_greed()
+    fg_score, fg_rating, fg_1w, fg_1m, fg_dates, fg_vals = fetch_cnn_fear_and_greed_history(60)
+    b_hist = breadth_stats.get("history", {})
     if fg_score is None:
-        base_fg = breadth_stats.get("spxAbove50Pct", 55.0)
-        if vix_val:
-            base_fg = base_fg * 0.65 + max(0, min(100, (32 - vix_val) * 3.8)) * 0.35
-        fg_score = round(max(5, min(95, base_fg)), 1)
+        spx_h_dates = b_hist.get("dates", [])
+        spx_h_vals = b_hist.get("spxAbove50Pct", [])
+        vix_map = dict(zip(vix_dates, vix_vals))
+        if spx_h_dates and spx_h_vals:
+            fg_dates = spx_h_dates[:]
+            fg_vals = []
+            for dt_s, spx_p in zip(spx_h_dates, spx_h_vals):
+                vx = vix_map.get(dt_s, vix_val or 18.0)
+                est = spx_p * 0.65 + max(0.0, min(100.0, (32.0 - vx) * 3.8)) * 0.35
+                fg_vals.append(round(max(5.0, min(95.0, est)), 1))
+            fg_score = fg_vals[-1]
+            fg_1w, fg_1m = compute_series_deltas(fg_vals, pct=False, decimals=1)
+        else:
+            base_fg = breadth_stats.get("spxAbove50Pct", 55.0)
+            if vix_val:
+                base_fg = base_fg * 0.65 + max(0, min(100, (32 - vix_val) * 3.8)) * 0.35
+            fg_score = round(max(5, min(95, base_fg)), 1)
         fg_rating = "Extreme Greed" if fg_score >= 75 else ("Greed" if fg_score >= 56 else ("Neutral" if fg_score >= 45 else ("Fear" if fg_score >= 25 else "Extreme Fear")))
 
-    score = 50.0
-    avg_b50 = (breadth_stats.get("spxAbove50Pct", 50.0) + breadth_stats.get("ndxAbove50Pct", 50.0)) / 2.0
-    score += (avg_b50 - 50.0) * 0.36
+    # 計算 10 項指標各自紅黃綠燈狀態 + 1W / 1M 變化 + 趨勢圖序列
+    spx50_cur = breadth_stats.get("spxAbove50Pct", 50.0)
+    ndx50_cur = breadth_stats.get("ndxAbove50Pct", 50.0)
     net_nh_nl = breadth_stats.get("universeNetHighLow", 0)
+
+    b_dates = b_hist.get("dates", [])
+    spx50_hist = b_hist.get("spxAbove50Pct", [])
+    ndx50_hist = b_hist.get("ndxAbove50Pct", [])
+    nhnl_hist = b_hist.get("universeNetHighLow", [])
+
+    spx_1w, spx_1m = compute_series_deltas(spx50_hist, pct=False, decimals=1)
+    ndx_1w, ndx_1m = compute_series_deltas(ndx50_hist, pct=False, decimals=1)
+    nhnl_1w, nhnl_1m = compute_series_deltas(nhnl_hist, pct=False, decimals=0)
+    vix_ratio_1w, vix_ratio_1m = compute_series_deltas(vix_ratio_vals, pct=False, decimals=3)
+    vix_1w, vix_1m = compute_series_deltas(vix_vals, pct=False, decimals=2)
+    rsp_1w, rsp_1m = compute_series_deltas(rsp_vals, pct=True, decimals=2)
+    sphb_1w, sphb_1m = compute_series_deltas(sphb_vals, pct=True, decimals=2)
+
+    spx_status = "green" if spx50_cur >= 60 else ("yellow" if spx50_cur >= 40 else "red")
+    ndx_status = "green" if ndx50_cur >= 60 else ("yellow" if ndx50_cur >= 40 else "red")
+    nhnl_status = "green" if net_nh_nl > 50 else ("yellow" if net_nh_nl >= -100 else "red")
+
+    if vix_val is not None and vix_term_ratio is not None:
+        vix_status = "green" if (vix_val < 18 and vix_term_ratio < 0.95) else ("red" if (vix_val > 24 or vix_term_ratio >= 1.0) else "yellow")
+    elif vix_val is not None:
+        vix_status = "green" if vix_val < 18 else ("red" if vix_val > 24 else "yellow")
+    else:
+        vix_status = "yellow"
+
+    fg_status = "green" if (fg_score is not None and 55 <= fg_score <= 75) else ("red" if (fg_score is not None and fg_score < 35) else "yellow")
+    hy_status = "green" if (hy_oas is not None and hy_oas < 3.5) else ("red" if (hy_oas is not None and hy_oas > 4.5) else "yellow")
+    ccc_status = "green" if (ccc_oas is not None and ccc_oas < 7.0) else ("red" if (ccc_oas is not None and ccc_oas > 8.0) else "yellow")
+    ccc_aaa_status = "green" if (ccc_aaa_spread is not None and ccc_aaa_spread < 6.5) else ("red" if (ccc_aaa_spread is not None and ccc_aaa_spread > 8.0) else "yellow")
+
+    indicators = {
+        "spxBreadth": {
+            "status": spx_status, "statusLabel": status_label_for(spx_status),
+            "current": spx50_cur, "unit": "%", "higherIsBetter": True,
+            "chg1W": spx_1w, "chg1M": spx_1m, "chgUnit": "pp",
+            "dates": b_dates, "values": spx50_hist, "refLine": 60.0, "refLabel": "牛市線 60%"
+        },
+        "ndxBreadth": {
+            "status": ndx_status, "statusLabel": status_label_for(ndx_status),
+            "current": ndx50_cur, "unit": "%", "higherIsBetter": True,
+            "chg1W": ndx_1w, "chg1M": ndx_1m, "chgUnit": "pp",
+            "dates": b_dates, "values": ndx50_hist, "refLine": 60.0, "refLabel": "牛市線 60%"
+        },
+        "netNhNl": {
+            "status": nhnl_status, "statusLabel": status_label_for(nhnl_status),
+            "current": net_nh_nl, "unit": "", "higherIsBetter": True,
+            "chg1W": int(nhnl_1w) if nhnl_1w is not None else None,
+            "chg1M": int(nhnl_1m) if nhnl_1m is not None else None,
+            "chgUnit": "",
+            "dates": b_dates, "values": nhnl_hist, "refLine": 0.0, "refLabel": "零軸 0"
+        },
+        "vixTerm": {
+            "status": vix_status, "statusLabel": status_label_for(vix_status),
+            "current": vix_term_ratio, "unit": "", "higherIsBetter": False,
+            "chg1W": vix_ratio_1w, "chg1M": vix_ratio_1m, "chgUnit": "",
+            "vixChg1W": vix_1w, "vixChg1M": vix_1m,
+            "dates": vix_dates, "values": vix_ratio_vals, "refLine": 1.0, "refLabel": "倒掛警線 1.0"
+        },
+        "fearGreed": {
+            "status": fg_status, "statusLabel": status_label_for(fg_status),
+            "current": fg_score, "unit": "", "higherIsBetter": True,
+            "chg1W": fg_1w, "chg1M": fg_1m, "chgUnit": "pt",
+            "dates": fg_dates, "values": fg_vals, "refLine": 50.0, "refLabel": "中性線 50"
+        },
+        "hyOas": {
+            "status": hy_status, "statusLabel": status_label_for(hy_status),
+            "current": hy_oas, "unit": "%", "higherIsBetter": False,
+            "chg1W": hy_chg_1w, "chg1M": hy_chg_1m, "chgUnit": "pp",
+            "dates": hy_dates, "values": hy_vals, "refLine": 4.5, "refLabel": "緊縮線 4.5%"
+        },
+        "creditGrades": {
+            "status": ccc_status, "statusLabel": status_label_for(ccc_status),
+            "current": ccc_oas, "unit": "%", "higherIsBetter": False,
+            "chg1W": ccc_chg_1w, "chg1M": ccc_chg_1m, "chgUnit": "pp",
+            "dates": ccc_dates, "values": ccc_vals, "refLine": 8.0, "refLabel": "CCC 警線 8.0%"
+        },
+        "cccAaa": {
+            "status": ccc_aaa_status, "statusLabel": status_label_for(ccc_aaa_status),
+            "current": ccc_aaa_spread, "unit": "%", "higherIsBetter": False,
+            "chg1W": ccc_aaa_1w, "chg1M": ccc_aaa_1m, "chgUnit": "pp",
+            "dates": ccc_aaa_dates, "values": ccc_aaa_vals, "refLine": 8.0, "refLabel": "違約警線 8.0%"
+        },
+        "rspSpy": {
+            "status": rsp_spy_light, "statusLabel": status_label_for(rsp_spy_light),
+            "current": rsp_spy_ratio, "unit": "", "higherIsBetter": True,
+            "chg1W": rsp_1w, "chg1M": rsp_1m, "chgUnit": "%",
+            "dates": rsp_dates, "values": rsp_vals, "ma20": rsp_ma20_vals,
+            "refLine": rsp_spy_ma20, "refLabel": "20MA"
+        },
+        "sphbSplv": {
+            "status": sphb_splv_light, "statusLabel": status_label_for(sphb_splv_light),
+            "current": sphb_splv_ratio, "unit": "", "higherIsBetter": True,
+            "chg1W": sphb_1w, "chg1M": sphb_1m, "chgUnit": "%",
+            "dates": sphb_dates, "values": sphb_vals, "ma20": sphb_ma20_vals,
+            "refLine": sphb_splv_ma20, "refLabel": "20MA"
+        }
+    }
+
+    status_summary = {
+        "green": sum(1 for v in indicators.values() if v["status"] == "green"),
+        "yellow": sum(1 for v in indicators.values() if v["status"] == "yellow"),
+        "red": sum(1 for v in indicators.values() if v["status"] == "red")
+    }
+
+    score = 50.0
+    avg_b50 = (spx50_cur + ndx50_cur) / 2.0
+    score += (avg_b50 - 50.0) * 0.36
     score += max(-12.0, min(12.0, net_nh_nl / 15.0))
 
     if vix_val is not None:
@@ -368,7 +686,7 @@ def build_macro_and_breadth_report(breadth_stats):
         "vix3m": vix3m_val,
         "vixTermRatio": vix_term_ratio,
         "hyOas": hy_oas,
-        "hyOasChange": hy_chg,
+        "hyOasChange": hy_chg_1w,
         "hygIefSpread20d": hyg_ief_proxy,
         "aaaOas": aaa_oas,
         "bbbOas": bbb_oas,
@@ -385,6 +703,8 @@ def build_macro_and_breadth_report(breadth_stats):
         "sphbSplvMa20": sphb_splv_ma20,
         "sphbSplvBullish": sphb_splv_bull,
         "sphbSplvStatus": sphb_splv_status,
+        "statusSummary": status_summary,
+        "indicators": indicators,
         "breadth": breadth_stats
     }
 
@@ -392,6 +712,7 @@ def build_macro_and_breadth_report(breadth_stats):
 def get_us_universe_with_index_tags():
     headers = {"User-Agent": "Mozilla/5.0"}
     sp500_set, ndx100_set, all_tickers = set(), set(), set()
+    stock_meta = fetch_nasdaq_stock_metadata()
 
     # 內置完整 Nasdaq 100 核心成分股（100% 永不失效）
     builtin_ndx100 = [
@@ -411,14 +732,22 @@ def get_us_universe_with_index_tags():
         all_tickers.add(s)
 
     try:
-        req = urllib.request.Request("https://raw.githubusercontent.com/datasets/s-and-p-500-companies/main/data/constituents.csv", headers=headers)
-        csv_text = urllib.request.urlopen(req, timeout=15).read().decode("utf-8")
-        for line in csv_text.splitlines()[1:]:
-            parts = line.split(",")
-            if parts and parts[0]:
-                sym = parts[0].strip().replace(".", "-").upper()
+        csv_text = http_get_text("https://raw.githubusercontent.com/datasets/s-and-p-500-companies/main/data/constituents.csv", headers=headers, timeout=15)
+        reader = csv.DictReader(io.StringIO(csv_text))
+        for row in reader:
+            raw_sym = row.get("Symbol") or ""
+            if raw_sym:
+                sym = raw_sym.strip().replace(".", "-").upper()
                 sp500_set.add(sym)
                 all_tickers.add(sym)
+                gics_sec = normalize_sector(row.get("GICS Sector"))
+                sec_name = (row.get("Security") or sym).strip()
+                prev = stock_meta.get(sym, {})
+                stock_meta[sym] = {
+                    "companyName": prev.get("companyName") or sec_name,
+                    "sector": gics_sec if gics_sec != "Other" else prev.get("sector", "Other"),
+                    "marketCapB": prev.get("marketCapB")
+                }
     except Exception:
         pass
 
@@ -472,7 +801,7 @@ def get_us_universe_with_index_tags():
             all_tickers.add(s)
             sp500_set.add(s)
 
-    return sorted(list(all_tickers)), sp500_set, ndx100_set
+    return sorted(list(all_tickers)), sp500_set, ndx100_set, stock_meta
 
 
 def compute_rsi_and_macd(close):
@@ -542,6 +871,47 @@ def evaluate_stock_and_collect_breadth(df, sym, sp500_set, ndx100_set, spy_ret_3
             b_acc["ndx50"] += 1
         if cur_close > sma200:
             b_acc["ndx200"] += 1
+
+    # 同步累積近 30 個交易日每日市寬歷史曲線（用於 1W/1M 變化與趨勢圖）
+    hist_idx = b_acc.get("histIndex")
+    if hist_idx is not None and len(hist_idx) > 0:
+        try:
+            c_norm = close.copy()
+            h_norm = high.copy()
+            l_norm = low.copy()
+            if getattr(c_norm.index, "tz", None) is not None:
+                c_norm.index = c_norm.index.tz_localize(None)
+                h_norm.index = h_norm.index.tz_localize(None)
+                l_norm.index = l_norm.index.tz_localize(None)
+            c_norm.index = pd.to_datetime(c_norm.index).normalize()
+            h_norm.index = pd.to_datetime(h_norm.index).normalize()
+            l_norm.index = pd.to_datetime(l_norm.index).normalize()
+
+            c_norm = c_norm[~c_norm.index.duplicated(keep="last")]
+            h_norm = h_norm[~h_norm.index.duplicated(keep="last")]
+            l_norm = l_norm[~l_norm.index.duplicated(keep="last")]
+
+            roll_h = h_norm.rolling(252, min_periods=150).max()
+            roll_l = l_norm.rolling(252, min_periods=150).min()
+            is_nh_s = (h_norm >= roll_h * 0.995).reindex(hist_idx, fill_value=False).to_numpy(dtype=np.int32)
+            is_nl_s = (l_norm <= roll_l * 1.005).reindex(hist_idx, fill_value=False).to_numpy(dtype=np.int32)
+            b_acc["uniNhArr"] += is_nh_s
+            b_acc["uniNlArr"] += is_nl_s
+
+            if sym in sp500_set or sym in ndx100_set:
+                sma50_s = c_norm.rolling(50).mean()
+                valid_m = c_norm.notna() & sma50_s.notna()
+                abv50_m = (c_norm > sma50_s) & valid_m
+                v_arr = valid_m.reindex(hist_idx, fill_value=False).to_numpy(dtype=np.int32)
+                a_arr = abv50_m.reindex(hist_idx, fill_value=False).to_numpy(dtype=np.int32)
+                if sym in sp500_set:
+                    b_acc["spxTotalArr"] += v_arr
+                    b_acc["spx50Arr"] += a_arr
+                if sym in ndx100_set:
+                    b_acc["ndxTotalArr"] += v_arr
+                    b_acc["ndx50Arr"] += a_arr
+        except Exception:
+            pass
 
     if cur_close < 5.0:
         return None
@@ -674,65 +1044,263 @@ def evaluate_stock_and_collect_breadth(df, sym, sp500_set, ndx100_set, spy_ret_3
     }
 
 
-def fetch_fundamentals_and_earnings(ticker):
+def _extract_yoy_from_quarterly_stmt(tk, need_eps, need_rev):
+    eps_yoy, rev_yoy = None, None
+    try:
+        qis = tk.quarterly_income_stmt
+        if qis is None or not isinstance(qis, pd.DataFrame) or qis.empty or qis.shape[1] < 5:
+            return None, None
+        if need_eps:
+            for row_key in ("Diluted EPS", "Basic EPS", "Net Income Common Stockholders", "Net Income"):
+                if row_key in qis.index:
+                    cur_v = safe_float(qis.loc[row_key].iloc[0])
+                    prev_v = safe_float(qis.loc[row_key].iloc[4])
+                    if cur_v is not None and prev_v is not None and prev_v > 0:
+                        eps_yoy = round(((cur_v / prev_v) - 1.0) * 100.0, 1)
+                        break
+        if need_rev:
+            for row_key in ("Total Revenue", "Operating Revenue"):
+                if row_key in qis.index:
+                    cur_v = safe_float(qis.loc[row_key].iloc[0])
+                    prev_v = safe_float(qis.loc[row_key].iloc[4])
+                    if cur_v is not None and prev_v is not None and prev_v > 0:
+                        rev_yoy = round(((cur_v / prev_v) - 1.0) * 100.0, 1)
+                        break
+    except Exception:
+        pass
+    return eps_yoy, rev_yoy
+
+
+def _parse_finviz_pct(val_str):
+    if not val_str:
+        return None
+    s = str(val_str).strip().replace("%", "").replace(",", "")
+    if s in ("", "-", "N/A"):
+        return None
+    v = safe_float(s)
+    return round(v, 1) if v is not None else None
+
+
+def _parse_finviz_cap_b(val_str):
+    if not val_str:
+        return None
+    s = str(val_str).strip().upper().replace("$", "").replace(",", "")
+    if s in ("", "-", "N/A"):
+        return None
+    mult = 1.0
+    if s.endswith("T"):
+        mult = 1000.0
+        s = s[:-1]
+    elif s.endswith("B"):
+        mult = 1.0
+        s = s[:-1]
+    elif s.endswith("M"):
+        mult = 0.001
+        s = s[:-1]
+    elif s.endswith("K"):
+        mult = 0.000001
+        s = s[:-1]
+    v = safe_float(s)
+    return round(v * mult, 2) if (v is not None and v > 0) else None
+
+
+def _parse_finviz_earnings_date(val_str):
+    if not val_str:
+        return None, None
+    s = str(val_str).strip()
+    if s in ("", "-", "N/A"):
+        return None, None
+    parts = s.split()
+    if len(parts) < 2:
+        return None, None
+    md_str = f"{parts[0]} {parts[1]}"
+    today = datetime.now().date()
+    candidates = []
+    for yr in (today.year - 1, today.year, today.year + 1):
+        try:
+            dt = datetime.strptime(f"{md_str} {yr}", "%b %d %Y").date()
+            candidates.append((abs((dt - today).days), dt))
+        except Exception:
+            continue
+    if not candidates:
+        return None, None
+    candidates.sort(key=lambda x: x[0])
+    best_dt = candidates[0][1]
+    return best_dt.strftime("%Y-%m-%d"), int((best_dt - today).days)
+
+
+def fetch_finviz_fundamentals(ticker, session=None):
+    if BeautifulSoup is None:
+        return None
+    try:
+        fv_sym = ticker.replace("-", ".")
+        url = f"https://finviz.com/quote.ashx?t={fv_sym}"
+        html = None
+        if session is not None:
+            resp = session.get(url, timeout=12)
+            if resp.status_code == 200 and resp.text:
+                html = resp.text
+        else:
+            html = http_get_text(url, timeout=12)
+        if not html or "snapshot-table2" not in html:
+            return None
+
+        soup = BeautifulSoup(html, "lxml")
+        out = {}
+        title_el = soup.select_one("h2.quote-header_ticker-wrapper_company a") or soup.select_one("h2.quote-header_ticker-wrapper_company")
+        if title_el:
+            cname = title_el.get_text(strip=True)
+            if cname:
+                out["companyName"] = cname
+
+        for a in soup.find_all("a", href=True):
+            if "f=sec_" in a["href"]:
+                sec = normalize_sector(a.get_text(strip=True))
+                if sec != "Other":
+                    out["sector"] = sec
+                break
+
+        cells = [td.get_text(" ", strip=True) for td in soup.select("table.snapshot-table2 td")]
+        kv = {}
+        for i in range(0, len(cells) - 1, 2):
+            kv[cells[i]] = cells[i + 1]
+
+        mc_b = _parse_finviz_cap_b(kv.get("Market Cap"))
+        if mc_b is not None:
+            out["marketCapB"] = mc_b
+
+        eps_qq = _parse_finviz_pct(kv.get("EPS Q/Q"))
+        if eps_qq is not None:
+            out["epsGrowthYoY"] = eps_qq
+
+        sales_qq = _parse_finviz_pct(kv.get("Sales Q/Q"))
+        if sales_qq is not None:
+            out["revGrowthYoY"] = sales_qq
+
+        roe_v = _parse_finviz_pct(kv.get("ROE"))
+        if roe_v is not None:
+            out["roePct"] = roe_v
+
+        dte_raw = safe_float(str(kv.get("Debt/Eq") or "").strip())
+        if dte_raw is not None:
+            out["debtToEquity"] = round(dte_raw * 100.0, 1)
+
+        ed_str, ed_days = _parse_finviz_earnings_date(kv.get("Earnings"))
+        if ed_str is not None:
+            out["nextEarningsDate"] = ed_str
+            out["daysToEarnings"] = ed_days
+            out["earningsSafe"] = not (0 <= ed_days <= 14)
+
+        return out if out else None
+    except Exception:
+        return None
+
+
+def fetch_fundamentals_and_earnings(ticker, session=None, meta_fallback=None, allow_yahoo=True):
+    fb = meta_fallback or {}
     info_data = {
-        "companyName": ticker,
-        "sector": "Unknown",
-        "marketCapB": None,
+        "companyName": fb.get("companyName") or ticker,
+        "sector": normalize_sector(fb.get("sector")),
+        "marketCapB": fb.get("marketCapB"),
         "epsGrowthYoY": None,
         "revGrowthYoY": None,
         "roePct": None,
         "debtToEquity": None,
         "daysToEarnings": None,
         "nextEarningsDate": None,
-        "earningsSafe": True
+        "earningsSafe": True,
+        "_sourceOk": False
     }
-    try:
-        tk = yf.Ticker(ticker)
-        inf = tk.info
-        if isinstance(inf, dict):
-            info_data["companyName"] = str(inf.get("shortName") or inf.get("longName") or ticker)
-            info_data["sector"] = str(inf.get("sector") or "Unknown")
 
-            mc = safe_float(inf.get("marketCap"))
-            if mc and mc > 0:
-                info_data["marketCapB"] = round(mc / 1e9, 2)
+    # 第一層（主力）：Finviz 即時財報快照（免受 Yahoo 批量掃描 401/429 Crumb 限流影響）
+    fv = fetch_finviz_fundamentals(ticker, session=session)
+    if isinstance(fv, dict) and fv:
+        info_data["_sourceOk"] = True
+        for k, v in fv.items():
+            if v is not None:
+                info_data[k] = v
 
-            eg = safe_float(inf.get("earningsQuarterlyGrowth"))
-            if eg is not None:
-                info_data["epsGrowthYoY"] = round(eg * 100, 1)
+    # 第二層（補漏）：僅當 Finviz 未覆蓋到基本面/板塊時，才補查 Yahoo .info
+    need_yahoo = (
+        info_data["epsGrowthYoY"] is None
+        or info_data["revGrowthYoY"] is None
+        or info_data["sector"] == "Other"
+    )
+    if allow_yahoo and need_yahoo:
+        try:
+            tk = yf.Ticker(ticker, session=session) if session is not None else yf.Ticker(ticker)
+            inf = tk.info
+            if isinstance(inf, dict) and len(inf) > 10:
+                info_data["_sourceOk"] = True
+                if info_data["companyName"] == ticker:
+                    yf_name = inf.get("shortName") or inf.get("longName")
+                    if yf_name:
+                        info_data["companyName"] = str(yf_name)
+                if info_data["sector"] == "Other":
+                    yf_sec = normalize_sector(inf.get("sector"))
+                    if yf_sec != "Other":
+                        info_data["sector"] = yf_sec
 
-            rg = safe_float(inf.get("revenueGrowth"))
-            if rg is not None:
-                info_data["revGrowthYoY"] = round(rg * 100, 1)
+                if info_data["marketCapB"] is None:
+                    mc = safe_float(inf.get("marketCap"))
+                    if mc and mc > 0:
+                        info_data["marketCapB"] = round(mc / 1e9, 2)
 
-            roe = safe_float(inf.get("returnOnEquity"))
-            if roe is not None:
-                info_data["roePct"] = round(roe * 100, 1)
+                if info_data["epsGrowthYoY"] is None:
+                    eg = safe_float(inf.get("earningsQuarterlyGrowth"))
+                    if eg is None:
+                        eg = safe_float(inf.get("earningsGrowth"))
+                    if eg is not None:
+                        info_data["epsGrowthYoY"] = round(eg * 100, 1)
 
-            dte = safe_float(inf.get("debtToEquity"))
-            if dte is not None:
-                info_data["debtToEquity"] = round(dte, 1)
+                if info_data["revGrowthYoY"] is None:
+                    rg = safe_float(inf.get("revenueGrowth"))
+                    if rg is not None:
+                        info_data["revGrowthYoY"] = round(rg * 100, 1)
 
-        cal = tk.calendar
-        ed_raw = None
-        if isinstance(cal, dict) and "Earnings Date" in cal and len(cal["Earnings Date"]) > 0:
-            ed_raw = cal["Earnings Date"][0]
-        elif isinstance(cal, pd.DataFrame) and not cal.empty:
-            if "Earnings Date" in cal.index:
-                ed_raw = cal.loc["Earnings Date"].iloc[0]
-            elif "Earnings Date" in cal.columns:
-                ed_raw = cal["Earnings Date"].iloc[0]
+                if info_data["roePct"] is None:
+                    roe = safe_float(inf.get("returnOnEquity"))
+                    if roe is not None:
+                        info_data["roePct"] = round(roe * 100, 1)
 
-        if ed_raw is not None:
-            ed_date = pd.to_datetime(ed_raw).date()
-            info_data["nextEarningsDate"] = ed_date.strftime("%Y-%m-%d")
-            days_diff = (ed_date - datetime.now().date()).days
-            info_data["daysToEarnings"] = int(days_diff)
-            if 0 <= days_diff <= 14:
-                info_data["earningsSafe"] = False
-    except Exception:
-        pass
+                if info_data["debtToEquity"] is None:
+                    dte = safe_float(inf.get("debtToEquity"))
+                    if dte is not None:
+                        info_data["debtToEquity"] = round(dte, 1)
+
+                if info_data["epsGrowthYoY"] is None or info_data["revGrowthYoY"] is None:
+                    q_eps, q_rev = _extract_yoy_from_quarterly_stmt(
+                        tk,
+                        need_eps=(info_data["epsGrowthYoY"] is None),
+                        need_rev=(info_data["revGrowthYoY"] is None)
+                    )
+                    if info_data["epsGrowthYoY"] is None and q_eps is not None:
+                        info_data["epsGrowthYoY"] = q_eps
+                    if info_data["revGrowthYoY"] is None and q_rev is not None:
+                        info_data["revGrowthYoY"] = q_rev
+
+                if info_data["nextEarningsDate"] is None:
+                    try:
+                        cal = tk.calendar
+                        ed_raw = None
+                        if isinstance(cal, dict) and "Earnings Date" in cal and len(cal["Earnings Date"]) > 0:
+                            ed_raw = cal["Earnings Date"][0]
+                        elif isinstance(cal, pd.DataFrame) and not cal.empty:
+                            if "Earnings Date" in cal.index:
+                                ed_raw = cal.loc["Earnings Date"].iloc[0]
+                            elif "Earnings Date" in cal.columns:
+                                ed_raw = cal["Earnings Date"].iloc[0]
+                        if ed_raw is not None:
+                            ed_date = pd.to_datetime(ed_raw).date()
+                            info_data["nextEarningsDate"] = ed_date.strftime("%Y-%m-%d")
+                            days_diff = (ed_date - datetime.now().date()).days
+                            info_data["daysToEarnings"] = int(days_diff)
+                            if 0 <= days_diff <= 14:
+                                info_data["earningsSafe"] = False
+                    except Exception:
+                        pass
+        except Exception:
+            pass
     return info_data
 
 
@@ -870,23 +1438,39 @@ def run_screener():
             for s in e["sectors"]:
                 sector_quad_map[s] = e["quadrant"]
 
-    all_tickers, sp500_set, ndx100_set = get_us_universe_with_index_tags()
+    all_tickers, sp500_set, ndx100_set, stock_meta = get_us_universe_with_index_tags()
     print(f"[INFO] 原始全美普通股數量: {len(all_tickers)} 隻")
 
     spy_ret_3m, spy_ret_6m = 0.05, 0.10
+    hist_index = None
+    hist_dates = []
     try:
         spy_df = yf.download("SPY", period="1y", interval="1d", progress=False, auto_adjust=True)
         spy_close = extract_series(spy_df, "Close")
         if len(spy_close) >= 127:
             spy_ret_3m = (float(spy_close.iloc[-1]) / float(spy_close.iloc[-63])) - 1.0
             spy_ret_6m = (float(spy_close.iloc[-1]) / float(spy_close.iloc[-126])) - 1.0
+        if len(spy_close) >= 30:
+            idx = spy_close.index[-30:]
+            if getattr(idx, "tz", None) is not None:
+                idx = idx.tz_localize(None)
+            hist_index = pd.to_datetime(idx).normalize()
+            hist_dates = [d.strftime("%Y-%m-%d") for d in hist_index]
     except Exception:
         pass
 
+    h_len = len(hist_dates)
     b_acc = {
         "validTotal": 0, "uniNewHighs": 0, "uniNewLows": 0,
         "spxTotal": 0, "spx20": 0, "spx50": 0, "spx200": 0,
-        "ndxTotal": 0, "ndx20": 0, "ndx50": 0, "ndx200": 0
+        "ndxTotal": 0, "ndx20": 0, "ndx50": 0, "ndx200": 0,
+        "histIndex": hist_index,
+        "spxTotalArr": np.zeros(h_len, dtype=np.int32),
+        "spx50Arr": np.zeros(h_len, dtype=np.int32),
+        "ndxTotalArr": np.zeros(h_len, dtype=np.int32),
+        "ndx50Arr": np.zeros(h_len, dtype=np.int32),
+        "uniNhArr": np.zeros(h_len, dtype=np.int32),
+        "uniNlArr": np.zeros(h_len, dtype=np.int32),
     }
 
     batch_size = 200
@@ -925,6 +1509,19 @@ def run_screener():
 
     spx_t = max(1, b_acc["spxTotal"])
     ndx_t = max(1, b_acc["ndxTotal"])
+    spx50_hist = [
+        round((int(a) / max(1, int(t))) * 100.0, 1)
+        for a, t in zip(b_acc["spx50Arr"], b_acc["spxTotalArr"])
+    ] if h_len > 0 else []
+    ndx50_hist = [
+        round((int(a) / max(1, int(t))) * 100.0, 1)
+        for a, t in zip(b_acc["ndx50Arr"], b_acc["ndxTotalArr"])
+    ] if h_len > 0 else []
+    nhnl_hist = [
+        int(nh - nl)
+        for nh, nl in zip(b_acc["uniNhArr"], b_acc["uniNlArr"])
+    ] if h_len > 0 else []
+
     breadth_stats = {
         "spxAbove20Pct": round((b_acc["spx20"] / spx_t) * 100, 1),
         "spxAbove50Pct": round((b_acc["spx50"] / spx_t) * 100, 1),
@@ -934,7 +1531,13 @@ def run_screener():
         "ndxAbove200Pct": round((b_acc["ndx200"] / ndx_t) * 100, 1),
         "universeNewHighs": int(b_acc["uniNewHighs"]),
         "universeNewLows": int(b_acc["uniNewLows"]),
-        "universeNetHighLow": int(b_acc["uniNewHighs"] - b_acc["uniNewLows"])
+        "universeNetHighLow": int(b_acc["uniNewHighs"] - b_acc["uniNewLows"]),
+        "history": {
+            "dates": hist_dates,
+            "spxAbove50Pct": spx50_hist,
+            "ndxAbove50Pct": ndx50_hist,
+            "universeNetHighLow": nhnl_hist
+        }
     }
 
     macro = build_macro_and_breadth_report(breadth_stats)
@@ -943,16 +1546,20 @@ def run_screener():
     candidates.sort(key=lambda x: (x["_techHits"], x["minerviniScore"], x["oneilScore"], x["rsAlpha"]), reverse=True)
     enriched = []
 
-    # 限制基本面查詢數量為前 55 隻最優質技術候選股，並加上異常退避，避免觸發 Yahoo 429 限流
+    # 使用獨立 curl_cffi session 查詢 Finviz 基本面快照，並以 Nasdaq / S&P500 板塊名單與 Yahoo 做補漏
+    fund_session = create_fresh_yf_session()
+    yahoo_fail_count = 0
+
+    # 限制基本面查詢數量為前 55 隻最優質技術候選股，並加上異常退避
     consecutive_errors = 0
     for item in candidates[:55]:
         try:
-            if consecutive_errors >= 5:
-                # 若 Yahoo 雲端 IP 開始限流，跳過逐隻 .info 請求，直接用技術面與指數標籤完成審計
+            fb_meta = stock_meta.get(item["ticker"], {})
+            if consecutive_errors >= 6:
                 fund = {
-                    "companyName": item["ticker"],
-                    "sector": "Technology" if item.get("inNDX100") else "S&P 500 Core",
-                    "marketCapB": None,
+                    "companyName": fb_meta.get("companyName") or item["ticker"],
+                    "sector": normalize_sector(fb_meta.get("sector")),
+                    "marketCapB": fb_meta.get("marketCapB"),
                     "epsGrowthYoY": None,
                     "revGrowthYoY": None,
                     "roePct": None,
@@ -962,11 +1569,20 @@ def run_screener():
                     "earningsSafe": True
                 }
             else:
-                fund = fetch_fundamentals_and_earnings(item["ticker"])
-                if fund["companyName"] == item["ticker"] and fund["marketCapB"] is None:
+                fund = fetch_fundamentals_and_earnings(
+                    item["ticker"],
+                    session=fund_session,
+                    meta_fallback=fb_meta,
+                    allow_yahoo=(yahoo_fail_count < 3)
+                )
+                src_ok = fund.pop("_sourceOk", False)
+                if not src_ok:
                     consecutive_errors += 1
+                    yahoo_fail_count += 1
                 else:
                     consecutive_errors = 0
+                    if fund["epsGrowthYoY"] is None and fund["revGrowthYoY"] is None:
+                        yahoo_fail_count += 1
 
             merged = {**item, **fund}
             merged.pop("_techHits", None)
