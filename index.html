@@ -123,7 +123,6 @@
         </div>
       </div>
 
-      <!-- Collapsible Deep-Dive Macro & Credit Spread Drawer -->
       <div id="macro-detail-drawer" class="hidden mt-3.5 pt-3.5 border-t border-slate-800/90 space-y-3 text-xs">
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
           <div class="p-2.5 rounded-xl bg-slate-950/90 border border-slate-800">
@@ -185,3 +184,77 @@
             ✕ 清除板塊過濾
           </button>
           <button id="btn-toggle-etf-matrix" type="button"
+            class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-bold cursor-pointer">
+            展開 25+ ETF 多週期輪動矩陣 ▾
+          </button>
+        </div>
+      </div>
+
+      <div id="etf-matrix-drawer" class="hidden mt-3 pt-3 border-t border-slate-800/90 overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="bg-slate-950/90 border-b border-slate-800 text-slate-400 whitespace-nowrap">
+              <th class="py-2 px-3">象限狀態 (MTF Quadrant)</th>
+              <th class="py-2 px-3">ETF 代號 / 名稱</th>
+              <th class="py-2 px-3">類別</th>
+              <th class="py-2 px-3 text-right">RS-Ratio (主趨勢)</th>
+              <th class="py-2 px-3 text-right">RS-Momentum (加速度)</th>
+              <th class="py-2 px-3 text-right">1W Alpha</th>
+              <th class="py-2 px-3 text-right">1M Alpha</th>
+              <th class="py-2 px-3 text-right">3M Alpha (Weekly)</th>
+              <th class="py-2 px-3 text-center">篩選個股</th>
+            </tr>
+          </thead>
+          <tbody id="etf-matrix-tbody" class="divide-y divide-slate-800/60"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ==================== STEP 3: 7-AGENT COMMITTEE & MULTI-FRAMEWORK SCREENER ==================== -->
+    <section class="glass-card rounded-2xl p-4 space-y-3 text-xs">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-800/80">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 text-[10px] font-extrabold tracking-wide mr-1">STEP 3 • STOCKS</span>
+          <button type="button" data-preset="ALL" class="preset-btn px-2.5 py-1 rounded-lg bg-emerald-500 text-slate-950 font-extrabold cursor-pointer">全部 (<span id="cnt-all">0</span>)</button>
+          <button type="button" data-preset="PM_GO" class="preset-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-300 font-bold cursor-pointer">✅ PM 批准開倉 (<span id="cnt-go">0</span>)</button>
+          <button type="button" data-preset="TRIPLE" class="preset-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold cursor-pointer">👑 3/3 全滿貫 (<span id="cnt-triple">0</span>)</button>
+          <button type="button" data-preset="LEADING_SEC" class="preset-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 font-bold cursor-pointer">🟢 僅看領先板塊龍頭</button>
+          <button type="button" data-preset="VCP_ONLY" class="preset-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-indigo-300 font-bold cursor-pointer">🎯 Minervini VCP</button>
+          <button type="button" data-preset="QTS_FACTOR" class="preset-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-teal-300 font-bold cursor-pointer">📊 QTS-FACTOR</button>
+          <button type="button" data-preset="QTS_RS" class="preset-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-purple-300 font-bold cursor-pointer">🚀 QTS-RS</button>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <span class="text-[11px] text-slate-400 hidden sm:inline">掃描池: <strong id="stat-universe" class="text-white">—</strong> • 更新: <span id="stat-updated" class="text-sky-300">—</span></span>
+          <input id="f-search" type="text" placeholder="搜尋代號、形態或質疑意見..."
+            class="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-white w-44 sm:w-56 focus:border-emerald-500 focus:outline-none" />
+          <button id="btn-reset-filters" type="button"
+            class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold cursor-pointer">
+            重設
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-8 gap-2.5">
+        <div>
+          <label class="block text-[11px] text-slate-400 mb-1">PM 最終裁決</label>
+          <select id="f-verdict" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none">
+            <option value="ALL" selected>全部裁決</option>
+            <option value="GO">✅ 批准 (Approve + HP)</option>
+            <option value="APPROVE">僅看 FP 全倉批准</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-[11px] text-slate-400 mb-1">框架命中數</label>
+          <select id="f-matches" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none">
+            <option value="1" selected>≥ 1 個框架</option>
+            <option value="2">≥ 2/3 雙框架</option>
+            <option value="3">3/3 全滿貫</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-[11px] text-slate-400 mb-1">指定單一框架</label>
+          <select id="f-framework" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none">
+            <option
