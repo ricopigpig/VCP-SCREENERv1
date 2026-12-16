@@ -359,21 +359,32 @@
           vix: 15.8,
           vixTermRatio: 0.91,
           hyOas: 3.12,
-        document.getElementById('md-spx-breadth').textContent = '20MA: ' + (b.spxAbove20Pct !== undefined ? b.spxAbove20Pct : '—') + '% | 50MA: ' + (b.spxAbove50Pct !== undefined ? b.spxAbove50Pct : '—') + '% | 200MA: ' + (b.spxAbove200Pct !== undefined ? b.spxAbove200Pct : '—') + '%';
-        document.getElementById('md-ndx-breadth').textContent = '20MA: ' + (b.ndxAbove20Pct !== undefined ? b.ndxAbove20Pct : '—') + '% | 50MA: ' + (b.ndxAbove50Pct !== undefined ? b.ndxAbove50Pct : '—') + '% | 200MA: ' + (b.ndxAbove200Pct !== undefined ? b.ndxAbove200Pct : '—') + '%';
-        document.getElementById('md-nhnl').textContent = 'Net: ' + (b.universeNetHighLow !== undefined ? (b.universeNetHighLow > 0 ? '+' : '') + b.universeNetHighLow : '—') + ' (NH ' + (b.universeNewHighs || 0) + ' / NL ' + (b.universeNewLows || 0) + ')';
-        document.getElementById('md-vix').textContent = 'VIX ' + (m.vix || '—') + ' | 期限比: ' + (m.vixTermRatio || '—');
-        document.getElementById('md-fg').textContent = (m.fearGreedScore || '—') + ' / 100 (' + (m.fearGreedRating || '') + ')';
-        document.getElementById('md-hyoas').textContent = (m.hyOas !== null && m.hyOas !== undefined ? m.hyOas + '%' : '—%') + ' (' + (m.fredDate || 'FRED') + ')';
-        document.getElementById('md-credit-grades').textContent = 'AAA ' + (m.aaaOas || '—') + '% | BBB ' + (m.bbbOas || '—') + '% | CCC ' + (m.cccOas || '—') + '%';
-        document.getElementById('md-ccc-aaa').textContent = (m.cccAaaSpread !== null && m.cccAaaSpread !== undefined) ? m.cccAaaSpread + '%' : '—';
-
-        const rspRatioTxt = m.rspSpyRatio ? ' (' + m.rspSpyRatio + ' vs 20MA ' + m.rspSpyMa20 + ')' : '';
-        document.getElementById('md-rsp-spy').textContent = (m.rspSpyStatus || (m.rspSpyBullish ? '🟢 走強' : '🔴 轉弱')) + rspRatioTxt;
-
-        const sphbRatioTxt = m.sphbSplvRatio ? ' (' + m.sphbSplvRatio + ' vs 20MA ' + m.sphbSplvMa20 + ')' : '';
-        document.getElementById('md-sphb-splv').textContent = (m.sphbSplvStatus || (m.sphbSplvBullish ? '🟢 Risk-On' : '🔴 Risk-Off')) + sphbRatioTxt;
-      }
+          aaaOas: 0.75,
+          bbbOas: 1.44,
+          cccOas: 6.80,
+          cccAaaSpread: 6.05,
+          fredDate: 'Sample Benchmark',
+          fearGreedScore: 64.0,
+          fearGreedRating: 'Greed',
+          rspSpyRatio: 0.3125,
+          rspSpyMa20: 0.3098,
+          rspSpyBullish: true,
+          rspSpyStatus: '🟢 真廣度擴張 (比率>20MA 且 RSP>50MA)',
+          sphbSplvRatio: 1.2450,
+          sphbSplvMa20: 1.2210,
+          sphbSplvBullish: true,
+          sphbSplvStatus: '🟢 資金進攻 Risk-On (比率>20MA 且 SPHB>50MA)',
+          breadth: {
+            spxAbove20Pct: 64.2,
+            spxAbove50Pct: 61.4,
+            spxAbove200Pct: 68.8,
+            ndxAbove20Pct: 66.0,
+            ndxAbove50Pct: 63.0,
+            ndxAbove200Pct: 71.0,
+            universeNewHighs: 142,
+            universeNewLows: 58,
+            universeNetHighLow: 84
+          }
         },
         etfRotation: [
           { ticker: 'CIBR', name: '網絡安全', group: 'Theme', sectors: ['Technology'], quadrant: 'Leading', quadLabel: '🟢 Leading 領先', rsRatio: 104.2, rsMomentum: 102.1, compositeRs: 3.46, alpha1W: 1.8, alpha1M: 4.5, alpha3M: 9.2 },
@@ -446,20 +457,20 @@
 
         const b = m.breadth || {};
         document.getElementById('light-breadth').textContent = 'SPX>50MA: ' + (b.spxAbove50Pct !== undefined ? b.spxAbove50Pct : '—') + '%';
-        document.getElementById('light-nhnl').textContent = '新高-新低: ' + (b.universeNetHighLow !== undefined ? (b.universeNetHighLow > 0 ? '+' : '') + b.universeNetHighLow : '—');
-        document.getElementById('light-credit').textContent = 'HYOAS: ' + (m.hyOas !== null && m.hyOas !== undefined ? m.hyOas : '—') + '%';
-        document.getElementById('light-fg').textContent = 'F&G: ' + (m.fearGreedScore !== null && m.fearGreedScore !== undefined ? m.fearGreedScore : '—');
-
-        document.getElementById('md-spx-breadth').textContent = '20MA: ' + (b.spxAbove20Pct || '—') + '% | 50MA: ' + (b.spxAbove50Pct || '—') + '% | 200MA: ' + (b.spxAbove200Pct || '—') + '%';
-        document.getElementById('md-ndx-breadth').textContent = '20MA: ' + (b.ndxAbove20Pct || '—') + '% | 50MA: ' + (b.ndxAbove50Pct || '—') + '% | 200MA: ' + (b.ndxAbove200Pct || '—') + '%';
-        document.getElementById('md-nhnl').textContent = 'Net: ' + (b.universeNetHighLow || '—') + ' (NH ' + (b.universeNewHighs || '—') + ' / NL ' + (b.universeNewLows || '—') + ')';
-        document.getElementById('md-vix').textContent = 'VIX ' + (m.vix || '—') + ' | VIX/VIX3M: ' + (m.vixTermRatio || '—');
+        document.getElementById('md-spx-breadth').textContent = '20MA: ' + (b.spxAbove20Pct !== undefined ? b.spxAbove20Pct : '—') + '% | 50MA: ' + (b.spxAbove50Pct !== undefined ? b.spxAbove50Pct : '—') + '% | 200MA: ' + (b.spxAbove200Pct !== undefined ? b.spxAbove200Pct : '—') + '%';
+        document.getElementById('md-ndx-breadth').textContent = '20MA: ' + (b.ndxAbove20Pct !== undefined ? b.ndxAbove20Pct : '—') + '% | 50MA: ' + (b.ndxAbove50Pct !== undefined ? b.ndxAbove50Pct : '—') + '% | 200MA: ' + (b.ndxAbove200Pct !== undefined ? b.ndxAbove200Pct : '—') + '%';
+        document.getElementById('md-nhnl').textContent = 'Net: ' + (b.universeNetHighLow !== undefined ? (b.universeNetHighLow > 0 ? '+' : '') + b.universeNetHighLow : '—') + ' (NH ' + (b.universeNewHighs || 0) + ' / NL ' + (b.universeNewLows || 0) + ')';
+        document.getElementById('md-vix').textContent = 'VIX ' + (m.vix || '—') + ' | 期限比: ' + (m.vixTermRatio || '—');
         document.getElementById('md-fg').textContent = (m.fearGreedScore || '—') + ' / 100 (' + (m.fearGreedRating || '') + ')';
-        document.getElementById('md-hyoas').textContent = (m.hyOas || '—') + '% (' + (m.fredDate || 'FRED') + ')';
+        document.getElementById('md-hyoas').textContent = (m.hyOas !== null && m.hyOas !== undefined ? m.hyOas + '%' : '—%') + ' (' + (m.fredDate || 'FRED') + ')';
         document.getElementById('md-credit-grades').textContent = 'AAA ' + (m.aaaOas || '—') + '% | BBB ' + (m.bbbOas || '—') + '% | CCC ' + (m.cccOas || '—') + '%';
         document.getElementById('md-ccc-aaa').textContent = (m.cccAaaSpread !== null && m.cccAaaSpread !== undefined) ? m.cccAaaSpread + '%' : '—';
-        document.getElementById('md-rsp-spy').textContent = m.rspSpyBullish ? '✓ 走強 (廣度健康)' : '⚠️ 轉弱 (巨頭撐市背離)';
-        document.getElementById('md-sphb-splv').textContent = m.sphbSplvBullish ? '✓ Risk-On (資金進攻)' : '⚠️ Risk-Off (資金防禦)';
+
+        const rspRatioTxt = m.rspSpyRatio ? ' (' + m.rspSpyRatio + ' vs 20MA ' + m.rspSpyMa20 + ')' : '';
+        document.getElementById('md-rsp-spy').textContent = (m.rspSpyStatus || (m.rspSpyBullish ? '🟢 走強' : '🔴 轉弱')) + rspRatioTxt;
+
+        const sphbRatioTxt = m.sphbSplvRatio ? ' (' + m.sphbSplvRatio + ' vs 20MA ' + m.sphbSplvMa20 + ')' : '';
+        document.getElementById('md-sphb-splv').textContent = (m.sphbSplvStatus || (m.sphbSplvBullish ? '🟢 Risk-On' : '🔴 Risk-Off')) + sphbRatioTxt;
       }
 
       function renderEtfSection() {
