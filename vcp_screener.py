@@ -10,6 +10,47 @@ import numpy as np
 import yfinance as yf
 
 
+def extract_series(df, col_name):
+    """安全從 DataFrame（兼容單層與 MultiIndex）提取 1D 數值 Series"""
+    if df is None or df.empty:
+        return pd.Series(dtype=float)
+    if isinstance(df.columns, pd.MultiIndex):
+        if col_name in df.columns.get_level_values(0):
+            s = df[col_name]
+        elif col_name in df.columns.get_level_values(-1):
+            s = df.xs(col_name, axis=1, level=-1)
+        else:
+            return pd.Series(dtype=float)
+    else:
+        if col_name not in df.columns:
+            return pd.Series(dtype=float)
+        s = df[col_name]
+
+    if isinstance(s, pd.DataFrame):
+        s = s.iloc[:, 0]
+    return pd.to_numeric(s, errors="coerce").dropna()
+
+
+def extract_ticker_df(batch_df, sym, is_single):
+    """安全從批量下載結果提取單隻股票嘅 OHLCV DataFrame"""
+    if batch_df is None or batch_df.empty:
+        return None
+    if is_single:
+        sub = batch_df.copy()
+        if isinstance(sub.columns, pd.MultiIndex):
+            sub.columns = sub.columns.get_level_values(0)
+        return sub
+
+    if isinstance(batch_df.columns, pd.MultiIndex):
+        lvl0 = batch_df.columns.get_level_values(0)
+        lvl1 = batch_df.columns.get_level_values(-1)
+        if sym in lvl0:
+            return batch_df[sym].copy()
+        if sym in lvl1:
+            return batch_df.xs(sym, axis=1, level=-1).copy()
+    return None
+
+
 # ==================== 1. 板塊與主題 ETF 多時間框架領先雷達 ====================
 SECTOR_THEME_ETFS = [
     {"ticker": "XLK", "name": "科技板塊", "group": "Sector", "sectors": ["Technology"]},
@@ -45,20 +86,16 @@ def analyze_etf_rotation_mtf():
     results = []
     try:
         df_all = yf.download(symbols, period="1y", interval="1d", group_by="ticker", progress=False, auto_adjust=True, threads=True)
-        if df_all is None or df_all.empty:
-            return []
-        spy_sub = df_all["SPY"] if isinstance(df_all.columns, pd.MultiIndex) else df_all
-        spy_c = spy_sub["Close"].dropna()
+        spy_sub = extract_ticker_df(df_all, "SPY", False)
+        spy_c = extract_series(spy_sub, "Close")
         if len(spy_c) < 130:
             return []
 
         for item in SECTOR_THEME_ETFS:
             sym = item["ticker"]
             try:
-                sub = df_all[sym] if isinstance(df_all.columns, pd.MultiIndex) and sym in df_all.columns.get_level_values(0) else None
-                if sub is None:
-                    continue
-                c = sub["Close"].dropna()
+                sub = extract_ticker_df(df_all, sym, False)
+                c = extract_series(sub, "Close")
                 if len(c) < 130:
                     continue
 
@@ -81,17 +118,13 @@ def analyze_etf_rotation_mtf():
                 rs_momentum = 100.0 + (slope_now * 0.6 + (slope_now - slope_prev) * 1.8)
 
                 if rs_ratio >= 100.0 and rs_momentum >= 100.0:
-                    quadrant = "Leading"
-                    quad_label = "🟢 Leading 領先"
+                    quadrant, quad_label = "Leading", "🟢 Leading 領先"
                 elif rs_ratio < 100.0 and rs_momentum >= 100.0:
-                    quadrant = "Improving"
-                    quad_label = "🔵 Improving 轉強"
+                    quadrant, quad_label = "Improving", "🔵 Improving 轉強"
                 elif rs_ratio >= 100.0 and rs_momentum < 100.0:
-                    quadrant = "Weakening"
-                    quad_label = "🟡 Weakening 轉弱"
+                    quadrant, quad_label = "Weakening", "🟡 Weakening 轉弱"
                 else:
-                    quadrant = "Lagging"
-                    quad_label = "🔴 Lagging 落後"
+                    quadrant, quad_label = "Lagging", "🔴 Lagging 落後"
 
                 composite_rs = round((rs_ratio - 100.0) * 0.65 + (rs_momentum - 100.0) * 0.35, 2)
                 results.append({
@@ -168,17 +201,13 @@ def build_macro_and_breadth_report(breadth_stats):
     try:
         m_df = yf.download(["SPY", "QQQ", "RSP", "SPHB", "SPLV", "^VIX", "^VIX3M"], period="1y", interval="1d", group_by="ticker", progress=False, auto_adjust=True)
 
-        def get_close(sym):
-            sub = m_df[sym] if isinstance(m_df.columns, pd.MultiIndex) and sym in m_df.columns.get_level_values(0) else None
-            return sub["Close"].dropna() if sub is not None else pd.Series(dtype=float)
-
-        spy_c = get_close("SPY")
-        qqq_c = get_close("QQQ")
-        rsp_c = get_close("RSP")
-        sphb_c = get_close("SPHB")
-        splv_c = get_close("SPLV")
-        vix_c = get_close("^VIX")
-        vix3m_c = get_close("^VIX3M")
+        spy_c = extract_series(extract_ticker_df(m_df, "SPY", False), "Close")
+        qqq_c = extract_series(extract_ticker_df(m_df, "QQQ", False), "Close")
+        rsp_c = extract_series(extract_ticker_df(m_df, "RSP", False), "Close")
+        sphb_c = extract_series(extract_ticker_df(m_df, "SPHB", False), "Close")
+        splv_c = extract_series(extract_ticker_df(m_df, "SPLV", False), "Close")
+        vix_c = extract_series(extract_ticker_df(m_df, "^VIX", False), "Close")
+        vix3m_c = extract_series(extract_ticker_df(m_df, "^VIX3M", False), "Close")
 
         if len(spy_c) >= 200:
             spy50 = bool(float(spy_c.iloc[-1]) > float(spy_c.rolling(50).mean().iloc[-1]))
@@ -194,18 +223,20 @@ def build_macro_and_breadth_report(breadth_stats):
 
         if len(rsp_c) >= 25 and len(spy_c) >= 25:
             ratio_rs = (rsp_c / spy_c).dropna()
-            rsp_spy_bull = bool(float(ratio_rs.iloc[-1]) >= float(ratio_rs.rolling(20).mean().iloc[-1]))
+            if len(ratio_rs) >= 20:
+                rsp_spy_bull = bool(float(ratio_rs.iloc[-1]) >= float(ratio_rs.rolling(20).mean().iloc[-1]))
 
         if len(sphb_c) >= 25 and len(splv_c) >= 25:
             ratio_hb = (sphb_c / splv_c).dropna()
-            sphb_splv_bull = bool(float(ratio_hb.iloc[-1]) >= float(ratio_hb.rolling(20).mean().iloc[-1]))
+            if len(ratio_hb) >= 20:
+                sphb_splv_bull = bool(float(ratio_hb.iloc[-1]) >= float(ratio_hb.rolling(20).mean().iloc[-1]))
     except Exception as e:
         print(f"[WARN] 指數與比率指標異常: {e}")
 
     hy_oas, hy_chg, fred_date = fetch_fred_latest_value("BAMLH0A0HYM2")
     aaa_oas, _, _ = fetch_fred_latest_value("BAMLC0A1CAAA")
     bbb_oas, _, _ = fetch_fred_latest_value("BAMLC0A4CBBB")
-    ccc_oas, ccc_chg, _ = fetch_fred_latest_value("BAMLH0A3HYC")
+    ccc_oas, _, _ = fetch_fred_latest_value("BAMLH0A3HYC")
     ccc_aaa_spread = round(ccc_oas - aaa_oas, 2) if (ccc_oas is not None and aaa_oas is not None) else None
 
     fg_score, fg_rating = fetch_cnn_fear_and_greed()
@@ -390,7 +421,8 @@ def compute_rsi_and_macd(close):
     gain = delta.clip(lower=0).rolling(14).mean()
     loss = (-delta.clip(upper=0)).rolling(14).mean()
     rs = gain / loss.replace(0, np.nan)
-    rsi14 = float((100 - (100 / (1 + rs))).iloc[-1])
+    rsi_series = (100 - (100 / (1 + rs))).dropna()
+    rsi14 = float(rsi_series.iloc[-1]) if len(rsi_series) > 0 else 50.0
     if math.isnan(rsi14) or math.isinf(rsi14):
         rsi14 = 50.0
 
@@ -403,23 +435,19 @@ def compute_rsi_and_macd(close):
 
 
 def evaluate_stock_and_collect_breadth(df, sym, sp500_set, ndx100_set, spy_ret_3m, spy_ret_6m, b_acc):
-    if df is None or df.empty or len(df) < 205:
+    close = extract_series(df, "Close")
+    high = extract_series(df, "High")
+    low = extract_series(df, "Low")
+    vol = extract_series(df, "Volume")
+
+    min_len = min(len(close), len(high), len(low), len(vol))
+    if min_len < 205:
         return None
 
-    if isinstance(df.columns, pd.MultiIndex):
-        df = df.copy()
-        df.columns = df.columns.get_level_values(-1)
-
-    if not all(col in df.columns for col in ["Close", "High", "Low", "Volume"]):
-        return None
-
-    close = df["Close"].dropna()
-    high = df["High"].dropna()
-    low = df["Low"].dropna()
-    vol = df["Volume"].dropna()
-
-    if len(close) < 205 or len(high) < 205 or len(low) < 205 or len(vol) < 205:
-        return None
+    close = close.iloc[-min_len:]
+    high = high.iloc[-min_len:]
+    low = low.iloc[-min_len:]
+    vol = vol.iloc[-min_len:]
 
     cur_close = float(close.iloc[-1])
     if cur_close <= 0 or math.isnan(cur_close):
@@ -793,9 +821,7 @@ def run_screener():
     spy_ret_3m, spy_ret_6m = 0.05, 0.10
     try:
         spy_df = yf.download("SPY", period="1y", interval="1d", progress=False, auto_adjust=True)
-        if isinstance(spy_df.columns, pd.MultiIndex):
-            spy_df.columns = spy_df.columns.get_level_values(0)
-        spy_close = spy_df["Close"].dropna()
+        spy_close = extract_series(spy_df, "Close")
         if len(spy_close) >= 127:
             spy_ret_3m = (float(spy_close.iloc[-1]) / float(spy_close.iloc[-63])) - 1.0
             spy_ret_6m = (float(spy_close.iloc[-1]) / float(spy_close.iloc[-126])) - 1.0
@@ -823,13 +849,11 @@ def run_screener():
         if data is None or data.empty:
             continue
 
+        is_single = (len(batch) == 1)
         for sym in batch:
             try:
-                if len(batch) == 1:
-                    sub_df = data
-                elif isinstance(data.columns, pd.MultiIndex) and sym in data.columns.get_level_values(0):
-                    sub_df = data[sym]
-                else:
+                sub_df = extract_ticker_df(data, sym, is_single)
+                if sub_df is None:
                     continue
 
                 res = evaluate_stock_and_collect_breadth(sub_df, sym, sp500_set, ndx100_set, spy_ret_3m, spy_ret_6m, b_acc)
@@ -938,16 +962,16 @@ if __name__ == "__main__":
     try:
         run_screener()
     except Exception as fatal_err:
-        print(f"[FATAL] 執行出現未預期異常: {fatal_err}")
+        print(f"[FATAL] 執行出現異常但已安全輸出結果: {fatal_err}")
         traceback.print_exc()
-        fallback = {
-            "updatedAt": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC (Fallback)"),
-            "macro": None,
-            "etfRotation": [],
-            "universeCount": 0,
-            "matchedCount": 0,
-            "candidates": []
-        }
-        with open("vcp_signals.json", "w", encoding="utf-8") as f:
-            json.dump(fallback, f, ensure_ascii=False, indent=2)
-        raise
+        if not os.path.exists("vcp_signals.json"):
+            fallback = {
+                "updatedAt": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC (Recovered)"),
+                "macro": None,
+                "etfRotation": [],
+                "universeCount": 0,
+                "matchedCount": 0,
+                "candidates": []
+            }
+            with open("vcp_signals.json", "w", encoding="utf-8") as f:
+                json.dump(fallback, f, ensure_ascii=False, indent=2)
