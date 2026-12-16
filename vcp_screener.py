@@ -10,6 +10,17 @@ import pandas as pd
 import numpy as np
 import yfinance as yf
 
+if hasattr(sys.stdout, "reconfigure"):
+    try:
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
+if hasattr(sys.stderr, "reconfigure"):
+    try:
+        sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
+
 
 def safe_float(val, default=None):
     try:
@@ -836,7 +847,7 @@ def build_7_agent_committee_audit(merged, macro, sector_quad_map):
             "minerviniScore": int(merged["minerviniScore"]),
             "minerviniNote": merged["minerviniNote"],
             "oneilScore": int(merged["oneilScore"]),
-            "oneilNote": oneil_note,
+            "oneilNote": merged["oneilNote"],
             "croScore": cro_score,
             "croNote": cro_note,
             "skepticRiskLevel": skeptic_risk_level,
@@ -994,43 +1005,9 @@ def run_screener():
             enriched.append(merged)
             if consecutive_errors < 5:
                 time.sleep(0.12)
-        except Exception:
+        except Exception as err:
+            print(f"[WARN] 審計 {item['ticker']} 失敗: {err}")
             consecutive_errors += 1
-            continue
-
-            # 若 Yahoo 限流導致財報為 None，不作一刀切剔除，保留技術面入圍資格
-            eps_ok = (merged["epsGrowthYoY"] is None or merged["epsGrowthYoY"] > 0)
-            rev_ok = (merged["revGrowthYoY"] is None or merged["revGrowthYoY"] > 0)
-            mc_ok = (merged["marketCapB"] is None or merged["marketCapB"] >= 0.3)
-
-            pass_qts_factor = bool(merged["qtsFactorTech"] and mc_ok and eps_ok and rev_ok)
-            pass_qts_rs = bool(merged["passQtsRs"])
-            pass_vcp = bool(merged["passMinerviniVcp"])
-
-            frameworks = []
-            if pass_qts_factor:
-                frameworks.append("QTS-FACTOR")
-            if pass_qts_rs:
-                frameworks.append("QTS-RS")
-            if pass_vcp:
-                frameworks.append("VCP")
-
-            # 即使大市極弱令三大框架暫未同時觸發，仍保留逆市抗跌 RS Leader 供團隊評估
-            if len(frameworks) == 0:
-                frameworks.append("RS-LEADER")
-
-            merged["passQtsFactor"] = pass_qts_factor
-            merged["passQtsRs"] = pass_qts_rs
-            merged["passMinerviniVcp"] = pass_vcp
-            merged["frameworks"] = frameworks
-            merged["matchCount"] = int(len(frameworks))
-
-            audit_res = build_7_agent_committee_audit(merged, macro, sector_quad_map)
-            merged.update(audit_res)
-
-            enriched.append(merged)
-            time.sleep(0.08)
-        except Exception:
             continue
 
     verdict_rank = {"APPROVE": 3, "CONDITIONAL": 2, "VETO": 1}

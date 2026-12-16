@@ -272,8 +272,11 @@
             <option value="Financial Services">Financials (金融)</option>
             <option value="Healthcare">Healthcare (醫療/生科)</option>
             <option value="Consumer Cyclical">Consumer Cyclical (非必需消費)</option>
+            <option value="Consumer Defensive">Consumer Defensive (必需消費)</option>
             <option value="Energy">Energy (能源)</option>
             <option value="Basic Materials">Basic Materials (原材料/鈾/金)</option>
+            <option value="Real Estate">Real Estate (房地產)</option>
+            <option value="Utilities">Utilities (公用事業)</option>
           </select>
         </div>
 
@@ -457,6 +460,9 @@
 
         const b = m.breadth || {};
         document.getElementById('light-breadth').textContent = 'SPX>50MA: ' + (b.spxAbove50Pct !== undefined ? b.spxAbove50Pct : '—') + '%';
+        document.getElementById('light-nhnl').textContent = '新高-新低: ' + (b.universeNetHighLow !== undefined ? (b.universeNetHighLow > 0 ? '+' : '') + b.universeNetHighLow : '—');
+        document.getElementById('light-credit').textContent = 'HYOAS: ' + (m.hyOas !== null && m.hyOas !== undefined ? m.hyOas + '%' : '—%');
+        document.getElementById('light-fg').textContent = 'F&G: ' + (m.fearGreedScore !== null && m.fearGreedScore !== undefined ? m.fearGreedScore : '—');
         document.getElementById('md-spx-breadth').textContent = '20MA: ' + (b.spxAbove20Pct !== undefined ? b.spxAbove20Pct : '—') + '% | 50MA: ' + (b.spxAbove50Pct !== undefined ? b.spxAbove50Pct : '—') + '% | 200MA: ' + (b.spxAbove200Pct !== undefined ? b.spxAbove200Pct : '—') + '%';
         document.getElementById('md-ndx-breadth').textContent = '20MA: ' + (b.ndxAbove20Pct !== undefined ? b.ndxAbove20Pct : '—') + '% | 50MA: ' + (b.ndxAbove50Pct !== undefined ? b.ndxAbove50Pct : '—') + '% | 200MA: ' + (b.ndxAbove200Pct !== undefined ? b.ndxAbove200Pct : '—') + '%';
         document.getElementById('md-nhnl').textContent = 'Net: ' + (b.universeNetHighLow !== undefined ? (b.universeNetHighLow > 0 ? '+' : '') + b.universeNetHighLow : '—') + ' (NH ' + (b.universeNewHighs || 0) + ' / NL ' + (b.universeNewLows || 0) + ')';
@@ -688,7 +694,7 @@
               '<td class="py-3 px-3 text-right tabular-nums whitespace-nowrap">' +
               '<div class="text-[11px] font-bold text-slate-200">RSI ' + (c.rsi14 || '—') + '</div>' +
               '<div class="text-[10px] ' + (c.adrPct >= 4 ? 'text-purple-300 font-bold' : 'text-slate-400') + '">ADR ' + (c.adrPct || 0) + '%</div>' +
-              '<div class="text-[10px] text-sky-300 font-semibold">RS +' + c.rsAlpha + '</div>' +
+              '<div class="text-[10px] text-sky-300 font-semibold">RS ' + (c.rsAlpha >= 0 ? '+' : '') + c.rsAlpha + '</div>' +
               '</td>' +
               '<td class="py-3 px-3 text-right tabular-nums whitespace-nowrap">' +
               '<div class="' + ((c.epsGrowthYoY || 0) > 0 ? 'text-emerald-400 font-bold' : 'text-slate-400') + '">EPS ' + epsText + '</div>' +
@@ -746,7 +752,7 @@
         }
 
         const targets = [];
-        if (window.location.hostname.endsWith('github.io')) {
+        if (window.location.hostname.endsWith('github.io') || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
           targets.push('./vcp_signals.json?t=' + Date.now());
         }
         const sep = remoteUrl.includes('?') ? '&' : '?';
