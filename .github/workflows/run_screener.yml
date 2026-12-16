@@ -15,8 +15,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          persist-credentials: true
+          fetch-depth: 0
 
       - name: Set up Python 3.11
         uses: actions/setup-python@v5
@@ -26,17 +25,14 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install yfinance pandas numpy lxml html5lib beautifulsoup4
+          pip install yfinance pandas numpy
 
       - name: Execute VCP Screener
-        run: python vcp_screener.py
+        run: python -u vcp_screener.py
 
       - name: Commit and push updated vcp_signals.json
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          test -f vcp_signals.json || { echo "ERROR: vcp_signals.json was not generated"; exit 1; }
-          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          ls -la vcp_signals.json
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -f vcp_signals.json
@@ -45,4 +41,5 @@ jobs:
             exit 0
           fi
           git commit -m "chore: update VCP screener signals"
-          git push "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:main
+          git pull --rebase origin main || true
+          git push origin HEAD:main
