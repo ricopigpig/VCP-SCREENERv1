@@ -543,12 +543,15 @@
           ? '<span class="px-1.5 py-0.5 rounded text-[9px] font-bold border ' + activeCls + '">✓ ' + label + '</span>'
           : '<span class="px-1.5 py-0.5 rounded text-[9px] bg-slate-900/80 text-slate-600 border border-slate-800">' + label + '</span>';
 
+        const isRsFallback = !c.passQtsFactor && !c.passQtsRs && !c.passMinerviniVcp;
+
         return '<div class="inline-block px-2 py-0.5 rounded-md border font-extrabold text-[11px] mb-1 ' + vCls + '">' + vLabel + '</div>' +
           '<div class="flex items-center gap-1 mb-1">' + matchTag + '<span class="text-[10px] font-bold text-slate-300">總分 ' + (com.compositeScore || c.vcpScore) + '/100</span></div>' +
           '<div class="flex flex-wrap gap-1">' +
           pill(c.passQtsFactor, 'QTS-FACTOR', 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40') +
           pill(c.passQtsRs, 'QTS-RS', 'bg-purple-500/15 text-purple-300 border-purple-500/40') +
           pill(c.passMinerviniVcp, 'VCP', 'bg-indigo-500/15 text-indigo-300 border-indigo-500/40') +
+          (isRsFallback ? '<span class="px-1.5 py-0.5 rounded text-[9px] font-bold border bg-sky-500/15 text-sky-300 border-sky-500/40">✓ 逆市 RS 抗跌</span>' : '') +
           '</div>';
       }
 
