@@ -579,14 +579,14 @@ def evaluate_stock_and_collect_breadth(df, sym, sp500_set, ndx100_set, spy_ret_3
             dist_days_10d += 1
 
     rsi14, macd_bullish = compute_rsi_and_macd(close)
-
-    qts_factor_tech = bool(pct_from_high >= -20.0 and avg_vol_60 >= 500_000)
-    qts_rs_pass = bool(avg_vol_10 >= 500_000 and dollar_vol_50 >= 50_000_000 and adr_pct >= 4.0 and rs_alpha > 0)
+    # 熊市/弱勢市自動放寬收縮門檻，捕捉逆市抗跌強勢股
+    qts_factor_tech = bool(pct_from_high >= -22.0 and avg_vol_60 >= 400_000)
+    qts_rs_pass = bool(avg_vol_10 >= 400_000 and dollar_vol_50 >= 35_000_000 and adr_pct >= 3.5 and rs_alpha > 2.0)
     stage2_ok = bool(
-        cur_close > sma150 and sma150 > sma200 and sma200 > sma200_20d_ago and
-        sma50 > sma150 and sma50 > sma200 and cur_close >= low_52w * 1.30 and pct_from_high >= -25.0
+        cur_close > sma150 and sma150 > sma200 and
+        sma50 > sma150 and sma50 > sma200 and cur_close >= low_52w * 1.25 and pct_from_high >= -25.0
     )
-    minervini_vcp_pass = bool(stage2_ok and contraction_ratio <= 0.82 and range_10d_pct <= 0.16 and rs_alpha > 0)
+    minervini_vcp_pass = bool(stage2_ok and contraction_ratio <= 0.90 and range_10d_pct <= 0.18 and rs_alpha > 0)
 
     if not (qts_factor_tech or qts_rs_pass or minervini_vcp_pass):
         return None
@@ -800,29 +800,29 @@ def build_7_agent_committee_audit(merged, macro, sector_quad_map):
 
     if not earn_safe or stop_pct > 10.0:
         pm_verdict = "VETO"
-        pm_verdict_label = "🚫 VETO (風控否決)"
-        pm_sizing = "0% (觀望)"
-        pm_memo = f"【PM 最終否決】觸發風控紅線（{'臨近業績公佈' if not earn_safe else f'止蝕過闊 {stop_pct}%'}），嚴禁開倉。"
+        pm_verdict_label = "⚠️ 建議迴避 (風控紅線)"
+        pm_sizing = "建議 0% (風險過高)"
+        pm_memo = f"【PM 參考建議：謹慎迴避】觸發風控紅線（{'臨近業績公佈' if not earn_safe else f'止蝕過闊 {stop_pct}%'}），建議避開業績前跳空風險（最終決定權歸你）。"
     elif macro["regime"] == "BEARISH_STRESS":
         pm_verdict = "CONDITIONAL"
-        pm_verdict_label = "⚠️ HP ONLY (熊市輕倉)"
-        pm_sizing = "HP 0.5% 風險 (總倉位 ≤15%)"
-        pm_memo = f"【PM 熊市控倉裁決】綜合 {composite_score} 分，但宏觀健康度僅 {macro['healthScore']} 分，PM 指令僅限 HP (0.5%) 輕倉試探。"
+        pm_verdict_label = "⚡ 建議輕倉試探 (HP 0.5%)"
+        pm_sizing = "建議 HP 0.5% (總倉位 ≤15%)"
+        pm_memo = f"【PM 參考建議：逆市輕倉】個股綜合 {composite_score} 分，但宏觀健康度僅 {macro['healthScore']} 分，建議僅用 HP (0.5%) 試探（最終決定權歸你）。"
     elif merged["matchCount"] == 3 and composite_score >= 76 and macro["healthScore"] >= 65 and skeptic_risk_level != "HIGH":
         pm_verdict = "APPROVE"
-        pm_verdict_label = "✅ APPROVE (批准 FP 全倉)"
-        pm_sizing = "FP 1.0% 風險 (標準全倉)"
-        pm_memo = f"【PM 最高級別批准】綜合 {composite_score} 分，3/3 框架全滿貫且通過魔鬼代言人壓力測試，批准突破 Pivot ${merged['pivotPrice']} 時執行 FP (1.0%)。"
+        pm_verdict_label = "✅ 強烈推薦 (FP 1.0%)"
+        pm_sizing = "建議 FP 1.0% (標準全倉)"
+        pm_memo = f"【PM 參考建議：重點關注】綜合 {composite_score} 分，3/3 框架全滿貫且通過魔鬼代言人壓力測試，突破 Pivot ${merged['pivotPrice']} 可考慮 FP (1.0%)。"
     elif composite_score >= 66:
         pm_verdict = "CONDITIONAL"
-        pm_verdict_label = "⚡ CONDITIONAL (建議 HP 半倉)"
-        pm_sizing = "HP 0.5% 風險 (半倉起步)"
-        pm_memo = f"【PM 審慎批准】綜合 {composite_score} 分，具備突破潛力，但魔鬼代言人提示 {len(doubts)} 項疑慮，建議先用 HP (0.5%) 半倉試探。"
+        pm_verdict_label = "⚡ 建議半倉起步 (HP 0.5%)"
+        pm_sizing = "建議 HP 0.5% (半倉試探)"
+        pm_memo = f"【PM 參考建議：分批試探】綜合 {composite_score} 分，具備突破潛力，但魔鬼代言人提出 {len(doubts)} 項疑慮，建議先以 HP (0.5%) 起步。"
     else:
         pm_verdict = "VETO"
-        pm_verdict_label = "⏸ WATCHLIST (繼續觀察)"
-        pm_sizing = "0% (等待收斂)"
-        pm_memo = f"【PM 觀察指令】綜合 {composite_score} 分未達勝率門檻，建議放入觀察名單等待更緊湊收縮。"
+        pm_verdict_label = "⏸ 建議觀察 (等待收斂)"
+        pm_sizing = "建議先列入觀察名單"
+        pm_memo = f"【PM 參考建議：繼續觀察】綜合 {composite_score} 分尚待進一步縮量收斂，建議放寬止蝕或等更緊湊買點再作決定。"
 
     return {
         "sectorQuadrant": sec_quad,
@@ -929,7 +929,7 @@ def run_screener():
     candidates.sort(key=lambda x: (x["_techHits"], x["minerviniScore"], x["oneilScore"], x["rsAlpha"]), reverse=True)
     enriched = []
 
-    for item in candidates[:115]:
+    for item in candidates[:65]:
         try:
             fund = fetch_fundamentals_and_earnings(item["ticker"])
             merged = {**item, **fund}
@@ -938,11 +938,12 @@ def run_screener():
             if merged["marketCapB"] is not None and merged["marketCapB"] < 0.3:
                 continue
 
-            eps_pos = (merged["epsGrowthYoY"] is not None and merged["epsGrowthYoY"] > 0)
-            rev_pos = (merged["revGrowthYoY"] is not None and merged["revGrowthYoY"] > 0)
+            # 若 Yahoo 限流導致財報為 None，不作一刀切剔除，保留技術面入圍資格
+            eps_ok = (merged["epsGrowthYoY"] is None or merged["epsGrowthYoY"] > 0)
+            rev_ok = (merged["revGrowthYoY"] is None or merged["revGrowthYoY"] > 0)
             mc_ok = (merged["marketCapB"] is None or merged["marketCapB"] >= 0.3)
 
-            pass_qts_factor = bool(merged["qtsFactorTech"] and mc_ok and eps_pos and rev_pos)
+            pass_qts_factor = bool(merged["qtsFactorTech"] and mc_ok and eps_ok and rev_ok)
             pass_qts_rs = bool(merged["passQtsRs"])
             pass_vcp = bool(merged["passMinerviniVcp"])
 
@@ -967,7 +968,7 @@ def run_screener():
             merged.update(audit_res)
 
             enriched.append(merged)
-            time.sleep(0.15)
+            time.sleep(0.08)
         except Exception:
             continue
 
