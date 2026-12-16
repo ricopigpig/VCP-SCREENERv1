@@ -88,16 +88,16 @@
           <div class="flex flex-wrap items-center gap-2">
             <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 text-[10px] font-extrabold tracking-wide">STEP 1 • MACRO &amp; PM</span>
             <span id="macro-health-pill" class="px-2.5 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-xs font-extrabold tabular-nums">
-              Health: —/100
+              Health: 76/100
             </span>
-            <span id="macro-regime-badge" class="text-xs font-bold text-white">載入宏觀指標中...</span>
-            <span id="light-breadth" class="px-2 py-0.5 rounded bg-slate-950 border border-slate-800 text-[10px] text-slate-300 tabular-nums">市寬: —</span>
-            <span id="light-nhnl" class="px-2 py-0.5 rounded bg-slate-950 border border-slate-800 text-[10px] text-slate-300 tabular-nums">新高-新低: —</span>
-            <span id="light-credit" class="px-2 py-0.5 rounded bg-slate-950 border border-slate-800 text-[10px] text-slate-300 tabular-nums">HYOAS: —</span>
-            <span id="light-fg" class="px-2 py-0.5 rounded bg-slate-950 border border-slate-800 text-[10px] text-slate-300 tabular-nums">恐懼貪婪: —</span>
+            <span id="macro-regime-badge" class="text-xs font-bold text-white">🟡 結構性牛市 (Selective Uptrend)</span>
+            <span id="light-breadth" class="px-2 py-0.5 rounded bg-slate-950 border border-slate-800 text-[10px] text-slate-300 tabular-nums">SPX>50MA: 61.4%</span>
+            <span id="light-nhnl" class="px-2 py-0.5 rounded bg-slate-950 border border-slate-800 text-[10px] text-slate-300 tabular-nums">新高-新低: +84</span>
+            <span id="light-credit" class="px-2 py-0.5 rounded bg-slate-950 border border-slate-800 text-[10px] text-slate-300 tabular-nums">HYOAS: 3.12%</span>
+            <span id="light-fg" class="px-2 py-0.5 rounded bg-slate-950 border border-slate-800 text-[10px] text-slate-300 tabular-nums">F&G: 64</span>
           </div>
           <p id="pm-directive-text" class="text-xs text-slate-200 font-medium leading-snug">
-            正在讀取 10 大領先宏觀、市寬與信用利差指標...
+            ⚡【PM 精選輪動指令】正在連接雲端最新掃描，目前顯示內置基準模型；請確認已完成 GitHub Actions Run workflow 並點擊右上角「↻ 同步最新審核」。
           </p>
         </div>
 
@@ -105,9 +105,9 @@
           <div class="bg-slate-950/90 border border-slate-800 rounded-xl px-3 py-1.5 text-right">
             <div class="text-[10px] text-slate-400">PM 總敞口上限 / 單筆風險</div>
             <div class="text-xs font-extrabold text-emerald-400 tabular-nums">
-              <span id="pm-exposure-cap" class="text-base">—%</span>
+              <span id="pm-exposure-cap" class="text-base">70%</span>
               <span class="text-slate-500 mx-1">•</span>
-              <span id="pm-sizing-rule" class="text-amber-300">—</span>
+              <span id="pm-sizing-rule" class="text-amber-300">FP (1.0%) / HP (0.5%)</span>
             </div>
           </div>
 
@@ -124,46 +124,46 @@
       </div>
 
       <div id="macro-detail-drawer" class="hidden mt-3.5 pt-3.5 border-t border-slate-800/90 space-y-3 text-xs">
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
           <div class="p-2.5 rounded-xl bg-slate-950/90 border border-slate-800">
-            <div class="text-[10px] text-slate-400">1. S&amp;P 500 市寬 (&gt;MA)</div>
-            <div id="md-spx-breadth" class="font-bold text-white tabular-nums mt-0.5">20MA: —% | 50MA: —% | 200MA: —%</div>
+            <div class="flex justify-between text-[10px] text-slate-400"><span>1. S&amp;P 500 市寬 (&gt;MA)</span><span class="text-slate-500">牛&gt;60% | 熊&lt;40%</span></div>
+            <div id="md-spx-breadth" class="font-bold text-white tabular-nums mt-1">20MA: —% | 50MA: —% | 200MA: —%</div>
           </div>
           <div class="p-2.5 rounded-xl bg-slate-950/90 border border-slate-800">
-            <div class="text-[10px] text-slate-400">2. Nasdaq 100 市寬 (&gt;MA)</div>
-            <div id="md-ndx-breadth" class="font-bold text-white tabular-nums mt-0.5">20MA: —% | 50MA: —% | 200MA: —%</div>
+            <div class="flex justify-between text-[10px] text-slate-400"><span>2. Nasdaq 100 市寬 (&gt;MA)</span><span class="text-slate-500">牛&gt;60% | 熊&lt;40%</span></div>
+            <div id="md-ndx-breadth" class="font-bold text-white tabular-nums mt-1">20MA: —% | 50MA: —% | 200MA: —%</div>
           </div>
           <div class="p-2.5 rounded-xl bg-slate-950/90 border border-slate-800">
-            <div class="text-[10px] text-slate-400">3. 全美 52週新高減新低</div>
-            <div id="md-nhnl" class="font-bold text-emerald-400 tabular-nums mt-0.5">Net: — (NH — / NL —)</div>
+            <div class="flex justify-between text-[10px] text-slate-400"><span>3. 全美 52週新高減新低</span><span class="text-slate-500">多頭&gt;+50 | 空頭&lt;-100</span></div>
+            <div id="md-nhnl" class="font-bold text-emerald-400 tabular-nums mt-1">Net: — (NH — / NL —)</div>
           </div>
           <div class="p-2.5 rounded-xl bg-slate-950/90 border border-slate-800">
-            <div class="text-[10px] text-slate-400">4. VIX 與期限結構 (VIX/VIX3M)</div>
-            <div id="md-vix" class="font-bold text-amber-300 tabular-nums mt-0.5">VIX — | Ratio —</div>
+            <div class="flex justify-between text-[10px] text-slate-400"><span>4. VIX / VIX3M 期限比</span><span class="text-slate-500">正常&lt;0.95 | &gt;1.0恐慌</span></div>
+            <div id="md-vix" class="font-bold text-amber-300 tabular-nums mt-1">VIX — | Ratio —</div>
           </div>
           <div class="p-2.5 rounded-xl bg-slate-950/90 border border-slate-800">
-            <div class="text-[10px] text-slate-400">5. CNN 恐懼與貪婪指數</div>
-            <div id="md-fg" class="font-bold text-sky-300 tabular-nums mt-0.5">— / 100</div>
+            <div class="flex justify-between text-[10px] text-slate-400"><span>5. CNN 恐懼與貪婪指數</span><span class="text-slate-500">0極恐 | 50中性 | 100極貪</span></div>
+            <div id="md-fg" class="font-bold text-sky-300 tabular-nums mt-1">— / 100</div>
           </div>
           <div class="p-2.5 rounded-xl bg-slate-950/90 border border-slate-800">
-            <div class="text-[10px] text-slate-400">6. HYOAS 高收益債利差</div>
-            <div id="md-hyoas" class="font-bold text-white tabular-nums mt-0.5">—%</div>
+            <div class="flex justify-between text-[10px] text-slate-400"><span>6. HYOAS 高收益債利差</span><span class="text-slate-500">寬鬆&lt;3.5% | 緊縮&gt;4.5%</span></div>
+            <div id="md-hyoas" class="font-bold text-white tabular-nums mt-1">—%</div>
           </div>
           <div class="p-2.5 rounded-xl bg-slate-950/90 border border-slate-800">
-            <div class="text-[10px] text-slate-400">7. 信用利差 (AAA / BBB / CCC)</div>
-            <div id="md-credit-grades" class="font-bold text-slate-200 tabular-nums mt-0.5">AAA — | BBB — | CCC —</div>
+            <div class="flex justify-between text-[10px] text-slate-400"><span>7. 信用利差 (AAA/BBB/CCC)</span><span class="text-slate-500">CCC&gt;8% 垃圾債壓力</span></div>
+            <div id="md-credit-grades" class="font-bold text-slate-200 tabular-nums mt-1">AAA — | BBB — | CCC —</div>
           </div>
           <div class="p-2.5 rounded-xl bg-slate-950/90 border border-slate-800">
-            <div class="text-[10px] text-slate-400">8. CCC − AAA 垃圾債風險差</div>
-            <div id="md-ccc-aaa" class="font-bold text-amber-300 tabular-nums mt-0.5">—%</div>
+            <div class="flex justify-between text-[10px] text-slate-400"><span>8. CCC − AAA 垃圾債風險差</span><span class="text-slate-500">正常&lt;6.5% | &gt;8%違約警訊</span></div>
+            <div id="md-ccc-aaa" class="font-bold text-amber-300 tabular-nums mt-1">—%</div>
           </div>
           <div class="p-2.5 rounded-xl bg-slate-950/90 border border-slate-800">
-            <div class="text-[10px] text-slate-400">9. 等權重廣度比 (RSP / SPY)</div>
-            <div id="md-rsp-spy" class="font-bold text-emerald-400 mt-0.5">—</div>
+            <div class="flex justify-between text-[10px] text-slate-400"><span>9. 等權重廣度比 (RSP/SPY)</span><span class="text-slate-500">需比率&gt;20MA且RSP&gt;50MA</span></div>
+            <div id="md-rsp-spy" class="font-bold text-slate-200 mt-1 leading-snug">—</div>
           </div>
           <div class="p-2.5 rounded-xl bg-slate-950/90 border border-slate-800">
-            <div class="text-[10px] text-slate-400">10. 風險偏好比 (SPHB / SPLV)</div>
-            <div id="md-sphb-splv" class="font-bold text-emerald-400 mt-0.5">—</div>
+            <div class="flex justify-between text-[10px] text-slate-400"><span>10. 風險偏好比 (SPHB/SPLV)</span><span class="text-slate-500">需比率&gt;20MA且SPHB&gt;50MA</span></div>
+            <div id="md-sphb-splv" class="font-bold text-slate-200 mt-1 leading-snug">—</div>
           </div>
         </div>
       </div>
@@ -174,9 +174,7 @@
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap items-center gap-1.5">
           <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 text-[10px] font-extrabold tracking-wide mr-1">STEP 2 • LEADING ETFs</span>
-          <div id="etf-top-capsules" class="flex flex-wrap items-center gap-1.5 text-xs">
-            <span class="text-slate-400 text-[11px]">載入多週期領先板塊與主題 ETF...</span>
-          </div>
+          <div id="etf-top-capsules" class="flex flex-wrap items-center gap-1.5 text-xs"></div>
         </div>
 
         <div class="flex items-center gap-2 shrink-0">
@@ -257,4 +255,611 @@
         <div>
           <label class="block text-[11px] text-slate-400 mb-1">指定單一框架</label>
           <select id="f-framework" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none">
-            <option
+            <option value="ALL" selected>不限框架</option>
+            <option value="QTS-FACTOR">含 QTS-FACTOR</option>
+            <option value="QTS-RS">含 QTS-RS Leader</option>
+            <option value="VCP">含 Minervini VCP</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-[11px] text-slate-400 mb-1">所屬板塊 (Sector)</label>
+          <select id="f-sector" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none">
+            <option value="ALL" selected>全部板塊 (All Sectors)</option>
+            <option value="Technology">Technology (科技)</option>
+            <option value="Communication Services">Communication (通訊)</option>
+            <option value="Industrials">Industrials (工業/軍工)</option>
+            <option value="Financial Services">Financials (金融)</option>
+            <option value="Healthcare">Healthcare (醫療/生科)</option>
+            <option value="Consumer Cyclical">Consumer Cyclical (非必需消費)</option>
+            <option value="Energy">Energy (能源)</option>
+            <option value="Basic Materials">Basic Materials (原材料/鈾/金)</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-[11px] text-slate-400 mb-1">幾何買入形態</label>
+          <select id="f-pattern" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none">
+            <option value="ALL" selected>全部形態</option>
+            <option value="High Tight Flag">High Tight Flag (HTF)</option>
+            <option value="Cup-with-Handle">Cup-with-Handle (杯柄)</option>
+            <option value="Classic 3T VCP">Classic 3T VCP</option>
+            <option value="Low Cheat">Low Cheat / 21EMA</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-[11px] text-slate-400 mb-1">最低 ADR% (波幅)</label>
+          <select id="f-adr" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none">
+            <option value="0" selected>不限 ADR%</option>
+            <option value="3.5">≥ 3.5%</option>
+            <option value="4.0">≥ 4.0% (QTS-RS)</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-[11px] text-slate-400 mb-1">最大止蝕距離</label>
+          <select id="f-stop" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none">
+            <option value="100" selected>不限</option>
+            <option value="8">≤ 8.0%</option>
+            <option value="5">≤ 5.0%</option>
+          </select>
+        </div>
+
+        <div class="flex items-end">
+          <label class="w-full inline-flex items-center justify-center gap-1.5 text-slate-200 cursor-pointer bg-slate-950 px-2.5 py-1.5 rounded-xl border border-slate-700 h-[32px]">
+            <input id="f-safe-earnings" type="checkbox" class="rounded text-emerald-500 focus:ring-0" />
+            <span>排除 14日內業績</span>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Screener Results Table -->
+    <section class="glass-card rounded-2xl overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="bg-slate-950/90 border-b border-slate-800 text-slate-400 whitespace-nowrap">
+              <th class="py-3 px-3 font-semibold">PM Final Audit &amp; Frameworks</th>
+              <th class="py-3 px-3 font-semibold">Ticker / Sector Quadrant</th>
+              <th class="py-3 px-3 font-semibold">7-Agent Deliberation &amp; 😈 Devil's Advocate (審議與質疑)</th>
+              <th class="py-3 px-3 font-semibold text-right">Last Close</th>
+              <th class="py-3 px-3 font-semibold text-right text-emerald-400">Pivot (突破)</th>
+              <th class="py-3 px-3 font-semibold text-right text-amber-300">Stop (止蝕)</th>
+              <th class="py-3 px-3 font-semibold text-right">Stop %</th>
+              <th class="py-3 px-3 font-semibold text-right">RSI / ADR / RS</th>
+              <th class="py-3 px-3 font-semibold text-right">EPS / Sales</th>
+              <th class="py-3 px-3 font-semibold text-center">Step 4 • Execute</th>
+            </tr>
+          </thead>
+          <tbody id="screener-tbody" class="divide-y divide-slate-800/70"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const URL_STORAGE_KEY = 'vcp_screener_json_url_v1';
+      const DASH_STORAGE_KEY = 'vcp_dashboard_url_v1';
+      const DEFAULT_CLOUD_URL = 'https://raw.githubusercontent.com/ricopigpig/VCP-SCREENERv1/main/vcp_signals.json';
+      const DEFAULT_DASH_URL = 'https://soft-sundae-9101d2.netlify.app';
+
+      const BUILTIN_FALLBACK_DATA = {
+        updatedAt: 'Preview Mode (請按右上角「↻ 同步最新審核」連接雲端實時掃描)',
+        universeCount: 2140,
+        macro: {
+          healthScore: 76,
+          regime: 'SELECTIVE_UPTREND',
+          regimeLabel: '🟡 結構性牛市 (Selective Uptrend)',
+          recommendedExposurePct: 70,
+          recommendedSizing: 'FP (1.0%) 精選 / HP (0.5%) 試探',
+          pmPortfolioDirective: '⚡【PM 精選輪動指令】目前顯示內置基準樣本；請先去 GitHub Actions 執行 Run workflow 生成最新數據，再按右上角「↻ 同步最新審核」。',
+          vix: 15.8,
+          vixTermRatio: 0.91,
+          hyOas: 3.12,
+        document.getElementById('md-spx-breadth').textContent = '20MA: ' + (b.spxAbove20Pct !== undefined ? b.spxAbove20Pct : '—') + '% | 50MA: ' + (b.spxAbove50Pct !== undefined ? b.spxAbove50Pct : '—') + '% | 200MA: ' + (b.spxAbove200Pct !== undefined ? b.spxAbove200Pct : '—') + '%';
+        document.getElementById('md-ndx-breadth').textContent = '20MA: ' + (b.ndxAbove20Pct !== undefined ? b.ndxAbove20Pct : '—') + '% | 50MA: ' + (b.ndxAbove50Pct !== undefined ? b.ndxAbove50Pct : '—') + '% | 200MA: ' + (b.ndxAbove200Pct !== undefined ? b.ndxAbove200Pct : '—') + '%';
+        document.getElementById('md-nhnl').textContent = 'Net: ' + (b.universeNetHighLow !== undefined ? (b.universeNetHighLow > 0 ? '+' : '') + b.universeNetHighLow : '—') + ' (NH ' + (b.universeNewHighs || 0) + ' / NL ' + (b.universeNewLows || 0) + ')';
+        document.getElementById('md-vix').textContent = 'VIX ' + (m.vix || '—') + ' | 期限比: ' + (m.vixTermRatio || '—');
+        document.getElementById('md-fg').textContent = (m.fearGreedScore || '—') + ' / 100 (' + (m.fearGreedRating || '') + ')';
+        document.getElementById('md-hyoas').textContent = (m.hyOas !== null && m.hyOas !== undefined ? m.hyOas + '%' : '—%') + ' (' + (m.fredDate || 'FRED') + ')';
+        document.getElementById('md-credit-grades').textContent = 'AAA ' + (m.aaaOas || '—') + '% | BBB ' + (m.bbbOas || '—') + '% | CCC ' + (m.cccOas || '—') + '%';
+        document.getElementById('md-ccc-aaa').textContent = (m.cccAaaSpread !== null && m.cccAaaSpread !== undefined) ? m.cccAaaSpread + '%' : '—';
+
+        const rspRatioTxt = m.rspSpyRatio ? ' (' + m.rspSpyRatio + ' vs 20MA ' + m.rspSpyMa20 + ')' : '';
+        document.getElementById('md-rsp-spy').textContent = (m.rspSpyStatus || (m.rspSpyBullish ? '🟢 走強' : '🔴 轉弱')) + rspRatioTxt;
+
+        const sphbRatioTxt = m.sphbSplvRatio ? ' (' + m.sphbSplvRatio + ' vs 20MA ' + m.sphbSplvMa20 + ')' : '';
+        document.getElementById('md-sphb-splv').textContent = (m.sphbSplvStatus || (m.sphbSplvBullish ? '🟢 Risk-On' : '🔴 Risk-Off')) + sphbRatioTxt;
+      }
+        },
+        etfRotation: [
+          { ticker: 'CIBR', name: '網絡安全', group: 'Theme', sectors: ['Technology'], quadrant: 'Leading', quadLabel: '🟢 Leading 領先', rsRatio: 104.2, rsMomentum: 102.1, compositeRs: 3.46, alpha1W: 1.8, alpha1M: 4.5, alpha3M: 9.2 },
+          { ticker: 'SOXX', name: '半導體芯片', group: 'Theme', sectors: ['Technology'], quadrant: 'Leading', quadLabel: '🟢 Leading 領先', rsRatio: 102.8, rsMomentum: 101.6, compositeRs: 2.38, alpha1W: 1.2, alpha1M: 3.9, alpha3M: 7.4 },
+          { ticker: 'XLI', name: '工業板塊', group: 'Sector', sectors: ['Industrials'], quadrant: 'Leading', quadLabel: '🟢 Leading 領先', rsRatio: 101.9, rsMomentum: 100.8, compositeRs: 1.51, alpha1W: 0.7, alpha1M: 2.4, alpha3M: 5.1 },
+          { ticker: 'URA', name: '鈾礦核能', group: 'Theme', sectors: ['Energy', 'Utilities'], quadrant: 'Improving', quadLabel: '🔵 Improving 轉強', rsRatio: 99.4, rsMomentum: 103.1, compositeRs: 0.69, alpha1W: 2.5, alpha1M: 5.2, alpha3M: -1.1 }
+        ],
+        candidates: [
+          {
+            ticker: 'CRWD', inSP500: true, companyName: 'CrowdStrike Holdings', sector: 'Technology', sectorQuadrant: 'Leading',
+            marketCapB: 92.4, price: 378.50, pivotPrice: 382.00, stopLoss: 363.50, stopDistPct: 4.84,
+            adrPct: 3.85, rsi14: 61.2, rsAlpha: 22.4, epsGrowthYoY: 31.5, revGrowthYoY: 29.0, earningsSafe: true,
+            passQtsFactor: true, passQtsRs: true, passMinerviniVcp: true, matchCount: 3,
+            patternName: 'Classic 3T VCP (三重收縮)',
+            committee: {
+              macroScore: 76, accountantScore: 88, minerviniScore: 92, oneilScore: 89, croScore: 90,
+              skepticRiskLevel: 'LOW',
+              devilsAdvocateSummary: '需密切監察突破 $382.00 當日成交量必須放大 ≥ 40%，否則恐成無量假突破。',
+              compositeScore: 88,
+              pmVerdict: 'APPROVE',
+              pmVerdictLabel: '✅ APPROVE (批准 FP 全倉)',
+              pmSizing: 'FP 1.0% 風險 (標準全倉)',
+              pmMemo: '【PM 最高級別批准】綜合 88 分，3/3 框架全滿貫 + Leading 網絡安全賽道，批准突破 Pivot $382.00 時執行 FP (1.0%)。'
+            }
+          }
+        ]
+      };
+
+      let screenerData = BUILTIN_FALLBACK_DATA;
+      let activeEtfFilter = null;
+
+      function showToast(msg) {
+        const box = document.getElementById('toast-box');
+        if (!box) return;
+        const el = document.createElement('div');
+        el.className = 'pointer-events-auto px-4 py-3 rounded-xl bg-slate-900/95 border border-emerald-500/60 text-emerald-100 text-xs font-medium shadow-xl';
+        el.textContent = msg;
+        box.appendChild(el);
+        setTimeout(() => el.remove(), 3500);
+      }
+
+      function copyText(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        showToast('已複製開倉參數：' + text);
+      }
+
+      function renderMacroSection() {
+        const m = screenerData.macro;
+        if (!m) return;
+
+        const healthPill = document.getElementById('macro-health-pill');
+        healthPill.textContent = 'Health: ' + m.healthScore + '/100';
+        if (m.healthScore >= 75) {
+          healthPill.className = 'px-2.5 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-xs font-extrabold tabular-nums';
+        } else if (m.healthScore >= 50) {
+          healthPill.className = 'px-2.5 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-500/40 text-xs font-extrabold tabular-nums';
+        } else {
+          healthPill.className = 'px-2.5 py-0.5 rounded-md bg-rose-500/20 text-rose-300 border border-rose-500/40 text-xs font-extrabold tabular-nums';
+        }
+
+        document.getElementById('macro-regime-badge').textContent = m.regimeLabel || m.regime;
+        document.getElementById('pm-directive-text').textContent = m.pmPortfolioDirective || '';
+        document.getElementById('pm-exposure-cap').textContent = (m.recommendedExposurePct !== undefined ? m.recommendedExposurePct : 100) + '%';
+        document.getElementById('pm-sizing-rule').textContent = m.recommendedSizing || '';
+
+        const b = m.breadth || {};
+        document.getElementById('light-breadth').textContent = 'SPX>50MA: ' + (b.spxAbove50Pct !== undefined ? b.spxAbove50Pct : '—') + '%';
+        document.getElementById('light-nhnl').textContent = '新高-新低: ' + (b.universeNetHighLow !== undefined ? (b.universeNetHighLow > 0 ? '+' : '') + b.universeNetHighLow : '—');
+        document.getElementById('light-credit').textContent = 'HYOAS: ' + (m.hyOas !== null && m.hyOas !== undefined ? m.hyOas : '—') + '%';
+        document.getElementById('light-fg').textContent = 'F&G: ' + (m.fearGreedScore !== null && m.fearGreedScore !== undefined ? m.fearGreedScore : '—');
+
+        document.getElementById('md-spx-breadth').textContent = '20MA: ' + (b.spxAbove20Pct || '—') + '% | 50MA: ' + (b.spxAbove50Pct || '—') + '% | 200MA: ' + (b.spxAbove200Pct || '—') + '%';
+        document.getElementById('md-ndx-breadth').textContent = '20MA: ' + (b.ndxAbove20Pct || '—') + '% | 50MA: ' + (b.ndxAbove50Pct || '—') + '% | 200MA: ' + (b.ndxAbove200Pct || '—') + '%';
+        document.getElementById('md-nhnl').textContent = 'Net: ' + (b.universeNetHighLow || '—') + ' (NH ' + (b.universeNewHighs || '—') + ' / NL ' + (b.universeNewLows || '—') + ')';
+        document.getElementById('md-vix').textContent = 'VIX ' + (m.vix || '—') + ' | VIX/VIX3M: ' + (m.vixTermRatio || '—');
+        document.getElementById('md-fg').textContent = (m.fearGreedScore || '—') + ' / 100 (' + (m.fearGreedRating || '') + ')';
+        document.getElementById('md-hyoas').textContent = (m.hyOas || '—') + '% (' + (m.fredDate || 'FRED') + ')';
+        document.getElementById('md-credit-grades').textContent = 'AAA ' + (m.aaaOas || '—') + '% | BBB ' + (m.bbbOas || '—') + '% | CCC ' + (m.cccOas || '—') + '%';
+        document.getElementById('md-ccc-aaa').textContent = (m.cccAaaSpread !== null && m.cccAaaSpread !== undefined) ? m.cccAaaSpread + '%' : '—';
+        document.getElementById('md-rsp-spy').textContent = m.rspSpyBullish ? '✓ 走強 (廣度健康)' : '⚠️ 轉弱 (巨頭撐市背離)';
+        document.getElementById('md-sphb-splv').textContent = m.sphbSplvBullish ? '✓ Risk-On (資金進攻)' : '⚠️ Risk-Off (資金防禦)';
+      }
+
+      function renderEtfSection() {
+        const list = screenerData.etfRotation || [];
+        const capsulesEl = document.getElementById('etf-top-capsules');
+        const tbody = document.getElementById('etf-matrix-tbody');
+
+        if (!list.length) {
+          capsulesEl.innerHTML = '<span class="text-slate-400 text-[11px]">暫無 ETF 輪動數據</span>';
+          tbody.innerHTML = '';
+          return;
+        }
+
+        const topLeaders = list.filter(e => e.quadrant === 'Leading' || e.quadrant === 'Improving').slice(0, 6);
+        capsulesEl.innerHTML = topLeaders.map(e => {
+          const isLeading = e.quadrant === 'Leading';
+          const isSelected = activeEtfFilter && activeEtfFilter.ticker === e.ticker;
+          const cls = isSelected
+            ? 'bg-emerald-500 text-slate-950 border-emerald-400 font-extrabold'
+            : isLeading
+              ? 'bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border-emerald-500/40 font-bold'
+              : 'bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border-sky-500/40 font-bold';
+          return '<button type="button" data-etf="' + e.ticker + '" class="etf-capsule-btn px-2.5 py-1 rounded-lg border text-[11px] transition cursor-pointer tabular-nums ' + cls + '">' +
+            (isLeading ? '🟢' : '🔵') + ' ' + e.ticker + ' ' + e.name + ' <span class="opacity-80">(' + (e.alpha3M > 0 ? '+' : '') + e.alpha3M + '% 3M)</span></button>';
+        }).join('');
+
+        document.getElementById('btn-clear-etf-filter').classList.toggle('hidden', !activeEtfFilter);
+
+        tbody.innerHTML = list.map(e => {
+          const qCls = e.quadrant === 'Leading'
+            ? 'text-emerald-400 font-extrabold'
+            : e.quadrant === 'Improving'
+              ? 'text-sky-400 font-bold'
+              : e.quadrant === 'Weakening'
+                ? 'text-amber-300 font-semibold'
+                : 'text-rose-400';
+          const fmtA = (v) => '<span class="' + (v >= 0 ? 'text-emerald-400' : 'text-rose-400') + '">' + (v > 0 ? '+' : '') + v + '%</span>';
+          return '<tr class="hover:bg-slate-900/60 whitespace-nowrap">' +
+            '<td class="py-2 px-3 ' + qCls + '">' + e.quadLabel + '</td>' +
+            '<td class="py-2 px-3 font-bold text-white">' + e.ticker + ' <span class="text-slate-400 font-normal">• ' + e.name + '</span></td>' +
+            '<td class="py-2 px-3 text-slate-400">' + e.group + '</td>' +
+            '<td class="py-2 px-3 text-right tabular-nums font-bold">' + e.rsRatio + '</td>' +
+            '<td class="py-2 px-3 text-right tabular-nums font-bold">' + e.rsMomentum + '</td>' +
+            '<td class="py-2 px-3 text-right tabular-nums">' + fmtA(e.alpha1W) + '</td>' +
+            '<td class="py-2 px-3 text-right tabular-nums">' + fmtA(e.alpha1M) + '</td>' +
+            '<td class="py-2 px-3 text-right tabular-nums font-bold">' + fmtA(e.alpha3M) + '</td>' +
+            '<td class="py-2 px-3 text-center"><button type="button" data-etf="' + e.ticker + '" class="etf-capsule-btn px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-sky-300 text-[10px] font-bold cursor-pointer">篩選該賽道</button></td>' +
+            '</tr>';
+        }).join('');
+      }
+
+      function renderLeftBadges(c) {
+        const com = c.committee || {};
+        const v = com.pmVerdict || 'CONDITIONAL';
+        const vLabel = com.pmVerdictLabel || '⚡ CONDITIONAL';
+        const vCls = v === 'APPROVE'
+          ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50'
+          : v === 'CONDITIONAL'
+            ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
+            : 'bg-rose-500/15 text-rose-300 border-rose-500/30';
+
+        const cnt = c.matchCount || (c.frameworks ? c.frameworks.length : 1);
+        const matchTag = cnt === 3
+          ? '<span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 font-extrabold text-[10px]">👑 3/3 全滿貫</span>'
+          : cnt === 2
+            ? '<span class="px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/40 font-bold text-[10px]">⚡ 2/3</span>'
+            : '<span class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 text-[10px]">1/3</span>';
+
+        const pill = (active, label, activeCls) => active
+          ? '<span class="px-1.5 py-0.5 rounded text-[9px] font-bold border ' + activeCls + '">✓ ' + label + '</span>'
+          : '<span class="px-1.5 py-0.5 rounded text-[9px] bg-slate-900/80 text-slate-600 border border-slate-800">' + label + '</span>';
+
+        return '<div class="inline-block px-2 py-0.5 rounded-md border font-extrabold text-[11px] mb-1 ' + vCls + '">' + vLabel + '</div>' +
+          '<div class="flex items-center gap-1 mb-1">' + matchTag + '<span class="text-[10px] font-bold text-slate-300">總分 ' + (com.compositeScore || c.vcpScore) + '/100</span></div>' +
+          '<div class="flex flex-wrap gap-1">' +
+          pill(c.passQtsFactor, 'QTS-FACTOR', 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40') +
+          pill(c.passQtsRs, 'QTS-RS', 'bg-purple-500/15 text-purple-300 border-purple-500/40') +
+          pill(c.passMinerviniVcp, 'VCP', 'bg-indigo-500/15 text-indigo-300 border-indigo-500/40') +
+          '</div>';
+      }
+
+      function renderCommitteeCell(c) {
+        const com = c.committee;
+        if (!com) {
+          return '<div class="text-[11px] text-slate-300 whitespace-normal">' + (c.buyReason || '') + '</div>';
+        }
+        const skepticBadgeCls = com.skepticRiskLevel === 'HIGH'
+          ? 'bg-rose-500/20 text-rose-300 border-rose-500/40'
+          : com.skepticRiskLevel === 'MEDIUM'
+            ? 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+            : 'bg-slate-800 text-slate-300 border-slate-700';
+
+        return '<div class="space-y-1.5 min-w-[340px] max-w-[460px] whitespace-normal">' +
+          '<div class="flex flex-wrap items-center gap-1.5">' +
+          '<span class="px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 text-[10px] font-bold">' + (c.patternName || 'Setup') + '</span>' +
+          '<span class="px-2 py-0.5 rounded bg-slate-800 text-amber-200 text-[10px] font-semibold">倉位：' + (com.pmSizing || '') + '</span>' +
+          '</div>' +
+          '<p class="text-[11px] text-white font-semibold leading-snug">' + (com.pmMemo || '') + '</p>' +
+          '<div class="p-2 rounded-lg border text-[10px] leading-snug ' + skepticBadgeCls + '">' +
+          '<strong>😈 魔鬼代言人質疑 (' + (com.skepticRiskLevel || 'LOW') + ')：</strong>' + (com.devilsAdvocateSummary || '暫無重大破綻') +
+          '</div>' +
+          '<details class="group">' +
+          '<summary class="text-[10px] text-sky-400 hover:text-sky-300 font-bold cursor-pointer select-none">' +
+          '▸ 展開其餘專家明細 (CPA ' + com.accountantScore + ' • Minervini ' + com.minerviniScore + ' • O\'Neil ' + com.oneilScore + ' • CRO ' + com.croScore + ')' +
+          '</summary>' +
+          '<div class="mt-1.5 p-2.5 rounded-xl bg-slate-950/90 border border-slate-800 space-y-1 text-[10px] text-slate-300 leading-relaxed">' +
+          '<div><strong class="text-emerald-300">📊 會計師 (CPA ' + com.accountantScore + '分)：</strong>' + (com.accountantNote || '') + '</div>' +
+          '<div><strong class="text-indigo-300">📈 分析師 A - Minervini (' + com.minerviniScore + '分)：</strong>' + (com.minerviniNote || '') + '</div>' +
+          '<div><strong class="text-purple-300">🚀 分析師 B - O\'Neil (' + com.oneilScore + '分)：</strong>' + (com.oneilNote || '') + '</div>' +
+          '<div><strong class="text-amber-300">🛡️ 風控總監 (CRO ' + com.croScore + '分)：</strong>' + (com.croNote || '') + '</div>' +
+          '</div>' +
+          '</details>' +
+          '</div>';
+      }
+
+      function renderTable(leadingOnlyPreset) {
+        try {
+          renderMacroSection();
+          renderEtfSection();
+
+          const verdictFilter = document.getElementById('f-verdict').value;
+          const minMatches = parseInt(document.getElementById('f-matches').value, 10) || 1;
+          const reqFw = document.getElementById('f-framework').value;
+          const secFilter = document.getElementById('f-sector').value;
+          const patFilter = document.getElementById('f-pattern').value;
+          const minAdr = parseFloat(document.getElementById('f-adr').value) || 0;
+          const maxStop = parseFloat(document.getElementById('f-stop').value);
+          const safeOnly = document.getElementById('f-safe-earnings').checked;
+          const q = (document.getElementById('f-search').value || '').trim().toUpperCase();
+
+          const allCandidates = screenerData.candidates || [];
+          const list = allCandidates.filter(item => {
+            const com = item.committee || {};
+            const v = com.pmVerdict || 'CONDITIONAL';
+            if (verdictFilter === 'GO' && v === 'VETO') return false;
+            if (verdictFilter === 'APPROVE' && v !== 'APPROVE') return false;
+
+            const cnt = item.matchCount || (item.frameworks ? item.frameworks.length : 1);
+            if (cnt < minMatches) return false;
+            if (reqFw === 'QTS-FACTOR' && !item.passQtsFactor) return false;
+            if (reqFw === 'QTS-RS' && !item.passQtsRs) return false;
+            if (reqFw === 'VCP' && !item.passMinerviniVcp) return false;
+            if (secFilter !== 'ALL' && item.sector !== secFilter) return false;
+            if (leadingOnlyPreset && item.sectorQuadrant !== 'Leading' && item.sectorQuadrant !== 'Improving') return false;
+
+            if (activeEtfFilter && activeEtfFilter.sectors && activeEtfFilter.sectors.length > 0) {
+              if (!activeEtfFilter.sectors.includes(item.sector)) return false;
+            }
+
+            if (patFilter !== 'ALL' && !(item.patternName || '').includes(patFilter)) return false;
+            if ((item.adrPct || 0) < minAdr) return false;
+            if (item.stopDistPct > maxStop) return false;
+            if (safeOnly && item.earningsSafe === false) return false;
+            if (q) {
+              const hay = (item.ticker + ' ' + (item.companyName || '') + ' ' + (item.sector || '') + ' ' + (item.patternName || '') + ' ' + (com.pmMemo || '') + ' ' + (com.devilsAdvocateSummary || '')).toUpperCase();
+              if (!hay.includes(q)) return false;
+            }
+            return true;
+          });
+
+          const goCnt = allCandidates.filter(c => c.committee && c.committee.pmVerdict !== 'VETO').length;
+          const tripleCnt = allCandidates.filter(c => (c.matchCount || 0) === 3).length;
+
+          document.getElementById('cnt-all').textContent = allCandidates.length;
+          document.getElementById('cnt-go').textContent = goCnt;
+          document.getElementById('cnt-triple').textContent = tripleCnt;
+          document.getElementById('stat-universe').textContent = screenerData.universeCount ? screenerData.universeCount.toLocaleString() : '—';
+          document.getElementById('stat-updated').textContent = screenerData.updatedAt || '—';
+
+          const dashUrl = (document.getElementById('dashboard-url-input').value || '').trim() || DEFAULT_DASH_URL;
+          document.getElementById('btn-open-dashboard-top').href = dashUrl;
+
+          const tbody = document.getElementById('screener-tbody');
+          if (list.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="10" class="py-12 text-center text-slate-400">暫無符合目前篩選條件的股票（可按「全部」或「↻ 同步最新審核」）</td></tr>';
+            return;
+          }
+
+          tbody.innerHTML = list.map(c => {
+            const tvUrl = 'https://www.tradingview.com/chart/?symbol=' + encodeURIComponent(c.ticker);
+            const capStr = c.marketCapB ? '$' + c.marketCapB + 'B' : '';
+            const epsText = (c.epsGrowthYoY !== null && c.epsGrowthYoY !== undefined) ? (c.epsGrowthYoY > 0 ? '+' : '') + c.epsGrowthYoY + '%' : 'N/A';
+            const revText = (c.revGrowthYoY !== null && c.revGrowthYoY !== undefined) ? (c.revGrowthYoY > 0 ? '+' : '') + c.revGrowthYoY + '%' : 'N/A';
+            const copyPayload = c.ticker + ' | ' + ((c.committee && c.committee.pmVerdictLabel) || '') + ' | Pivot: $' + c.pivotPrice + ' | Stop: $' + c.stopLoss + ' (-' + c.stopDistPct + '%)';
+
+            const secQuadBadge = c.sectorQuadrant === 'Leading'
+              ? '<span class="px-1.5 py-0.2 rounded bg-emerald-500/15 text-emerald-300 text-[9px] font-bold">🟢 Leading</span>'
+              : c.sectorQuadrant === 'Improving'
+                ? '<span class="px-1.5 py-0.2 rounded bg-sky-500/15 text-sky-300 text-[9px] font-bold">🔵 Improving</span>'
+                : c.sectorQuadrant === 'Weakening'
+                  ? '<span class="px-1.5 py-0.2 rounded bg-amber-500/15 text-amber-300 text-[9px]">🟡 Weakening</span>'
+                  : c.sectorQuadrant === 'Lagging'
+                    ? '<span class="px-1.5 py-0.2 rounded bg-rose-500/15 text-rose-300 text-[9px]">🔴 Lagging</span>'
+                    : '';
+
+            return '<tr class="hover:bg-slate-900/60 transition align-top">' +
+              '<td class="py-3 px-3 whitespace-nowrap">' + renderLeftBadges(c) + '</td>' +
+              '<td class="py-3 px-3 whitespace-nowrap">' +
+              '<div class="flex items-center gap-1.5">' +
+              '<a href="' + tvUrl + '" target="_blank" rel="noopener noreferrer" class="font-extrabold text-white hover:text-sky-400 underline decoration-slate-600 hover:decoration-sky-400 text-sm">' + c.ticker + '</a>' +
+              (c.inSP500 ? '<span class="px-1 py-0.2 rounded bg-slate-800 text-slate-300 text-[9px]">SP500</span>' : '') +
+              secQuadBadge +
+              '</div>' +
+              '<div class="text-[10px] text-slate-400 mt-0.5">' + (c.companyName || '') + '</div>' +
+              '<div class="text-[10px] text-slate-500">' + (c.sector || '') + (capStr ? ' • ' + capStr : '') + '</div>' +
+              '</td>' +
+              '<td class="py-3 px-3">' + renderCommitteeCell(c) + '</td>' +
+              '<td class="py-3 px-3 text-right font-semibold tabular-nums whitespace-nowrap">$' + Number(c.price).toFixed(2) + '</td>' +
+              '<td class="py-3 px-3 text-right font-extrabold text-emerald-400 tabular-nums whitespace-nowrap">$' + Number(c.pivotPrice).toFixed(2) + '</td>' +
+              '<td class="py-3 px-3 text-right font-bold text-amber-300 tabular-nums whitespace-nowrap">$' + Number(c.stopLoss).toFixed(2) + '</td>' +
+              '<td class="py-3 px-3 text-right tabular-nums font-semibold whitespace-nowrap ' + (c.stopDistPct <= 6.5 ? 'text-emerald-300' : 'text-slate-300') + '">' + c.stopDistPct + '%</td>' +
+              '<td class="py-3 px-3 text-right tabular-nums whitespace-nowrap">' +
+              '<div class="text-[11px] font-bold text-slate-200">RSI ' + (c.rsi14 || '—') + '</div>' +
+              '<div class="text-[10px] ' + (c.adrPct >= 4 ? 'text-purple-300 font-bold' : 'text-slate-400') + '">ADR ' + (c.adrPct || 0) + '%</div>' +
+              '<div class="text-[10px] text-sky-300 font-semibold">RS +' + c.rsAlpha + '</div>' +
+              '</td>' +
+              '<td class="py-3 px-3 text-right tabular-nums whitespace-nowrap">' +
+              '<div class="' + ((c.epsGrowthYoY || 0) > 0 ? 'text-emerald-400 font-bold' : 'text-slate-400') + '">EPS ' + epsText + '</div>' +
+              '<div class="text-[10px] ' + ((c.revGrowthYoY || 0) > 0 ? 'text-emerald-300' : 'text-slate-500') + '">Rev ' + revText + '</div>' +
+              '</td>' +
+              '<td class="py-3 px-3 text-center whitespace-nowrap">' +
+              '<div class="flex flex-col gap-1.5">' +
+              '<a href="' + tvUrl + '" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30 text-[11px] font-bold">TV Chart ↗</a>' +
+              '<button type="button" data-copy="' + copyPayload + '" class="btn-copy-ticket px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 text-[11px] font-bold cursor-pointer">複製參數</button>' +
+              '</div>' +
+              '</td>' +
+              '</tr>';
+          }).join('');
+        } catch (err) {
+          console.error(err);
+          showToast('渲染錯誤：' + err.message);
+        }
+      }
+
+      let isLeadingPresetActive = false;
+      function applyPreset(preset) {
+        document.querySelectorAll('.preset-btn').forEach(b => {
+          const active = b.dataset.preset === preset;
+          b.className = active
+            ? 'preset-btn px-2.5 py-1 rounded-lg bg-emerald-500 text-slate-950 font-extrabold cursor-pointer'
+            : 'preset-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold cursor-pointer';
+        });
+
+        isLeadingPresetActive = (preset === 'LEADING_SEC');
+        document.getElementById('f-verdict').value = 'ALL';
+        document.getElementById('f-matches').value = '1';
+        document.getElementById('f-framework').value = 'ALL';
+        document.getElementById('f-pattern').value = 'ALL';
+        document.getElementById('f-adr').value = '0';
+        document.getElementById('f-stop').value = '100';
+
+        if (preset === 'PM_GO') document.getElementById('f-verdict').value = 'GO';
+        else if (preset === 'TRIPLE') document.getElementById('f-matches').value = '3';
+        else if (preset === 'VCP_ONLY') document.getElementById('f-framework').value = 'VCP';
+        else if (preset === 'QTS_FACTOR') document.getElementById('f-framework').value = 'QTS-FACTOR';
+        else if (preset === 'QTS_RS') document.getElementById('f-framework').value = 'QTS-RS';
+
+        renderTable(isLeadingPresetActive);
+      }
+
+      async function fetchFromCloud(silent) {
+        const btn = document.getElementById('btn-fetch-cloud');
+        const urlInput = document.getElementById('json-source-url');
+        const remoteUrl = (urlInput.value || '').trim() || DEFAULT_CLOUD_URL;
+        localStorage.setItem(URL_STORAGE_KEY, remoteUrl);
+
+        if (btn) {
+          btn.disabled = true;
+          btn.textContent = '↻ 審核同步中...';
+        }
+
+        const targets = [];
+        if (window.location.hostname.endsWith('github.io')) {
+          targets.push('./vcp_signals.json?t=' + Date.now());
+        }
+        const sep = remoteUrl.includes('?') ? '&' : '?';
+        targets.push(remoteUrl + sep + 't=' + Date.now());
+
+        let loaded = false;
+        let lastErr = '';
+
+        for (let i = 0; i < targets.length; i++) {
+          const target = targets[i];
+          try {
+            const res = await fetch(target, { cache: 'no-store' });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            const data = await res.json();
+            if (data && Array.isArray(data.candidates) && data.macro) {
+              screenerData = data;
+              renderTable(isLeadingPresetActive);
+              loaded = true;
+              showToast('已同步 7 人投研團隊最新報告（共 ' + screenerData.candidates.length + ' 隻）');
+              break;
+            } else if (data && Array.isArray(data.candidates)) {
+              lastErr = '雲端 JSON 仍為舊格式，請先執行 GitHub Actions Run workflow';
+            }
+          } catch (err) {
+            lastErr = err.message;
+          }
+        }
+
+        if (!loaded && !silent) {
+          showToast('同步提示：' + (lastErr || '目前顯示內置基準樣本，請先跑 GitHub Actions'));
+        }
+
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = '↻ 同步最新審核';
+        }
+      }
+
+      document.addEventListener('DOMContentLoaded', () => {
+        document.getElementById('json-source-url').value = localStorage.getItem(URL_STORAGE_KEY) || DEFAULT_CLOUD_URL;
+        const dashInput = document.getElementById('dashboard-url-input');
+        dashInput.value = localStorage.getItem(DASH_STORAGE_KEY) || DEFAULT_DASH_URL;
+        dashInput.addEventListener('change', () => {
+          localStorage.setItem(DASH_STORAGE_KEY, dashInput.value.trim() || DEFAULT_DASH_URL);
+          renderTable(isLeadingPresetActive);
+        });
+
+        document.getElementById('btn-toggle-macro-detail').addEventListener('click', (e) => {
+          const drawer = document.getElementById('macro-detail-drawer');
+          const hidden = drawer.classList.toggle('hidden');
+          e.target.textContent = hidden ? '展開 10 項宏觀詳情 ▾' : '收起宏觀詳情 ▴';
+        });
+
+        document.getElementById('btn-toggle-etf-matrix').addEventListener('click', (e) => {
+          const drawer = document.getElementById('etf-matrix-drawer');
+          const hidden = drawer.classList.toggle('hidden');
+          e.target.textContent = hidden ? '展開 25+ ETF 多週期輪動矩陣 ▾' : '收起 ETF 輪動矩陣 ▴';
+        });
+
+        document.body.addEventListener('click', (e) => {
+          const etfBtn = e.target.closest('.etf-capsule-btn');
+          if (etfBtn) {
+            const sym = etfBtn.dataset.etf;
+            const found = (screenerData.etfRotation || []).find(item => item.ticker === sym);
+            if (found) {
+              if (activeEtfFilter && activeEtfFilter.ticker === sym) {
+                activeEtfFilter = null;
+                showToast('已清除板塊過濾');
+              } else {
+                activeEtfFilter = found;
+                showToast('已鎖定賽道：' + found.ticker + ' ' + found.name);
+              }
+              renderTable(isLeadingPresetActive);
+            }
+          }
+        });
+
+        document.getElementById('btn-clear-etf-filter').addEventListener('click', () => {
+          activeEtfFilter = null;
+          renderTable(isLeadingPresetActive);
+        });
+
+        document.getElementById('btn-fetch-cloud').addEventListener('click', () => fetchFromCloud(false));
+
+        document.querySelectorAll('.preset-btn').forEach(btn => {
+          btn.addEventListener('click', () => applyPreset(btn.dataset.preset));
+        });
+
+        document.getElementById('btn-reset-filters').addEventListener('click', () => {
+          activeEtfFilter = null;
+          document.getElementById('f-sector').value = 'ALL';
+          document.getElementById('f-safe-earnings').checked = false;
+          document.getElementById('f-search').value = '';
+          applyPreset('ALL');
+          showToast('已重設全部過濾條件');
+        });
+
+        document.getElementById('local-json-input').addEventListener('change', (e) => {
+          const f = e.target.files && e.target.files[0];
+          if (!f) return;
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            try {
+              screenerData = JSON.parse(ev.target.result);
+              renderTable(isLeadingPresetActive);
+              showToast('已成功匯入本機 vcp_signals.json');
+            } catch (err) {
+              showToast('JSON 格式無效');
+            }
+          };
+          reader.readAsText(f);
+        });
+
+        ['f-verdict', 'f-matches', 'f-framework', 'f-sector', 'f-pattern', 'f-adr', 'f-stop', 'f-safe-earnings', 'f-search'].forEach(id => {
+          document.getElementById(id).addEventListener('change', () => renderTable(isLeadingPresetActive));
+          document.getElementById(id).addEventListener('input', () => renderTable(isLeadingPresetActive));
+        });
+
+        document.getElementById('screener-tbody').addEventListener('click', (e) => {
+          const btn = e.target.closest('.btn-copy-ticket');
+          if (btn) copyText(btn.dataset.copy);
+        });
+
+        renderTable(false);
+        fetchFromCloud(true);
+      });
+    })();
+  </script>
+</body>
+</html>
