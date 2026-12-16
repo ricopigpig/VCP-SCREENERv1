@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>6-Agent AI Investment Committee &amp; VCP Screener Radar</title>
+  <title>Top-Down 7-Agent Investment Committee &amp; VCP Alpha Radar</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -35,9 +35,9 @@
 
   <div id="toast-box" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none max-w-sm"></div>
 
-  <!-- Top Header -->
+  <!-- Top Command Header -->
   <header class="sticky top-0 z-30 bg-slate-950/90 backdrop-blur-xl border-b border-slate-800/80">
-    <div class="max-w-[1560px] mx-auto px-4 sm:px-6 py-3 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
+    <div class="max-w-[1580px] mx-auto px-4 sm:px-6 py-2.5 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-2.5">
       <div class="flex items-center gap-3">
         <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 via-emerald-500 to-sky-500 flex items-center justify-center shadow-lg shadow-emerald-500/25 shrink-0">
           <svg class="w-5 h-5 text-slate-950" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
@@ -46,20 +46,20 @@
         </div>
         <div>
           <div class="flex flex-wrap items-center gap-2">
-            <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white">6-AGENT AI INVESTMENT COMMITTEE</h1>
+            <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white">7-AGENT TOP-DOWN ALPHA RADAR</h1>
             <span class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[10px] font-bold">
-              MACRO • CPA • MINERVINI • O'NEIL • CRO • PM AUDIT
+              1. MACRO → 2. ETF ROTATION → 3. 7-AGENT AUDIT → 4. SIZING
             </span>
           </div>
-          <p class="text-[11px] text-slate-400">全自動雲端 6 人投研團隊審核 • QTS-FACTOR + QTS-RS + VCP 三框架交叉驗證</p>
+          <p class="text-[11px] text-slate-400">10大領先宏觀市寬指標 • 多週期 ETF 輪動 • QTS + VCP 三框架 • 魔鬼代言人逆向質疑</p>
         </div>
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
         <div class="flex items-center bg-slate-900 border border-slate-700/80 rounded-xl px-2.5 py-1.5 text-xs">
-          <span class="text-slate-400 mr-1.5 whitespace-nowrap">Dashboard 網址:</span>
-          <input id="dashboard-url-input" type="url" placeholder="貼上你個 Dashboard 網址..."
-            class="w-36 sm:w-48 bg-transparent text-sky-300 focus:outline-none text-xs" />
+          <span class="text-slate-400 mr-1.5 whitespace-nowrap">Dashboard:</span>
+          <input id="dashboard-url-input" type="url" placeholder="貼上 Dashboard 網址..."
+            class="w-32 sm:w-44 bg-transparent text-sky-300 focus:outline-none text-xs" />
         </div>
         <div class="flex items-center bg-slate-900 border border-slate-700/80 rounded-xl px-2.5 py-1.5 text-xs">
           <span class="text-slate-400 mr-1.5 whitespace-nowrap">JSON:</span>
@@ -78,549 +78,110 @@
     </div>
   </header>
 
-  <!-- Main Workspace -->
-  <main class="flex-1 max-w-[1560px] w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
+  <!-- Main Top-Down Funnel Workspace -->
+  <main class="flex-1 max-w-[1580px] w-full mx-auto px-4 sm:px-6 py-4 space-y-3.5">
 
-    <!-- PM & Macro Economist Portfolio Directive Banner -->
-    <div id="pm-macro-banner" class="glass-card rounded-2xl p-4 sm:p-5 border-emerald-500/40 bg-gradient-to-r from-slate-900 via-slate-900/95 to-emerald-950/30">
-      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-        <div class="space-y-1.5">
+    <!-- ==================== STEP 1: COMPACT MACRO & PM EXPOSURE BAR ==================== -->
+    <section class="glass-card rounded-2xl p-3.5 sm:px-5 border-emerald-500/40 bg-gradient-to-r from-slate-900 via-slate-900/95 to-emerald-950/25">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <div class="space-y-1">
           <div class="flex flex-wrap items-center gap-2">
-            <span class="px-2.5 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-500/40 text-xs font-extrabold">
-              👔 Team Leader &amp; PM 組合總指令
+            <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 text-[10px] font-extrabold tracking-wide">STEP 1 • MACRO &amp; PM</span>
+            <span id="macro-health-pill" class="px-2.5 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-xs font-extrabold tabular-nums">
+              Health: —/100
             </span>
-            <span id="macro-regime-badge" class="px-2.5 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-xs font-bold">
-              大市狀態載入中...
-            </span>
-            <span id="macro-vix-pill" class="text-xs text-slate-400 font-mono">VIX: —</span>
+            <span id="macro-regime-badge" class="text-xs font-bold text-white">載入宏觀指標中...</span>
+            <span id="light-breadth" class="px-2 py-0.5 rounded bg-slate-950 border border-slate-800 text-[10px] text-slate-300 tabular-nums">市寬: —</span>
+            <span id="light-nhnl" class="px-2 py-0.5 rounded bg-slate-950 border border-slate-800 text-[10px] text-slate-300 tabular-nums">新高-新低: —</span>
+            <span id="light-credit" class="px-2 py-0.5 rounded bg-slate-950 border border-slate-800 text-[10px] text-slate-300 tabular-nums">HYOAS: —</span>
+            <span id="light-fg" class="px-2 py-0.5 rounded bg-slate-950 border border-slate-800 text-[10px] text-slate-300 tabular-nums">恐懼貪婪: —</span>
           </div>
-          <p id="pm-directive-text" class="text-xs sm:text-sm text-white font-semibold leading-relaxed">
-            正在同步宏觀經濟師與 PM 最新組合倉位建議...
-          </p>
-          <p id="macro-economist-detail" class="text-[11px] text-slate-400">
-            宏觀經濟師正在評估 SPY / QQQ / IWM 均線結構與 VIX 波動率...
+          <p id="pm-directive-text" class="text-xs text-slate-200 font-medium leading-snug">
+            正在讀取 10 大領先宏觀、市寬與信用利差指標...
           </p>
         </div>
 
-        <div class="flex items-center gap-3 shrink-0 bg-slate-950/80 border border-slate-800 rounded-xl p-3">
-          <div class="text-right">
-            <div class="text-[10px] text-slate-400">PM 建議組合總敞口上限</div>
-            <div id="pm-exposure-cap" class="text-xl font-extrabold text-emerald-400 tabular-nums">—%</div>
-            <div id="pm-sizing-rule" class="text-[10px] text-amber-300 font-semibold">—</div>
+        <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+          <div class="bg-slate-950/90 border border-slate-800 rounded-xl px-3 py-1.5 text-right">
+            <div class="text-[10px] text-slate-400">PM 總敞口上限 / 單筆風險</div>
+            <div class="text-xs font-extrabold text-emerald-400 tabular-nums">
+              <span id="pm-exposure-cap" class="text-base">—%</span>
+              <span class="text-slate-500 mx-1">•</span>
+              <span id="pm-sizing-rule" class="text-amber-300">—</span>
+            </div>
           </div>
+
+          <button id="btn-toggle-macro-detail" type="button"
+            class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-bold cursor-pointer">
+            展開 10 項宏觀詳情 ▾
+          </button>
+
           <a id="btn-open-dashboard-top" href="https://soft-sundae-9101d2.netlify.app" target="_blank" rel="noopener noreferrer"
-            class="px-3 py-2.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 text-xs font-extrabold transition">
-            打開組合 Terminal ↗
+            class="px-3 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 text-xs font-extrabold transition">
+            組合 Terminal ↗
           </a>
         </div>
       </div>
-    </div>
 
-    <!-- Summary Strip -->
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-      <div class="glass-card rounded-2xl p-4">
-        <div class="text-xs text-slate-400">US Universe Scanned (全美掃描池)</div>
-        <div id="stat-universe" class="text-2xl font-extrabold text-white tabular-nums mt-1">—</div>
-        <div class="text-[11px] text-slate-500 mt-1">NYSE + NASDAQ ($300M+ Mid &amp; Large Cap)</div>
+      <!-- Collapsible Deep-Dive Macro & Credit Spread Drawer -->
+      <div id="macro-detail-drawer" class="hidden mt-3.5 pt-3.5 border-t border-slate-800/90 space-y-3 text-xs">
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+          <div class="p-2.5 rounded-xl bg-slate-950/90 border border-slate-800">
+            <div class="text-[10px] text-slate-400">1. S&amp;P 500 市寬 (&gt;MA)</div>
+            <div id="md-spx-breadth" class="font-bold text-white tabular-nums mt-0.5">20MA: —% | 50MA: —% | 200MA: —%</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-slate-950/90 border border-slate-800">
+            <div class="text-[10px] text-slate-400">2. Nasdaq 100 市寬 (&gt;MA)</div>
+            <div id="md-ndx-breadth" class="font-bold text-white tabular-nums mt-0.5">20MA: —% | 50MA: —% | 200MA: —%</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-slate-950/90 border border-slate-800">
+            <div class="text-[10px] text-slate-400">3. 全美 52週新高減新低</div>
+            <div id="md-nhnl" class="font-bold text-emerald-400 tabular-nums mt-0.5">Net: — (NH — / NL —)</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-slate-950/90 border border-slate-800">
+            <div class="text-[10px] text-slate-400">4. VIX 與期限結構 (VIX/VIX3M)</div>
+            <div id="md-vix" class="font-bold text-amber-300 tabular-nums mt-0.5">VIX — | Ratio —</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-slate-950/90 border border-slate-800">
+            <div class="text-[10px] text-slate-400">5. CNN 恐懼與貪婪指數</div>
+            <div id="md-fg" class="font-bold text-sky-300 tabular-nums mt-0.5">— / 100</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-slate-950/90 border border-slate-800">
+            <div class="text-[10px] text-slate-400">6. HYOAS 高收益債利差</div>
+            <div id="md-hyoas" class="font-bold text-white tabular-nums mt-0.5">—%</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-slate-950/90 border border-slate-800">
+            <div class="text-[10px] text-slate-400">7. 信用利差 (AAA / BBB / CCC)</div>
+            <div id="md-credit-grades" class="font-bold text-slate-200 tabular-nums mt-0.5">AAA — | BBB — | CCC —</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-slate-950/90 border border-slate-800">
+            <div class="text-[10px] text-slate-400">8. CCC − AAA 垃圾債風險差</div>
+            <div id="md-ccc-aaa" class="font-bold text-amber-300 tabular-nums mt-0.5">—%</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-slate-950/90 border border-slate-800">
+            <div class="text-[10px] text-slate-400">9. 等權重廣度比 (RSP / SPY)</div>
+            <div id="md-rsp-spy" class="font-bold text-emerald-400 mt-0.5">—</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-slate-950/90 border border-slate-800">
+            <div class="text-[10px] text-slate-400">10. 風險偏好比 (SPHB / SPLV)</div>
+            <div id="md-sphb-splv" class="font-bold text-emerald-400 mt-0.5">—</div>
+          </div>
+        </div>
       </div>
-      <div class="glass-card rounded-2xl p-4">
-        <div class="text-xs text-slate-400">PM Approved / Conditional (批准 / 試探)</div>
-        <div id="stat-verdicts" class="text-2xl font-extrabold text-emerald-400 tabular-nums mt-1">0 / 0</div>
-        <div class="text-[11px] text-slate-500 mt-1">通過 6 人委員會最終審計</div>
-      </div>
-      <div class="glass-card rounded-2xl p-4">
-        <div class="text-xs text-slate-400">👑 3/3 Triple-Match / 2/3 Dual-Match</div>
-        <div id="stat-triple" class="text-2xl font-extrabold text-amber-300 tabular-nums mt-1">0 / 0</div>
-        <div class="text-[11px] text-slate-500 mt-1">QTS-FACTOR + QTS-RS + VCP 交叉命中</div>
-      </div>
-      <div class="glass-card rounded-2xl p-4">
-        <div class="text-xs text-slate-400">Last Committee Audit (最近審核時間)</div>
-        <div id="stat-updated" class="text-base font-bold text-sky-300 tabular-nums mt-2">載入中...</div>
-        <div class="text-[11px] text-slate-500 mt-1">Displayed: <span id="stat-displayed">0 / 0</span></div>
-      </div>
-    </div>
+    </section>
 
-    <!-- Market Regime Quick-Preset Bar + Filters -->
-    <div class="glass-card rounded-2xl p-4 space-y-3 text-xs">
-      <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-800/80">
+    <!-- ==================== STEP 2: COMPACT MULTI-TIMEFRAME ETF SECTOR RIBBON ==================== -->
+    <section class="glass-card rounded-2xl p-3 sm:px-5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap items-center gap-1.5">
-          <span class="font-bold text-slate-300 mr-1">⚡ 委員會裁決 / 市況切換：</span>
-          <button type="button" data-preset="ALL" class="preset-btn px-2.5 py-1 rounded-lg bg-emerald-500 text-slate-950 font-extrabold cursor-pointer">全部顯示 (All)</button>
-          <button type="button" data-preset="PM_GO" class="preset-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-300 font-bold cursor-pointer">✅ 僅看 PM 批准開倉 (Approve/HP)</button>
-          <button type="button" data-preset="TRIPLE" class="preset-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold cursor-pointer">👑 3/3 三框架全滿貫</button>
-          <button type="button" data-preset="VCP_ONLY" class="preset-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-indigo-300 font-bold cursor-pointer">🎯 Minervini VCP</button>
-          <button type="button" data-preset="QTS_FACTOR" class="preset-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-teal-300 font-bold cursor-pointer">📊 QTS-FACTOR</button>
-          <button type="button" data-preset="QTS_RS" class="preset-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-purple-300 font-bold cursor-pointer">🚀 QTS-RS Leader</button>
+          <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 text-[10px] font-extrabold tracking-wide mr-1">STEP 2 • LEADING ETFs</span>
+          <div id="etf-top-capsules" class="flex flex-wrap items-center gap-1.5 text-xs">
+            <span class="text-slate-400 text-[11px]">載入多週期領先板塊與主題 ETF...</span>
+          </div>
         </div>
 
-        <div class="flex items-center gap-2">
-          <input id="f-search" type="text" placeholder="搜尋代號、形態或分析師評語..."
-            class="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-white w-48 sm:w-60 focus:border-emerald-500 focus:outline-none" />
-          <button id="btn-reset-filters" type="button"
-            class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold cursor-pointer">
-            重設
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="btn-clear-etf-filter" type="button" class="hidden px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 border border-rose-500/40 text-[11px] font-bold cursor-pointer">
+            ✕ 清除板塊過濾
           </button>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-8 gap-2.5">
-        <div>
-          <label class="block text-[11px] text-slate-400 mb-1">PM 最終裁決 (Verdict)</label>
-          <select id="f-verdict" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none">
-            <option value="ALL" selected>全部裁決 (All)</option>
-            <option value="GO">✅ 批准開倉 (Approve + HP)</option>
-            <option value="APPROVE">僅看 FP 全倉批准</option>
-          </select>
-        </div>
-
-        <div>
-          <label class="block text-[11px] text-slate-400 mb-1">框架命中數 (Matches)</label>
-          <select id="f-matches" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none">
-            <option value="1" selected>≥ 1 個框架</option>
-            <option value="2">≥ 2/3 雙框架</option>
-            <option value="3">3/3 全滿貫</option>
-          </select>
-        </div>
-
-        <div>
-          <label class="block text-[11px] text-slate-400 mb-1">指定框架 (Framework)</label>
-          <select id="f-framework" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none">
-            <option value="ALL" selected>不限框架</option>
-            <option value="QTS-FACTOR">含 QTS-FACTOR</option>
-            <option value="QTS-RS">含 QTS-RS Leader</option>
-            <option value="VCP">含 Minervini VCP</option>
-          </select>
-        </div>
-
-        <div>
-          <label class="block text-[11px] text-slate-400 mb-1">幾何形態 (Pattern)</label>
-          <select id="f-pattern" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none">
-            <option value="ALL" selected>全部形態</option>
-            <option value="High Tight Flag">High Tight Flag (HTF)</option>
-            <option value="Cup-with-Handle">Cup-with-Handle (杯柄)</option>
-            <option value="Classic 3T VCP">Classic 3T VCP</option>
-            <option value="Low Cheat">Low Cheat / 21EMA</option>
-          </select>
-        </div>
-
-        <div>
-          <label class="block text-[11px] text-slate-400 mb-1">最低綜合評分 (Score)</label>
-          <select id="f-score" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none">
-            <option value="0" selected>不限分數</option>
-            <option value="70">≥ 70 分</option>
-            <option value="80">≥ 80 分 (機構級)</option>
-          </select>
-        </div>
-
-        <div>
-          <label class="block text-[11px] text-slate-400 mb-1">最低 ADR% (日波幅)</label>
-          <select id="f-adr" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none">
-            <option value="0" selected>不限 ADR%</option>
-            <option value="3.5">≥ 3.5%</option>
-            <option value="4.0">≥ 4.0% (QTS-RS)</option>
-          </select>
-        </div>
-
-        <div>
-          <label class="block text-[11px] text-slate-400 mb-1">最大止蝕距離 (Stop %)</label>
-          <select id="f-stop" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none">
-            <option value="100" selected>不限</option>
-            <option value="8">≤ 8.0%</option>
-            <option value="5">≤ 5.0%</option>
-          </select>
-        </div>
-
-        <div class="flex items-end">
-          <label class="w-full inline-flex items-center justify-center gap-1.5 text-slate-200 cursor-pointer bg-slate-950 px-2.5 py-1.5 rounded-xl border border-slate-700 h-[32px]">
-            <input id="f-safe-earnings" type="checkbox" class="rounded text-emerald-500 focus:ring-0" />
-            <span>排除 14日內業績</span>
-          </label>
-        </div>
-      </div>
-    </div>
-
-    <!-- Screener Results Table -->
-    <div class="glass-card rounded-2xl overflow-hidden">
-      <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse text-xs">
-          <thead>
-            <tr class="bg-slate-950/90 border-b border-slate-800 text-slate-400 whitespace-nowrap">
-              <th class="py-3 px-3 font-semibold">PM Final Audit &amp; Frameworks</th>
-              <th class="py-3 px-3 font-semibold">Ticker (Click TV Chart)</th>
-              <th class="py-3 px-3 font-semibold">6-Agent Committee Deliberation (6人投研團隊審議意見)</th>
-              <th class="py-3 px-3 font-semibold text-right">Last Close</th>
-              <th class="py-3 px-3 font-semibold text-right text-emerald-400">Pivot (突破)</th>
-              <th class="py-3 px-3 font-semibold text-right text-amber-300">Stop (止蝕)</th>
-              <th class="py-3 px-3 font-semibold text-right">Stop %</th>
-              <th class="py-3 px-3 font-semibold text-right">RSI / ADR% / RS</th>
-              <th class="py-3 px-3 font-semibold text-right">EPS / Sales</th>
-              <th class="py-3 px-3 font-semibold text-center">Actions</th>
-            </tr>
-          </thead>
-          <tbody id="screener-tbody" class="divide-y divide-slate-800/70"></tbody>
-        </table>
-      </div>
-    </div>
-  </main>
-
-  <script>
-    (function () {
-      const URL_STORAGE_KEY = 'vcp_screener_json_url_v1';
-      const DASH_STORAGE_KEY = 'vcp_dashboard_url_v1';
-      const DEFAULT_CLOUD_URL = 'https://raw.githubusercontent.com/ricopigpig/VCP-SCREENERv1/main/vcp_signals.json';
-      const DEFAULT_DASH_URL = 'https://soft-sundae-9101d2.netlify.app';
-
-      let screenerData = {
-        updatedAt: '載入中...',
-        macro: null,
-        universeCount: 0,
-        candidates: []
-      };
-
-      function showToast(msg) {
-        const box = document.getElementById('toast-box');
-        const el = document.createElement('div');
-        el.className = 'pointer-events-auto px-4 py-3 rounded-xl bg-slate-900/95 border border-emerald-500/60 text-emerald-100 text-xs font-medium shadow-xl';
-        el.textContent = msg;
-        box.appendChild(el);
-        setTimeout(() => el.remove(), 3500);
-      }
-
-      function copyText(text) {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        ta.remove();
-        showToast(`已複製開倉參數：${text}`);
-      }
-
-      function renderMacroBanner() {
-        const m = screenerData.macro;
-        if (!m) return;
-
-        const badge = document.getElementById('macro-regime-badge');
-        badge.textContent = m.regimeLabel || m.regime;
-        if (m.regime === 'BEARISH_CORRECTION') {
-          badge.className = 'px-2.5 py-0.5 rounded-md bg-rose-500/20 text-rose-300 border border-rose-500/40 text-xs font-extrabold';
-        } else if (m.regime === 'CHOPPY_PRESSURE') {
-          badge.className = 'px-2.5 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-500/40 text-xs font-extrabold';
-        } else {
-          badge.className = 'px-2.5 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-xs font-extrabold';
-        }
-
-        document.getElementById('macro-vix-pill').textContent = m.vix ? `VIX: ${m.vix} | SPY 50MA: ${m.spyAbove50 ? '✓' : '✗'} | QQQ 50MA: ${m.qqqAbove50 ? '✓' : '✗'}` : '';
-        document.getElementById('pm-directive-text').textContent = m.pmPortfolioDirective || '';
-        document.getElementById('macro-economist-detail').textContent = `🌍 宏觀經濟師報告：${m.economistSummary || ''}`;
-        document.getElementById('pm-exposure-cap').textContent = `${m.recommendedExposurePct ?? 100}%`;
-        document.getElementById('pm-sizing-rule').textContent = m.recommendedSizing || '';
-      }
-
-      function renderLeftBadges(c) {
-        const com = c.committee || {};
-        const v = com.pmVerdict || 'CONDITIONAL';
-        const vLabel = com.pmVerdictLabel || '⚡ CONDITIONAL';
-        const vCls = v === 'APPROVE'
-          ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50'
-          : v === 'CONDITIONAL'
-            ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
-            : 'bg-rose-500/15 text-rose-300 border-rose-500/30';
-
-        const cnt = c.matchCount || (c.frameworks ? c.frameworks.length : 1);
-        const matchTag = cnt === 3
-          ? `<span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 font-extrabold text-[10px]">👑 3/3 全滿貫</span>`
-          : cnt === 2
-            ? `<span class="px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/40 font-bold text-[10px]">⚡ 2/3</span>`
-            : `<span class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 text-[10px]">1/3</span>`;
-
-        const pill = (active, label, activeCls) => active
-          ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-bold border ${activeCls}">✓ ${label}</span>`
-          : `<span class="px-1.5 py-0.5 rounded text-[9px] bg-slate-900/80 text-slate-600 border border-slate-800">${label}</span>`;
-
-        return `
-          <div class="inline-block px-2 py-0.5 rounded-md border font-extrabold text-[11px] mb-1 ${vCls}">${vLabel}</div>
-          <div class="flex items-center gap-1 mb-1">
-            ${matchTag}
-            <span class="text-[10px] font-bold text-slate-300">總分 ${com.compositeScore || c.vcpScore}/100</span>
-          </div>
-          <div class="flex flex-wrap gap-1">
-            ${pill(c.passQtsFactor, 'QTS-FACTOR', 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40')}
-            ${pill(c.passQtsRs, 'QTS-RS', 'bg-purple-500/15 text-purple-300 border-purple-500/40')}
-            ${pill(c.passMinerviniVcp, 'VCP', 'bg-indigo-500/15 text-indigo-300 border-indigo-500/40')}
-          </div>
-        `;
-      }
-
-      function renderCommitteeCell(c) {
-        const com = c.committee;
-        if (!com) {
-          return `
-            <div class="inline-block px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 text-[10px] font-bold mb-1">${c.patternName || 'Setup'}</div>
-            <p class="text-[11px] text-slate-300 whitespace-normal">${c.buyReason || ''}</p>
-          `;
-        }
-        return `
-          <div class="space-y-1.5 min-w-[330px] max-w-[440px] whitespace-normal">
-            <div class="flex flex-wrap items-center gap-1.5">
-              <span class="px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 text-[10px] font-bold">${c.patternName || 'Setup'}</span>
-              <span class="px-2 py-0.5 rounded bg-slate-800 text-amber-200 text-[10px] font-semibold">建議倉位：${com.pmSizing}</span>
-            </div>
-            <p class="text-[11px] text-white font-semibold leading-snug">${com.pmMemo}</p>
-            <details class="group">
-              <summary class="text-[10px] text-sky-400 hover:text-sky-300 font-bold cursor-pointer select-none">
-                ▸ 展開 5 位專家逐項審計意見 (CPA ${com.accountantScore} • Minervini ${com.minerviniScore} • O'Neil ${com.oneilScore} • CRO ${com.croScore})
-              </summary>
-              <div class="mt-1.5 p-2.5 rounded-xl bg-slate-950/90 border border-slate-800 space-y-1 text-[10px] text-slate-300 leading-relaxed">
-                <div><strong class="text-emerald-300">📊 會計師 (CPA ${com.accountantScore}分)：</strong>${com.accountantNote}</div>
-                <div><strong class="text-indigo-300">📈 分析師 A - Minervini (${com.minerviniScore}分)：</strong>${com.minerviniNote}</div>
-                <div><strong class="text-purple-300">🚀 分析師 B - O'Neil (${com.oneilScore}分)：</strong>${com.oneilNote}</div>
-                <div><strong class="text-amber-300">🛡️ 風控總監 (CRO ${com.croScore}分)：</strong>${com.croNote}</div>
-              </div>
-            </details>
-          </div>
-        `;
-      }
-
-      function renderTable() {
-        renderMacroBanner();
-
-        const verdictFilter = document.getElementById('f-verdict').value;
-        const minMatches = parseInt(document.getElementById('f-matches').value, 10) || 1;
-        const reqFw = document.getElementById('f-framework').value;
-        const patFilter = document.getElementById('f-pattern').value;
-        const minScore = parseInt(document.getElementById('f-score').value, 10) || 0;
-        const minAdr = parseFloat(document.getElementById('f-adr').value) || 0;
-        const maxStop = parseFloat(document.getElementById('f-stop').value);
-        const safeOnly = document.getElementById('f-safe-earnings').checked;
-        const q = (document.getElementById('f-search').value || '').trim().toUpperCase();
-
-        const allCandidates = screenerData.candidates || [];
-        const list = allCandidates.filter(item => {
-          const com = item.committee || {};
-          const v = com.pmVerdict || 'CONDITIONAL';
-          if (verdictFilter === 'GO' && v === 'VETO') return false;
-          if (verdictFilter === 'APPROVE' && v !== 'APPROVE') return false;
-
-          const cnt = item.matchCount || (item.frameworks ? item.frameworks.length : 1);
-          if (cnt < minMatches) return false;
-          if (reqFw === 'QTS-FACTOR' && !item.passQtsFactor) return false;
-          if (reqFw === 'QTS-RS' && !item.passQtsRs) return false;
-          if (reqFw === 'VCP' && !item.passMinerviniVcp) return false;
-          if (patFilter !== 'ALL' && !(item.patternName || '').includes(patFilter)) return false;
-          if ((com.compositeScore || item.vcpScore || 0) < minScore) return false;
-          if ((item.adrPct || 0) < minAdr) return false;
-          if (item.stopDistPct > maxStop) return false;
-          if (safeOnly && item.earningsSafe === false) return false;
-          if (q) {
-            const hay = `${item.ticker} ${item.companyName || ''} ${item.sector || ''} ${item.patternName || ''} ${com.pmMemo || ''}`.toUpperCase();
-            if (!hay.includes(q)) return false;
-          }
-          return true;
-        });
-
-        const approveCnt = allCandidates.filter(c => c.committee?.pmVerdict === 'APPROVE').length;
-        const condCnt = allCandidates.filter(c => c.committee?.pmVerdict === 'CONDITIONAL').length;
-        const tripleCnt = allCandidates.filter(c => (c.matchCount || 0) === 3).length;
-        const dualCnt = allCandidates.filter(c => (c.matchCount || 0) === 2).length;
-
-        document.getElementById('stat-universe').textContent = screenerData.universeCount ? `${screenerData.universeCount.toLocaleString()} Stocks` : '—';
-        document.getElementById('stat-verdicts').textContent = `${approveCnt} / ${condCnt}`;
-        document.getElementById('stat-triple').textContent = `${tripleCnt} / ${dualCnt}`;
-        document.getElementById('stat-updated').textContent = screenerData.updatedAt || '—';
-        document.getElementById('stat-displayed').textContent = `${list.length} / ${allCandidates.length}`;
-
-        const dashUrl = (document.getElementById('dashboard-url-input').value || '').trim() || DEFAULT_DASH_URL;
-        document.getElementById('btn-open-dashboard-top').href = dashUrl;
-
-        const tbody = document.getElementById('screener-tbody');
-        if (list.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="10" class="py-12 text-center text-slate-400">暫無符合目前篩選條件的股票（可按上方「全部顯示 (All)」或「↻ 同步最新審核」）</td></tr>`;
-          return;
-        }
-
-        tbody.innerHTML = list.map(c => {
-          const tvUrl = `https://www.tradingview.com/chart/?symbol=${encodeURIComponent(c.ticker)}`;
-          const capStr = c.marketCapB ? `$${c.marketCapB}B` : '';
-          const epsText = c.epsGrowthYoY !== null && c.epsGrowthYoY !== undefined ? `${c.epsGrowthYoY > 0 ? '+' : ''}${c.epsGrowthYoY}%` : 'N/A';
-          const revText = c.revGrowthYoY !== null && c.revGrowthYoY !== undefined ? `${c.revGrowthYoY > 0 ? '+' : ''}${c.revGrowthYoY}%` : 'N/A';
-          const copyPayload = `${c.ticker} | ${c.committee?.pmVerdictLabel || ''} | Pivot: $${c.pivotPrice} | Stop: $${c.stopLoss} (-${c.stopDistPct}%)`;
-
-          return `
-            <tr class="hover:bg-slate-900/60 transition align-top">
-              <td class="py-3 px-3 whitespace-nowrap">${renderLeftBadges(c)}</td>
-              <td class="py-3 px-3 whitespace-nowrap">
-                <div class="flex items-center gap-1.5">
-                  <a href="${tvUrl}" target="_blank" rel="noopener noreferrer"
-                    class="font-extrabold text-white hover:text-sky-400 underline decoration-slate-600 hover:decoration-sky-400 text-sm">
-                    ${c.ticker}
-                  </a>
-                  ${c.inSP500 ? `<span class="px-1.5 py-0.2 rounded bg-slate-800 text-slate-300 text-[9px] font-semibold">SP500</span>` : ''}
-                </div>
-                <div class="text-[10px] text-slate-400 mt-0.5">${c.companyName || ''}</div>
-                <div class="text-[10px] text-slate-500">${c.sector || ''} ${capStr ? '• ' + capStr : ''}</div>
-              </td>
-              <td class="py-3 px-3">${renderCommitteeCell(c)}</td>
-              <td class="py-3 px-3 text-right font-semibold tabular-nums whitespace-nowrap">$${Number(c.price).toFixed(2)}</td>
-              <td class="py-3 px-3 text-right font-extrabold text-emerald-400 tabular-nums whitespace-nowrap">$${Number(c.pivotPrice).toFixed(2)}</td>
-              <td class="py-3 px-3 text-right font-bold text-amber-300 tabular-nums whitespace-nowrap">$${Number(c.stopLoss).toFixed(2)}</td>
-              <td class="py-3 px-3 text-right tabular-nums font-semibold whitespace-nowrap ${c.stopDistPct <= 6.5 ? 'text-emerald-300' : 'text-slate-300'}">${c.stopDistPct}%</td>
-              <td class="py-3 px-3 text-right tabular-nums whitespace-nowrap">
-                <div class="text-[11px] font-bold text-slate-200">RSI ${c.rsi14 || '—'}</div>
-                <div class="text-[10px] ${c.adrPct >= 4 ? 'text-purple-300 font-bold' : 'text-slate-400'}">ADR ${c.adrPct || 0}%</div>
-                <div class="text-[10px] text-sky-300 font-semibold">RS +${c.rsAlpha}</div>
-              </td>
-              <td class="py-3 px-3 text-right tabular-nums whitespace-nowrap">
-                <div class="${(c.epsGrowthYoY || 0) > 0 ? 'text-emerald-400 font-bold' : 'text-slate-400'}">EPS ${epsText}</div>
-                <div class="text-[10px] ${(c.revGrowthYoY || 0) > 0 ? 'text-emerald-300' : 'text-slate-500'}">Rev ${revText}</div>
-              </td>
-              <td class="py-3 px-3 text-center whitespace-nowrap">
-                <div class="flex flex-col gap-1.5">
-                  <a href="${tvUrl}" target="_blank" rel="noopener noreferrer"
-                    class="px-2.5 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30 text-[11px] font-bold">
-                    TV Chart ↗
-                  </a>
-                  <button type="button" data-copy="${copyPayload}"
-                    class="btn-copy-ticket px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 text-[11px] font-bold cursor-pointer">
-                    複製參數
-                  </button>
-                </div>
-              </td>
-            </tr>
-          `;
-        }).join('');
-      }
-
-      function applyPreset(preset) {
-        document.querySelectorAll('.preset-btn').forEach(b => {
-          const active = b.dataset.preset === preset;
-          b.className = active
-            ? 'preset-btn px-2.5 py-1 rounded-lg bg-emerald-500 text-slate-950 font-extrabold cursor-pointer'
-            : 'preset-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold cursor-pointer';
-        });
-
-        document.getElementById('f-verdict').value = 'ALL';
-        document.getElementById('f-matches').value = '1';
-        document.getElementById('f-framework').value = 'ALL';
-        document.getElementById('f-pattern').value = 'ALL';
-        document.getElementById('f-score').value = '0';
-        document.getElementById('f-adr').value = '0';
-        document.getElementById('f-stop').value = '100';
-
-        if (preset === 'PM_GO') {
-          document.getElementById('f-verdict').value = 'GO';
-        } else if (preset === 'TRIPLE') {
-          document.getElementById('f-matches').value = '3';
-        } else if (preset === 'VCP_ONLY') {
-          document.getElementById('f-framework').value = 'VCP';
-        } else if (preset === 'QTS_FACTOR') {
-          document.getElementById('f-framework').value = 'QTS-FACTOR';
-        } else if (preset === 'QTS_RS') {
-          document.getElementById('f-framework').value = 'QTS-RS';
-        }
-        renderTable();
-      }
-
-      async function fetchFromCloud(silent = false) {
-        const btn = document.getElementById('btn-fetch-cloud');
-        const urlInput = document.getElementById('json-source-url');
-        const remoteUrl = (urlInput.value || '').trim() || DEFAULT_CLOUD_URL;
-        localStorage.setItem(URL_STORAGE_KEY, remoteUrl);
-
-        if (btn) {
-          btn.disabled = true;
-          btn.textContent = '↻ 審核同步中...';
-        }
-
-        const targets = [];
-        if (window.location.hostname.endsWith('github.io')) {
-          targets.push(`./vcp_signals.json?t=${Date.now()}`);
-        }
-        const sep = remoteUrl.includes('?') ? '&' : '?';
-        targets.push(`${remoteUrl}${sep}t=${Date.now()}`);
-
-        let loaded = false;
-        let lastErr = '';
-
-        for (const target of targets) {
-          try {
-            const res = await fetch(target, { cache: 'no-store' });
-            if (!res.ok) throw new Error(`HTTP ${res.status}`);
-            const data = await res.json();
-            if (data && Array.isArray(data.candidates)) {
-              screenerData = data;
-              renderTable();
-              loaded = true;
-              showToast(`已同步 6 人投研團隊最新報告（共 ${screenerData.candidates.length} 隻）`);
-              break;
-            }
-          } catch (err) {
-            lastErr = err.message;
-          }
-        }
-
-        if (!loaded && !silent) {
-          showToast(`同步失敗：${lastErr || '請先去 GitHub Actions 跑一次 Run workflow'}`);
-        }
-
-        if (btn) {
-          btn.disabled = false;
-          btn.textContent = '↻ 同步最新審核';
-        }
-      }
-
-      document.addEventListener('DOMContentLoaded', () => {
-        document.getElementById('json-source-url').value = localStorage.getItem(URL_STORAGE_KEY) || DEFAULT_CLOUD_URL;
-        const dashInput = document.getElementById('dashboard-url-input');
-        dashInput.value = localStorage.getItem(DASH_STORAGE_KEY) || DEFAULT_DASH_URL;
-        dashInput.addEventListener('change', () => {
-          localStorage.setItem(DASH_STORAGE_KEY, dashInput.value.trim() || DEFAULT_DASH_URL);
-          renderTable();
-        });
-
-        document.getElementById('btn-fetch-cloud').addEventListener('click', () => fetchFromCloud(false));
-
-        document.querySelectorAll('.preset-btn').forEach(btn => {
-          btn.addEventListener('click', () => applyPreset(btn.dataset.preset));
-        });
-
-        document.getElementById('btn-reset-filters').addEventListener('click', () => {
-          document.getElementById('f-safe-earnings').checked = false;
-          document.getElementById('f-search').value = '';
-          applyPreset('ALL');
-          showToast('已重設全部過濾條件');
-        });
-
-        document.getElementById('local-json-input').addEventListener('change', (e) => {
-          const f = e.target.files?.[0];
-          if (!f) return;
-          const reader = new FileReader();
-          reader.onload = (ev) => {
-            try {
-              screenerData = JSON.parse(ev.target.result);
-              renderTable();
-              showToast('已成功匯入本機 vcp_signals.json');
-            } catch (err) {
-              showToast('JSON 格式無效');
-            }
-          };
-          reader.readAsText(f);
-        });
-
-        ['f-verdict', 'f-matches', 'f-framework', 'f-pattern', 'f-score', 'f-adr', 'f-stop', 'f-safe-earnings', 'f-search'].forEach(id => {
-          document.getElementById(id).addEventListener('change', renderTable);
-          document.getElementById(id).addEventListener('input', renderTable);
-        });
-
-        document.getElementById('screener-tbody').addEventListener('click', (e) => {
-          const btn = e.target.closest('.btn-copy-ticket');
-          if (btn) copyText(btn.dataset.copy);
-        });
-
-        renderTable();
-        fetchFromCloud(true);
-      });
-    })();
-  </script>
-</body>
-</html>
+          <button id="btn-toggle-etf-matrix" type="button"
