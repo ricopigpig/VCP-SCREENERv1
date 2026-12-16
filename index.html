@@ -213,8 +213,8 @@
       <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-800/80">
         <div class="flex flex-wrap items-center gap-1.5">
           <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 text-[10px] font-extrabold tracking-wide mr-1">STEP 3 • STOCKS</span>
-          <button type="button" data-preset="ALL" class="preset-btn px-2.5 py-1 rounded-lg bg-emerald-500 text-slate-950 font-extrabold cursor-pointer">全部 (<span id="cnt-all">0</span>)</button>
-          <button type="button" data-preset="PM_GO" class="preset-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-300 font-bold cursor-pointer">✅ PM 批准開倉 (<span id="cnt-go">0</span>)</button>
+          <button type="button" data-preset="ALL" class="preset-btn px-2.5 py-1 rounded-lg bg-emerald-500 text-slate-950 font-extrabold cursor-pointer">全部候選股 (<span id="cnt-all">0</span>)</button>
+          <button type="button" data-preset="PM_GO" class="preset-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-300 font-bold cursor-pointer">✅ 團隊推薦關注 (<span id="cnt-go">0</span>)</button>
           <button type="button" data-preset="TRIPLE" class="preset-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold cursor-pointer">👑 3/3 全滿貫 (<span id="cnt-triple">0</span>)</button>
           <button type="button" data-preset="LEADING_SEC" class="preset-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 font-bold cursor-pointer">🟢 僅看領先板塊龍頭</button>
           <button type="button" data-preset="VCP_ONLY" class="preset-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-indigo-300 font-bold cursor-pointer">🎯 Minervini VCP</button>
@@ -235,11 +235,11 @@
 
       <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-8 gap-2.5">
         <div>
-          <label class="block text-[11px] text-slate-400 mb-1">PM 最終裁決</label>
+          <label class="block text-[11px] text-slate-400 mb-1">團隊建議等級 (參考)</label>
           <select id="f-verdict" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none">
-            <option value="ALL" selected>全部裁決</option>
-            <option value="GO">✅ 批准 (Approve + HP)</option>
-            <option value="APPROVE">僅看 FP 全倉批准</option>
+            <option value="ALL" selected>顯示全部候選股</option>
+            <option value="GO">✅ 推薦關注 (FP + HP)</option>
+            <option value="APPROVE">僅看重點推薦 (FP)</option>
           </select>
         </div>
 
@@ -321,16 +321,16 @@
         <table class="w-full text-left border-collapse text-xs">
           <thead>
             <tr class="bg-slate-950/90 border-b border-slate-800 text-slate-400 whitespace-nowrap">
-              <th class="py-3 px-3 font-semibold">PM Final Audit &amp; Frameworks</th>
+              <th class="py-3 px-3 font-semibold">Team Suggestion &amp; Frameworks</th>
               <th class="py-3 px-3 font-semibold">Ticker / Sector Quadrant</th>
-              <th class="py-3 px-3 font-semibold">7-Agent Deliberation &amp; 😈 Devil's Advocate (審議與質疑)</th>
+              <th class="py-3 px-3 font-semibold">7-Agent Deliberation &amp; 😈 Devil's Advocate (團隊意見與質疑供你決策)</th>
               <th class="py-3 px-3 font-semibold text-right">Last Close</th>
               <th class="py-3 px-3 font-semibold text-right text-emerald-400">Pivot (突破)</th>
               <th class="py-3 px-3 font-semibold text-right text-amber-300">Stop (止蝕)</th>
               <th class="py-3 px-3 font-semibold text-right">Stop %</th>
               <th class="py-3 px-3 font-semibold text-right">RSI / ADR / RS</th>
               <th class="py-3 px-3 font-semibold text-right">EPS / Sales</th>
-              <th class="py-3 px-3 font-semibold text-center">Step 4 • Execute</th>
+              <th class="py-3 px-3 font-semibold text-center">Step 4 • Your Call</th>
             </tr>
           </thead>
           <tbody id="screener-tbody" class="divide-y divide-slate-800/70"></tbody>
@@ -405,9 +405,9 @@
               devilsAdvocateSummary: '需密切監察突破 $382.00 當日成交量必須放大 ≥ 40%，否則恐成無量假突破。',
               compositeScore: 88,
               pmVerdict: 'APPROVE',
-              pmVerdictLabel: '✅ APPROVE (批准 FP 全倉)',
-              pmSizing: 'FP 1.0% 風險 (標準全倉)',
-              pmMemo: '【PM 最高級別批准】綜合 88 分，3/3 框架全滿貫 + Leading 網絡安全賽道，批准突破 Pivot $382.00 時執行 FP (1.0%)。'
+              pmVerdictLabel: '✅ 強烈推薦 (FP 1.0%)',
+              pmSizing: '建議 FP 1.0% (標準全倉)',
+              pmMemo: '【PM 參考建議：重點關注】綜合 88 分，3/3 框架全滿貫 + Leading 網絡安全賽道，突破 Pivot $382.00 可考慮 FP (1.0%)。'
             }
           }
         ]
