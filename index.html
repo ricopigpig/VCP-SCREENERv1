@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VCP Screener Radar — S&amp;P 500 + Nasdaq 100 + S&amp;P 400 MidCap</title>
+  <title>VCP &amp; QTS Triple-Framework Screener Radar</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -33,34 +33,33 @@
 </head>
 <body class="min-h-screen flex flex-col selection:bg-emerald-500/30 selection:text-emerald-200">
 
-  <!-- Toast Stack -->
   <div id="toast-box" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none max-w-sm"></div>
 
   <!-- Top Header -->
   <header class="sticky top-0 z-30 bg-slate-950/90 backdrop-blur-xl border-b border-slate-800/80">
-    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+    <div class="max-w-[1520px] mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
       <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-400 via-indigo-500 to-emerald-500 flex items-center justify-center shadow-lg shadow-indigo-500/25 shrink-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 via-emerald-500 to-sky-500 flex items-center justify-center shadow-lg shadow-emerald-500/25 shrink-0">
           <svg class="w-5 h-5 text-slate-950" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z" />
           </svg>
         </div>
         <div>
           <div class="flex flex-wrap items-center gap-2">
-            <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white">VCP SCREENER RADAR</h1>
-            <span class="px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-300 border border-sky-500/30 text-[10px] font-bold">
-              S&amp;P 500 + NASDAQ 100 + S&amp;P 400 MIDCAP
+            <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white">TRIPLE-FRAMEWORK ALPHA RADAR</h1>
+            <span class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[10px] font-bold">
+              QTS-FACTOR + QTS-RS + MINERVINI VCP
             </span>
           </div>
-          <p class="text-[11px] text-slate-400">Stage 2 Trend Template • VCP Contraction • VDU Dry-Up • EPS &amp; Sales Acceleration</p>
+          <p class="text-[11px] text-slate-400">3/3 全滿貫自動標記 • Cup-with-Handle / HTF / 3T VCP 幾何買入理據 • 隨大市強弱靈活切換框架</p>
         </div>
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
         <div class="flex items-center bg-slate-900 border border-slate-700/80 rounded-xl px-2.5 py-1.5 text-xs">
-          <span class="text-slate-400 mr-1.5 whitespace-nowrap">Cloud JSON URL:</span>
+          <span class="text-slate-400 mr-1.5 whitespace-nowrap">Cloud JSON:</span>
           <input id="json-source-url" type="url" placeholder="GitHub raw vcp_signals.json..."
-            class="w-40 sm:w-60 bg-transparent text-slate-200 focus:outline-none text-xs" />
+            class="w-36 sm:w-56 bg-transparent text-slate-200 focus:outline-none text-xs" />
         </div>
         <button id="btn-fetch-cloud" type="button"
           class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold transition cursor-pointer">
@@ -70,121 +69,126 @@
           匯入 JSON
           <input id="local-json-input" type="file" accept=".json" class="hidden" />
         </label>
-        <button id="btn-load-sample" type="button"
-          class="px-3 py-2 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-300 border border-indigo-500/30 text-xs font-bold transition cursor-pointer">
-          ✨ 示範雷達
-        </button>
       </div>
     </div>
   </header>
 
   <!-- Main Workspace -->
-  <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-6 space-y-5">
+  <main class="flex-1 max-w-[1520px] w-full mx-auto px-4 sm:px-6 py-6 space-y-5">
 
     <!-- Summary Strip -->
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
       <div class="glass-card rounded-2xl p-4">
-        <div class="text-xs text-slate-400">Scan Universe (掃描股池)</div>
+        <div class="text-xs text-slate-400">US Universe Scanned (全美掃描池)</div>
         <div id="stat-universe" class="text-2xl font-extrabold text-white tabular-nums mt-1">—</div>
-        <div class="text-[11px] text-slate-500 mt-1">SP500 + NDX100 + SP400 MidCap</div>
+        <div class="text-[11px] text-slate-500 mt-1">NYSE + NASDAQ ($300M+ Mid &amp; Large Cap)</div>
       </div>
       <div class="glass-card rounded-2xl p-4">
-        <div class="text-xs text-slate-400">Displayed / Total VCP (顯示 / 總篩出)</div>
+        <div class="text-xs text-slate-400">Displayed / Total Qualified (顯示 / 總篩出)</div>
         <div id="stat-matched" class="text-2xl font-extrabold text-emerald-400 tabular-nums mt-1">0 / 0</div>
-        <div class="text-[11px] text-slate-500 mt-1">Stage 2 + Contraction + RS &gt; 0</div>
+        <div class="text-[11px] text-slate-500 mt-1">Passes ≥ 1 Framework</div>
       </div>
-      <div class="glass-card rounded-2xl p-4">
-        <div class="text-xs text-slate-400">A+ Setup Grade (頂級動能股)</div>
-        <div id="stat-aplus" class="text-2xl font-extrabold text-sky-400 tabular-nums mt-1">0</div>
-        <div class="text-[11px] text-slate-500 mt-1">VCP ≥80 &amp; EPS ≥20% &amp; Sales ≥15%</div>
+      <div class="glass-card rounded-2xl p-4 border-amber-500/40">
+        <div class="text-xs text-amber-300 font-semibold">👑 3/3 Triple-Match / 2/3 Dual-Match</div>
+        <div id="stat-triple" class="text-2xl font-extrabold text-amber-300 tabular-nums mt-1">0 / 0</div>
+        <div class="text-[11px] text-slate-400 mt-1">同時滿足 3 大框架最高勝率股</div>
       </div>
       <div class="glass-card rounded-2xl p-4">
         <div class="text-xs text-slate-400">Last Cloud Scan (最近掃描時間)</div>
-        <div id="stat-updated" class="text-base font-bold text-amber-300 tabular-nums mt-2">載入中...</div>
+        <div id="stat-updated" class="text-base font-bold text-sky-300 tabular-nums mt-2">載入中...</div>
         <div class="text-[11px] text-slate-500 mt-1">Automated Post-Market EOD</div>
       </div>
     </div>
 
-    <!-- Advanced Multi-Criteria Filter Bar -->
+    <!-- Market Regime Quick-Preset Bar + Filters -->
     <div class="glass-card rounded-2xl p-4 space-y-3 text-xs">
-      <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800/80">
-        <span class="font-bold text-slate-200">🎛️ 進階篩選控制台 (Multi-Criteria Screener Filters)</span>
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-800/80">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="font-bold text-slate-300 mr-1">⚡ 市況一鍵切換：</span>
+          <button type="button" data-preset="ALL" class="preset-btn px-2.5 py-1 rounded-lg bg-emerald-500 text-slate-950 font-extrabold cursor-pointer">全部顯示 (All)</button>
+          <button type="button" data-preset="TRIPLE" class="preset-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold cursor-pointer">👑 強牛市：僅看 3/3 全滿貫</button>
+          <button type="button" data-preset="DUAL" class="preset-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 font-bold cursor-pointer">🔥 趨勢市：≥ 2/3 雙框架</button>
+          <button type="button" data-preset="VCP_ONLY" class="preset-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-indigo-300 font-bold cursor-pointer">🎯 僅看 Minervini VCP</button>
+          <button type="button" data-preset="QTS_FACTOR" class="preset-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-300 font-bold cursor-pointer">📊 僅看 QTS-FACTOR</button>
+          <button type="button" data-preset="QTS_RS" class="preset-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-purple-300 font-bold cursor-pointer">🚀 僅看 QTS-RS Leader</button>
+        </div>
+
         <div class="flex items-center gap-2">
-          <input id="f-search" type="text" placeholder="搜尋代號、公司或板塊 (e.g. NVDA / Tech)..."
-            class="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-white w-52 sm:w-64 focus:border-emerald-500 focus:outline-none" />
+          <input id="f-search" type="text" placeholder="搜尋代號、形態或板塊..."
+            class="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-white w-48 sm:w-60 focus:border-emerald-500 focus:outline-none" />
           <button id="btn-reset-filters" type="button"
             class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold cursor-pointer">
-            重設全部條件 (顯示全部)
+            重設
           </button>
         </div>
       </div>
 
       <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-8 gap-2.5">
         <div>
-          <label class="block text-[11px] text-slate-400 mb-1">指數範圍 (Index)</label>
-          <select id="f-index" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none">
-            <option value="ALL" selected>全部指數 (All)</option>
-            <option value="SP500">S&amp;P 500 (大型龍頭)</option>
-            <option value="NDX100">Nasdaq 100 (科技成長)</option>
-            <option value="SP400">S&amp;P 400 (中型黑馬)</option>
+          <label class="block text-[11px] text-slate-400 mb-1">框架命中數 (Matches)</label>
+          <select id="f-matches" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none">
+            <option value="1" selected>≥ 1 個框架 (顯示全部)</option>
+            <option value="2">≥ 2/3 框架 (雙重確認)</option>
+            <option value="3">3/3 全滿貫 (Triple Match)</option>
           </select>
         </div>
 
         <div>
-          <label class="block text-[11px] text-slate-400 mb-1">綜合評級 (Grade)</label>
-          <select id="f-grade" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none">
-            <option value="ALL" selected>全部評級 (All)</option>
-            <option value="A+">僅看 A+ 頂級</option>
-            <option value="A">A 級或以上 (A+ / A)</option>
+          <label class="block text-[11px] text-slate-400 mb-1">指定單一框架 (Framework)</label>
+          <select id="f-framework" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none">
+            <option value="ALL" selected>不限框架 (Any)</option>
+            <option value="QTS-FACTOR">必須含 QTS-FACTOR</option>
+            <option value="QTS-RS">必須含 QTS-RS Leader</option>
+            <option value="VCP">必須含 Minervini VCP</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-[11px] text-slate-400 mb-1">幾何形態 (VCP Pattern)</label>
+          <select id="f-pattern" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none">
+            <option value="ALL" selected>全部形態 (All Patterns)</option>
+            <option value="High Tight Flag">High Tight Flag (HTF)</option>
+            <option value="Cup-with-Handle">Cup-with-Handle (杯柄)</option>
+            <option value="Classic VCP">Classic VCP (三重收縮)</option>
+            <option value="Low Cheat">Low Cheat / 21EMA Shelf</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-[11px] text-slate-400 mb-1">最低 ADR% (日波幅)</label>
+          <select id="f-adr" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none">
+            <option value="0" selected>不限 ADR%</option>
+            <option value="3.0">≥ 3.0%</option>
+            <option value="4.0">≥ 4.0% (QTS-RS 標準)</option>
+            <option value="5.0">≥ 5.0% (高爆發股)</option>
           </select>
         </div>
 
         <div>
           <label class="block text-[11px] text-slate-400 mb-1">季度 EPS 增長</label>
           <select id="f-eps" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none">
-            <option value="-999" selected>不限 (顯示全部)</option>
-            <option value="0">&gt; 0% (正增長)</option>
-            <option value="15">≥ +15% YoY</option>
-            <option value="20">≥ +20% (Minervini)</option>
-            <option value="25">≥ +25% (Finviz 標準)</option>
+            <option value="-999" selected>不限</option>
+            <option value="0">&gt; 0% (QTS-FACTOR)</option>
+            <option value="20">≥ +20% YoY</option>
+            <option value="25">≥ +25% YoY</option>
           </select>
         </div>
 
         <div>
           <label class="block text-[11px] text-slate-400 mb-1">季度營收增長 (Sales)</label>
           <select id="f-rev" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none">
-            <option value="-999" selected>不限 (顯示全部)</option>
-            <option value="0">&gt; 0% (正增長)</option>
+            <option value="-999" selected>不限</option>
+            <option value="0">&gt; 0% (QTS-FACTOR)</option>
             <option value="15">≥ +15% YoY</option>
-            <option value="25">≥ +25% 高增長</option>
           </select>
         </div>
 
         <div>
           <label class="block text-[11px] text-slate-400 mb-1">最大止蝕距離 (Stop %)</label>
           <select id="f-stop" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none">
-            <option value="100" selected>不限 (顯示全部)</option>
-            <option value="10">≤ 10.0%</option>
-            <option value="8">≤ 8.0% (標準緊湊)</option>
+            <option value="100" selected>不限</option>
+            <option value="8">≤ 8.0%</option>
             <option value="5">≤ 5.0% (極窄箱體)</option>
-          </select>
-        </div>
-
-        <div>
-          <label class="block text-[11px] text-slate-400 mb-1">VCP 收縮比 (ATR10/50)</label>
-          <select id="f-contraction" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none">
-            <option value="10" selected>不限 (≤ 0.82x)</option>
-            <option value="0.70">≤ 0.70x (明顯收窄)</option>
-            <option value="0.60">≤ 0.60x (極度收斂)</option>
-          </select>
-        </div>
-
-        <div>
-          <label class="block text-[11px] text-slate-400 mb-1">成交量萎縮 (VDU)</label>
-          <select id="f-vdu" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none">
-            <option value="10" selected>不限 (顯示全部)</option>
-            <option value="0.85">≤ 0.85x (低於均量)</option>
-            <option value="0.70">≤ 0.70x (極度乾涸)</option>
           </select>
         </div>
 
@@ -203,18 +207,17 @@
         <table class="w-full text-left border-collapse text-xs">
           <thead>
             <tr class="bg-slate-950/90 border-b border-slate-800 text-slate-400 whitespace-nowrap">
-              <th class="py-3 px-3 font-semibold">Grade</th>
-              <th class="py-3 px-3 font-semibold">Ticker / Index / Sector</th>
+              <th class="py-3 px-3 font-semibold">Framework Match (框架符合度)</th>
+              <th class="py-3 px-3 font-semibold">Ticker (Click TV Chart)</th>
+              <th class="py-3 px-3 font-semibold">Minervini Pattern &amp; Buy Thesis (形態與買入理據)</th>
               <th class="py-3 px-3 font-semibold text-right">Last Close</th>
-              <th class="py-3 px-3 font-semibold text-right text-emerald-400">VCP Pivot (突破價)</th>
-              <th class="py-3 px-3 font-semibold text-right text-amber-300">Tight Stop (止蝕位)</th>
+              <th class="py-3 px-3 font-semibold text-right text-emerald-400">Pivot (突破)</th>
+              <th class="py-3 px-3 font-semibold text-right text-amber-300">Stop (止蝕)</th>
               <th class="py-3 px-3 font-semibold text-right">Stop %</th>
-              <th class="py-3 px-3 font-semibold text-right">Contraction / VDU</th>
-              <th class="py-3 px-3 font-semibold text-right">RS Alpha</th>
-              <th class="py-3 px-3 font-semibold text-right">EPS YoY</th>
-              <th class="py-3 px-3 font-semibold text-right">Sales YoY</th>
-              <th class="py-3 px-3 font-semibold text-center">Earnings Risk</th>
-              <th class="py-3 px-3 font-semibold text-center">Quick Copy</th>
+              <th class="py-3 px-3 font-semibold text-right">ADR% / RS</th>
+              <th class="py-3 px-3 font-semibold text-right">EPS / Sales</th>
+              <th class="py-3 px-3 font-semibold text-center">Earnings</th>
+              <th class="py-3 px-3 font-semibold text-center">Actions</th>
             </tr>
           </thead>
           <tbody id="screener-tbody" class="divide-y divide-slate-800/70"></tbody>
@@ -252,25 +255,45 @@
         showToast(`已複製開倉參數：${text}`);
       }
 
+      function renderFrameworkBadges(c) {
+        const cnt = c.matchCount || (c.frameworks ? c.frameworks.length : 1);
+        const headerBadge = cnt === 3
+          ? `<div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-500/50 font-extrabold text-[11px] mb-1">👑 3/3 全滿貫</div>`
+          : cnt === 2
+            ? `<div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-sky-500/20 text-sky-300 border border-sky-500/40 font-bold text-[11px] mb-1">⚡ 2/3 雙框架</div>`
+            : `<div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 font-semibold text-[11px] mb-1">1/3 單框架</div>`;
+
+        const pill = (active, label, activeCls) => active
+          ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-bold border ${activeCls}">✓ ${label}</span>`
+          : `<span class="px-1.5 py-0.5 rounded text-[9px] bg-slate-900/80 text-slate-600 border border-slate-800">${label}</span>`;
+
+        const p1 = pill(c.passQtsFactor, 'QTS-FACTOR', 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40');
+        const p2 = pill(c.passQtsRs, 'QTS-RS', 'bg-purple-500/15 text-purple-300 border-purple-500/40');
+        const p3 = pill(c.passMinerviniVcp, 'VCP', 'bg-indigo-500/15 text-indigo-300 border-indigo-500/40');
+
+        return `${headerBadge}<div class="flex flex-wrap gap-1">${p1}${p2}${p3}</div>`;
+      }
+
       function renderTable() {
-        const idxFilter = document.getElementById('f-index').value;
-        const gradeFilter = document.getElementById('f-grade').value;
+        const minMatches = parseInt(document.getElementById('f-matches').value, 10) || 1;
+        const reqFw = document.getElementById('f-framework').value;
+        const patFilter = document.getElementById('f-pattern').value;
+        const minAdr = parseFloat(document.getElementById('f-adr').value) || 0;
         const minEps = parseFloat(document.getElementById('f-eps').value);
         const minRev = parseFloat(document.getElementById('f-rev').value);
         const maxStop = parseFloat(document.getElementById('f-stop').value);
-        const maxContraction = parseFloat(document.getElementById('f-contraction').value);
-        const maxVdu = parseFloat(document.getElementById('f-vdu').value);
         const safeOnly = document.getElementById('f-safe-earnings').checked;
         const q = (document.getElementById('f-search').value || '').trim().toUpperCase();
 
         const allCandidates = screenerData.candidates || [];
         const list = allCandidates.filter(item => {
-          if (idxFilter !== 'ALL') {
-            const arr = item.indices || [];
-            if (!arr.includes(idxFilter)) return false;
-          }
-          if (gradeFilter === 'A+' && item.grade !== 'A+') return false;
-          if (gradeFilter === 'A' && item.grade !== 'A+' && item.grade !== 'A') return false;
+          const cnt = item.matchCount || (item.frameworks ? item.frameworks.length : 1);
+          if (cnt < minMatches) return false;
+          if (reqFw === 'QTS-FACTOR' && !item.passQtsFactor) return false;
+          if (reqFw === 'QTS-RS' && !item.passQtsRs) return false;
+          if (reqFw === 'VCP' && !item.passMinerviniVcp) return false;
+          if (patFilter !== 'ALL' && !(item.patternName || '').includes(patFilter)) return false;
+          if ((item.adrPct || 0) < minAdr) return false;
           if (minEps > -900) {
             if (item.epsGrowthYoY === null || item.epsGrowthYoY === undefined || item.epsGrowthYoY < minEps) return false;
           }
@@ -278,87 +301,118 @@
             if (item.revGrowthYoY === null || item.revGrowthYoY === undefined || item.revGrowthYoY < minRev) return false;
           }
           if (item.stopDistPct > maxStop) return false;
-          if (item.contractionRatio > maxContraction) return false;
-          if (item.vduRatio > maxVdu) return false;
           if (safeOnly && item.earningsSafe === false) return false;
           if (q) {
-            const hay = `${item.ticker} ${item.companyName || ''} ${item.sector || ''}`.toUpperCase();
+            const hay = `${item.ticker} ${item.companyName || ''} ${item.sector || ''} ${item.patternName || ''} ${item.buyReason || ''}`.toUpperCase();
             if (!hay.includes(q)) return false;
           }
           return true;
         });
 
-        document.getElementById('stat-universe').textContent = screenerData.universeCount ? `${screenerData.universeCount} Stocks` : '—';
+        const tripleCount = allCandidates.filter(c => (c.matchCount || 0) === 3).length;
+        const dualCount = allCandidates.filter(c => (c.matchCount || 0) === 2).length;
+
+        document.getElementById('stat-universe').textContent = screenerData.universeCount ? `${screenerData.universeCount.toLocaleString()} Stocks` : '—';
         document.getElementById('stat-matched').textContent = `${list.length} / ${allCandidates.length}`;
-        document.getElementById('stat-aplus').textContent = allCandidates.filter(c => c.grade === 'A+').length;
+        document.getElementById('stat-triple').textContent = `${tripleCount} / ${dualCount}`;
         document.getElementById('stat-updated').textContent = screenerData.updatedAt || '—';
 
         const tbody = document.getElementById('screener-tbody');
         if (list.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="12" class="py-12 text-center text-slate-400">暫無符合目前過濾條件的股票（請按上方「重設全部條件 (顯示全部)」或按「↻ 同步最新選股」）</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="11" class="py-12 text-center text-slate-400">暫無符合目前條件的股票（可按上方「全部顯示 (All)」或「↻ 同步最新選股」）</td></tr>`;
           return;
         }
 
         tbody.innerHTML = list.map(c => {
-          const gradeBadge = c.grade === 'A+'
-            ? `<span class="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-extrabold">A+ (${c.vcpScore})</span>`
-            : c.grade === 'A'
-              ? `<span class="px-2 py-0.5 rounded-md bg-sky-500/20 text-sky-300 border border-sky-500/40 font-bold">A (${c.vcpScore})</span>`
-              : `<span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 font-semibold">B (${c.vcpScore})</span>`;
-
-          const idxBadges = (c.indices || []).map(tag => {
-            const cls = tag === 'SP400'
-              ? 'bg-purple-500/20 text-purple-300 border-purple-500/30'
-              : tag === 'NDX100'
-                ? 'bg-amber-500/15 text-amber-300 border-amber-500/30'
-                : 'bg-slate-800 text-slate-300 border-slate-700';
-            return `<span class="px-1.5 py-0.2 rounded border text-[9px] font-bold ${cls}">${tag}</span>`;
-          }).join(' ');
-
-          const epsStr = c.epsGrowthYoY !== null && c.epsGrowthYoY !== undefined
-            ? `<span class="${c.epsGrowthYoY >= 20 ? 'text-emerald-400 font-bold' : 'text-slate-300'}">${c.epsGrowthYoY > 0 ? '+' : ''}${c.epsGrowthYoY}%</span>`
-            : `<span class="text-slate-500">N/A</span>`;
-
-          const revStr = c.revGrowthYoY !== null && c.revGrowthYoY !== undefined
-            ? `<span class="${c.revGrowthYoY >= 15 ? 'text-emerald-400 font-bold' : 'text-slate-300'}">${c.revGrowthYoY > 0 ? '+' : ''}${c.revGrowthYoY}%</span>`
-            : `<span class="text-slate-500">N/A</span>`;
+          const tvUrl = `https://www.tradingview.com/chart/?symbol=${encodeURIComponent(c.ticker)}`;
+          const capStr = c.marketCapB ? `$${c.marketCapB}B` : '';
+          const epsText = c.epsGrowthYoY !== null && c.epsGrowthYoY !== undefined ? `${c.epsGrowthYoY > 0 ? '+' : ''}${c.epsGrowthYoY}%` : 'N/A';
+          const revText = c.revGrowthYoY !== null && c.revGrowthYoY !== undefined ? `${c.revGrowthYoY > 0 ? '+' : ''}${c.revGrowthYoY}%` : 'N/A';
 
           const earnBadge = c.earningsSafe === false
-            ? `<span class="px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 text-[10px] font-bold">⚠️ ${c.daysToEarnings}d 業績</span>`
-            : `<span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 text-[10px] font-semibold">✓ Safe (${c.nextEarningsDate || 'Clear'})</span>`;
+            ? `<span class="px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 text-[10px] font-bold">⚠️ ${c.daysToEarnings}d</span>`
+            : `<span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 text-[10px] font-semibold">✓ ${c.nextEarningsDate || 'Safe'}</span>`;
 
-          const copyPayload = `${c.ticker} | Pivot: $${c.pivotPrice} | Stop: $${c.stopLoss} (-${c.stopDistPct}%)`;
+          const copyPayload = `${c.ticker} | ${c.patternName || 'VCP'} | Pivot: $${c.pivotPrice} | Stop: $${c.stopLoss} (-${c.stopDistPct}%)`;
 
           return `
-            <tr class="hover:bg-slate-900/60 transition whitespace-nowrap">
-              <td class="py-3 px-3">${gradeBadge}</td>
-              <td class="py-3 px-3">
+            <tr class="hover:bg-slate-900/60 transition align-top">
+              <td class="py-3 px-3 whitespace-nowrap">${renderFrameworkBadges(c)}</td>
+              <td class="py-3 px-3 whitespace-nowrap">
                 <div class="flex items-center gap-1.5">
-                  <span class="font-extrabold text-white text-sm">${c.ticker}</span>
-                  ${idxBadges}
-                  <a href="https://www.tradingview.com/chart/?symbol=${encodeURIComponent(c.ticker)}" target="_blank" rel="noopener noreferrer"
-                    class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-sky-300">Chart ↗</a>
+                  <a href="${tvUrl}" target="_blank" rel="noopener noreferrer"
+                    class="font-extrabold text-white hover:text-sky-400 underline decoration-slate-600 hover:decoration-sky-400 text-sm">
+                    ${c.ticker}
+                  </a>
+                  ${c.inSP500 ? `<span class="px-1.5 py-0.2 rounded bg-slate-800 text-slate-300 text-[9px] font-semibold">SP500</span>` : ''}
                 </div>
-                <div class="text-[10px] text-slate-400">${c.companyName || ''} • ${c.sector || ''}</div>
+                <div class="text-[10px] text-slate-400 mt-0.5">${c.companyName || ''}</div>
+                <div class="text-[10px] text-slate-500">${c.sector || ''} ${capStr ? '• ' + capStr : ''}</div>
               </td>
-              <td class="py-3 px-3 text-right font-semibold tabular-nums">$${Number(c.price).toFixed(2)}</td>
-              <td class="py-3 px-3 text-right font-extrabold text-emerald-400 tabular-nums">$${Number(c.pivotPrice).toFixed(2)}</td>
-              <td class="py-3 px-3 text-right font-bold text-amber-300 tabular-nums">$${Number(c.stopLoss).toFixed(2)}</td>
-              <td class="py-3 px-3 text-right tabular-nums font-semibold ${c.stopDistPct <= 6 ? 'text-emerald-300' : 'text-slate-300'}">${c.stopDistPct}%</td>
-              <td class="py-3 px-3 text-right tabular-nums text-slate-300">${c.contractionRatio}x / ${c.vduRatio}x</td>
-              <td class="py-3 px-3 text-right tabular-nums font-bold text-sky-300">+${c.rsAlpha}</td>
-              <td class="py-3 px-3 text-right tabular-nums">${epsStr}</td>
-              <td class="py-3 px-3 text-right tabular-nums">${revStr}</td>
-              <td class="py-3 px-3 text-center">${earnBadge}</td>
-              <td class="py-3 px-3 text-center">
-                <button type="button" data-copy="${copyPayload}"
-                  class="btn-copy-ticket px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 text-[11px] font-bold cursor-pointer">
-                  複製參數
-                </button>
+              <td class="py-3 px-3 min-w-[260px] max-w-[340px]">
+                <div class="inline-block px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 text-[10px] font-bold mb-1">
+                  ${c.patternName || 'Stage 2 Setup'}
+                </div>
+                <p class="text-[11px] text-slate-300 leading-relaxed whitespace-normal">${c.buyReason || ''}</p>
+              </td>
+              <td class="py-3 px-3 text-right font-semibold tabular-nums whitespace-nowrap">$${Number(c.price).toFixed(2)}</td>
+              <td class="py-3 px-3 text-right font-extrabold text-emerald-400 tabular-nums whitespace-nowrap">$${Number(c.pivotPrice).toFixed(2)}</td>
+              <td class="py-3 px-3 text-right font-bold text-amber-300 tabular-nums whitespace-nowrap">$${Number(c.stopLoss).toFixed(2)}</td>
+              <td class="py-3 px-3 text-right tabular-nums font-semibold whitespace-nowrap ${c.stopDistPct <= 6.5 ? 'text-emerald-300' : 'text-slate-300'}">${c.stopDistPct}%</td>
+              <td class="py-3 px-3 text-right tabular-nums whitespace-nowrap">
+                <div class="font-bold ${c.adrPct >= 4 ? 'text-purple-300' : 'text-slate-300'}">ADR ${c.adrPct || 0}%</div>
+                <div class="text-[10px] text-sky-300 font-semibold">RS +${c.rsAlpha}</div>
+              </td>
+              <td class="py-3 px-3 text-right tabular-nums whitespace-nowrap">
+                <div class="${(c.epsGrowthYoY || 0) > 0 ? 'text-emerald-400 font-bold' : 'text-slate-400'}">EPS ${epsText}</div>
+                <div class="text-[10px] ${(c.revGrowthYoY || 0) > 0 ? 'text-emerald-300' : 'text-slate-500'}">Rev ${revText}</div>
+              </td>
+              <td class="py-3 px-3 text-center whitespace-nowrap">${earnBadge}</td>
+              <td class="py-3 px-3 text-center whitespace-nowrap">
+                <div class="flex flex-col gap-1.5">
+                  <a href="${tvUrl}" target="_blank" rel="noopener noreferrer"
+                    class="px-2.5 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30 text-[11px] font-bold">
+                    TV Chart ↗
+                  </a>
+                  <button type="button" data-copy="${copyPayload}"
+                    class="btn-copy-ticket px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 text-[11px] font-bold cursor-pointer">
+                    複製參數
+                  </button>
+                </div>
               </td>
             </tr>
           `;
         }).join('');
+      }
+
+      function applyPreset(preset) {
+        document.querySelectorAll('.preset-btn').forEach(b => {
+          const active = b.dataset.preset === preset;
+          b.className = active
+            ? 'preset-btn px-2.5 py-1 rounded-lg bg-emerald-500 text-slate-950 font-extrabold cursor-pointer'
+            : 'preset-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold cursor-pointer';
+        });
+
+        document.getElementById('f-matches').value = '1';
+        document.getElementById('f-framework').value = 'ALL';
+        document.getElementById('f-pattern').value = 'ALL';
+        document.getElementById('f-adr').value = '0';
+        document.getElementById('f-eps').value = '-999';
+        document.getElementById('f-rev').value = '-999';
+        document.getElementById('f-stop').value = '100';
+
+        if (preset === 'TRIPLE') {
+          document.getElementById('f-matches').value = '3';
+        } else if (preset === 'DUAL') {
+          document.getElementById('f-matches').value = '2';
+        } else if (preset === 'VCP_ONLY') {
+          document.getElementById('f-framework').value = 'VCP';
+        } else if (preset === 'QTS_FACTOR') {
+          document.getElementById('f-framework').value = 'QTS-FACTOR';
+        } else if (preset === 'QTS_RS') {
+          document.getElementById('f-framework').value = 'QTS-RS';
+        }
+        renderTable();
       }
 
       async function fetchFromCloud(silent = false) {
@@ -391,7 +445,7 @@
               screenerData = data;
               renderTable();
               loaded = true;
-              showToast(`已成功同步最新雲端選股（共 ${screenerData.candidates.length} 隻）`);
+              showToast(`已成功同步最新多框架選股（共 ${screenerData.candidates.length} 隻）`);
               break;
             }
           } catch (err) {
@@ -409,50 +463,21 @@
         }
       }
 
-      function loadSampleRadar() {
-        screenerData = {
-          updatedAt: '2026-12-15 21:30 UTC (Sample)',
-          universeCount: 902,
-          candidates: [
-            {
-              ticker: 'NVDA', indices: ['SP500', 'NDX100'], companyName: 'NVIDIA Corp', sector: 'Technology',
-              price: 152.40, pivotPrice: 154.20, stopLoss: 146.50, stopDistPct: 4.99,
-              contractionRatio: 0.52, vduRatio: 0.64, rsAlpha: 28.4,
-              epsGrowthYoY: 103.2, revGrowthYoY: 94.0, nextEarningsDate: '2027-02-24', daysToEarnings: 71,
-              earningsSafe: true, vcpScore: 95, grade: 'A+'
-            },
-            {
-              ticker: 'AXON', indices: ['SP400', 'NDX100'], companyName: 'Axon Enterprise', sector: 'Industrials',
-              price: 642.00, pivotPrice: 650.00, stopLoss: 618.00, stopDistPct: 4.92,
-              contractionRatio: 0.54, vduRatio: 0.66, rsAlpha: 34.8,
-              epsGrowthYoY: 42.0, revGrowthYoY: 32.0, nextEarningsDate: '2027-02-25', daysToEarnings: 72,
-              earningsSafe: true, vcpScore: 95, grade: 'A+'
-            }
-          ]
-        };
-        renderTable();
-        showToast('已載入示範雷達');
-      }
-
       document.addEventListener('DOMContentLoaded', () => {
         const savedUrl = localStorage.getItem(URL_STORAGE_KEY) || DEFAULT_CLOUD_URL;
         document.getElementById('json-source-url').value = savedUrl;
 
         document.getElementById('btn-fetch-cloud').addEventListener('click', () => fetchFromCloud(false));
-        document.getElementById('btn-load-sample').addEventListener('click', loadSampleRadar);
+
+        document.querySelectorAll('.preset-btn').forEach(btn => {
+          btn.addEventListener('click', () => applyPreset(btn.dataset.preset));
+        });
 
         document.getElementById('btn-reset-filters').addEventListener('click', () => {
-          document.getElementById('f-index').value = 'ALL';
-          document.getElementById('f-grade').value = 'ALL';
-          document.getElementById('f-eps').value = '-999';
-          document.getElementById('f-rev').value = '-999';
-          document.getElementById('f-stop').value = '100';
-          document.getElementById('f-contraction').value = '10';
-          document.getElementById('f-vdu').value = '10';
           document.getElementById('f-safe-earnings').checked = false;
           document.getElementById('f-search').value = '';
-          renderTable();
-          showToast('已重設全部過濾條件，顯示全部候選股');
+          applyPreset('ALL');
+          showToast('已重設全部過濾條件');
         });
 
         document.getElementById('local-json-input').addEventListener('change', (e) => {
@@ -471,7 +496,7 @@
           reader.readAsText(f);
         });
 
-        ['f-index', 'f-grade', 'f-eps', 'f-rev', 'f-stop', 'f-contraction', 'f-vdu', 'f-safe-earnings', 'f-search'].forEach(id => {
+        ['f-matches', 'f-framework', 'f-pattern', 'f-adr', 'f-eps', 'f-rev', 'f-stop', 'f-safe-earnings', 'f-search'].forEach(id => {
           document.getElementById(id).addEventListener('change', renderTable);
           document.getElementById(id).addEventListener('input', renderTable);
         });
