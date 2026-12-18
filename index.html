@@ -192,6 +192,7 @@
           <button type="button" data-preset="ALL" class="preset-btn px-2.5 py-1 rounded-lg bg-emerald-500 text-slate-950 font-extrabold cursor-pointer">全部</button>
           <button type="button" data-preset="PM_GO" class="preset-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-300 font-bold cursor-pointer">✅ 推薦 (<span id="cnt-go">0</span>)</button>
           <button type="button" data-preset="TRIPLE" class="preset-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold cursor-pointer">👑 ≥3框架 (<span id="cnt-triple">0</span>)</button>
+          <button type="button" data-preset="META_RS" class="preset-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 font-bold cursor-pointer">💎 M.E.T.A. RS (<span id="cnt-meta">0</span>)</button>
           <button type="button" data-preset="RS_H" class="preset-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold cursor-pointer">⭐ H• 領先破頂</button>
           <button type="button" data-preset="QTS_SIG" class="preset-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-300 font-bold cursor-pointer">🟢 MVP/PPV/BGU</button>
           <button type="button" data-preset="PURE_ALPHA" class="preset-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-fuchsia-300 font-bold cursor-pointer">⚡ PURE-ALPHA</button>
@@ -238,6 +239,7 @@
             <option value="DAILY-THEME">含 DAILY-THEME</option>
             <option value="QTS-RS">含 QTS-RS Leader</option>
             <option value="PURE-ALPHA">含 PURE-ALPHA (RS≥89)</option>
+            <option value="META-RS">含 J. Law M.E.T.A. + RS</option>
             <option value="VCP">含 Minervini VCP</option>
             <option value="BGU">含 BGU / Monster Gap</option>
           </select>
@@ -270,6 +272,8 @@
             <option value="Cup-with-Handle">Cup-with-Handle (杯柄)</option>
             <option value="Double Inside Bar">Double Inside Bar</option>
             <option value="Classic 3T VCP">Classic 3T VCP</option>
+            <option value="M.E.T.A. 10/20EMA Pullback">M.E.T.A. 10/20EMA 回調</option>
+            <option value="M.E.T.A. RS Breakout">M.E.T.A. RS 強勢收復/突破</option>
             <option value="Buyable Gap Up">Buyable Gap Up (BGU)</option>
             <option value="Monster Gap">Monster Gap</option>
           </select>
@@ -285,10 +289,11 @@
         </div>
 
         <div>
-          <label class="block text-[11px] text-slate-400 mb-1">最大止蝕距離 (QTS≤8%)</label>
+          <label class="block text-[11px] text-slate-400 mb-1">最大止蝕距離 (＞8% 僅提醒不封殺)</label>
           <select id="f-stop" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none">
-            <option value="100" selected>不限</option>
-            <option value="8">≤ 8.0% (QTS 硬上限)</option>
+            <option value="100" selected>不限 (含 >8% 風險提醒)</option>
+            <option value="12">≤ 12.0% (高波幅領袖參考)</option>
+            <option value="8">≤ 8.0% (QTS 標準上限)</option>
             <option value="6">≤ 6.0% (QTS 最佳)</option>
           </select>
         </div>
@@ -911,6 +916,7 @@
           pill(c.passDailyTheme, 'THEME', 'bg-orange-500/15 text-orange-300 border-orange-500/40') +
           pill(c.passQtsRs, 'QTS-RS', 'bg-purple-500/15 text-purple-300 border-purple-500/40') +
           pill(c.passPureAlpha, 'PURE-ALPHA', 'bg-fuchsia-500/15 text-fuchsia-300 border-fuchsia-500/40') +
+          pill(c.passMetaRs, 'META-RS', 'bg-cyan-500/15 text-cyan-300 border-cyan-500/45') +
           pill(c.passMinerviniVcp, 'VCP', 'bg-indigo-500/15 text-indigo-300 border-indigo-500/40') +
           pill(c.isBgu || c.isMonsterGap, c.isMonsterGap ? 'MONSTER-GAP' : 'BGU', 'bg-amber-500/20 text-amber-300 border-amber-500/50') +
           '</div>';
@@ -929,6 +935,9 @@
 
         const sigs = [];
         if (c.rsNewHighBeforePrice) sigs.push('<span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/45 text-[9px] font-extrabold">⭐ H• RS領先破頂</span>');
+        if (c.passMetaRs) sigs.push('<span class="px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/45 text-[9px] font-extrabold">💎 M.E.T.A. ' + (c.metaSetupSubType || 'RS回調') + '</span>');
+        if (c.eodVolBreakout) sigs.push('<span class="px-1.5 py-0.5 rounded bg-emerald-500/25 text-emerald-200 border border-emerald-400/50 text-[9px] font-extrabold">🔊 尾市放量確認 (' + (c.volMult50 || '≥1.15') + 'x)</span>');
+        if (c.stopDistPct > 8.0) sigs.push('<span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-200 border border-amber-400/50 text-[9px] font-extrabold" title="不攔截推薦，但請留意止損偏闊風險或縮倉">⚠️ 止蝕 ' + c.stopDistPct + '% >8% 風險提醒</span>');
         if (c.mvpGreenDot) sigs.push('<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/45 text-[9px] font-extrabold">🟢 MVP 4日搶籌</span>');
         if (c.isPocketPivot) sigs.push('<span class="px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/45 text-[9px] font-bold">🔵 PPV 口袋支點</span>');
         if (c.isVduOrange) sigs.push('<span class="px-1.5 py-0.5 rounded bg-orange-500/15 text-orange-300 border border-orange-500/40 text-[9px] font-bold">🟠 VDU 縮量</span>');
@@ -1040,6 +1049,7 @@
             if (reqFw === 'DAILY-THEME' && !item.passDailyTheme) return false;
             if (reqFw === 'QTS-RS' && !item.passQtsRs) return false;
             if (reqFw === 'PURE-ALPHA' && !item.passPureAlpha) return false;
+            if (reqFw === 'META-RS' && !item.passMetaRs) return false;
             if (reqFw === 'VCP' && !item.passMinerviniVcp) return false;
             if (reqFw === 'BGU' && !item.isBgu && !item.isMonsterGap) return false;
             if (activeSpecialPreset === 'RS_H' && !item.rsNewHighBeforePrice) return false;
@@ -1065,10 +1075,13 @@
 
           const goCnt = allCandidates.filter(c => c.committee && c.committee.pmVerdict !== 'VETO').length;
           const tripleCnt = allCandidates.filter(c => (c.matchCount || 0) >= 3).length;
+          const metaCnt = allCandidates.filter(c => c.passMetaRs).length;
 
           document.getElementById('cnt-all').textContent = allCandidates.length;
           document.getElementById('cnt-go').textContent = goCnt;
           document.getElementById('cnt-triple').textContent = tripleCnt;
+          const cntMetaEl = document.getElementById('cnt-meta');
+          if (cntMetaEl) cntMetaEl.textContent = metaCnt;
           document.getElementById('stat-universe').textContent = screenerData.universeCount ? screenerData.universeCount.toLocaleString() : '—';
           document.getElementById('stat-updated').textContent = screenerData.updatedAt || '—';
 
@@ -1130,12 +1143,19 @@
               '<td class="py-3 px-3">' + renderCommitteeCell(c) + '</td>' +
               '<td class="py-3 px-3 text-right font-semibold tabular-nums whitespace-nowrap">$' + Number(c.price).toFixed(2) + '</td>' +
               '<td class="py-3 px-3 text-right font-extrabold text-emerald-400 tabular-nums whitespace-nowrap">$' + Number(c.pivotPrice).toFixed(2) + '</td>' +
-              '<td class="py-3 px-3 text-right font-bold text-amber-300 tabular-nums whitespace-nowrap">$' + Number(c.stopLoss).toFixed(2) + '</td>' +
-              '<td class="py-3 px-3 text-right tabular-nums whitespace-nowrap ' + stopCls + '">' + c.stopDistPct + '%</td>' +
+              '<td class="py-3 px-3 text-right font-bold text-amber-300 tabular-nums whitespace-nowrap">' +
+              '<div>$' + Number(c.stopLoss).toFixed(2) + '</div>' +
+              (c.adrStopLoss ? '<div class="text-[9px] text-slate-400 font-normal" title="1.8x ADR 波幅參考止蝕">1.8×ADR $' + Number(c.adrStopLoss).toFixed(2) + '</div>' : '') +
+              '</td>' +
+              '<td class="py-3 px-3 text-right tabular-nums whitespace-nowrap ' + stopCls + '">' +
+              '<div>' + c.stopDistPct + '%</div>' +
+              (c.stopDistPct > 8.0 ? '<div class="text-[9px] text-amber-300 font-bold mt-0.5">⚠️ >8% 風險</div>' : '') +
+              (c.adrStopPct ? '<div class="text-[9px] text-slate-500 font-normal">ADR -' + c.adrStopPct + '%</div>' : '') +
+              '</td>' +
               '<td class="py-3 px-3 text-right tabular-nums whitespace-nowrap">' +
-              '<div class="text-[11px] font-extrabold text-amber-300">RS ' + (c.rsRating || '—') + ' <span class="text-[9px] text-sky-300 font-normal">(' + (c.rsAlpha >= 0 ? '+' : '') + c.rsAlpha + ')</span></div>' +
-              '<div class="text-[10px] ' + (c.adrPct >= 4 ? 'text-purple-300 font-bold' : 'text-slate-400') + '">ADR ' + (c.adrPct || 0) + '%</div>' +
-              '<div class="text-[10px] ' + ((c.ema10AdrMult || 0) >= 2.2 ? 'text-rose-300 font-bold' : 'text-slate-400') + '">10EMA ' + (c.ema10AdrMult !== undefined ? c.ema10AdrMult + 'x' : '—') + '</div>' +
+              '<div class="text-[11px] font-extrabold text-amber-300">RS ' + (c.rsRating || '—') + ' <span class="text-[9px] ' + ((c.rsSpxSlope20d || 0) >= 0 ? 'text-emerald-300' : 'text-rose-300') + ' font-bold">' + (c.rsSpxSlope20d !== undefined ? ('20D ' + (c.rsSpxSlope20d >= 0 ? '+' : '') + c.rsSpxSlope20d + '%') : ((c.rsAlpha >= 0 ? '+' : '') + c.rsAlpha)) + '</span></div>' +
+              (c.rsVsSpx3m !== undefined ? '<div class="text-[9px] text-sky-300" title="3個月相對回報 (vs SPX / NDX / SOXX)">vsSPX ' + (c.rsVsSpx3m >= 0 ? '+' : '') + c.rsVsSpx3m + '% • SOXX ' + (c.rsVsSoxx3m >= 0 ? '+' : '') + c.rsVsSoxx3m + '%</div>' : '') +
+              '<div class="text-[10px] ' + (c.adrPct >= 4 ? 'text-purple-300 font-bold' : 'text-slate-400') + '">ADR ' + (c.adrPct || 0) + '% • 10E ' + (c.ema10AdrMult !== undefined ? c.ema10AdrMult + 'x' : '—') + '</div>' +
               '</td>' +
               '<td class="py-3 px-3 text-right tabular-nums whitespace-nowrap">' +
               '<div class="' + ((c.epsGrowthYoY || 0) > 0 ? 'text-emerald-400 font-bold' : 'text-slate-400') + '">EPS ' + epsText + '</div>' +
@@ -1184,6 +1204,7 @@
         else if (preset === 'QTS_FACTOR') document.getElementById('f-framework').value = 'QTS-FACTOR';
         else if (preset === 'QTS_RS') document.getElementById('f-framework').value = 'QTS-RS';
         else if (preset === 'PURE_ALPHA') document.getElementById('f-framework').value = 'PURE-ALPHA';
+        else if (preset === 'META_RS') document.getElementById('f-framework').value = 'META-RS';
         else if (preset === 'DAILY_THEME') document.getElementById('f-framework').value = 'DAILY-THEME';
 
         renderTable(isLeadingPresetActive);

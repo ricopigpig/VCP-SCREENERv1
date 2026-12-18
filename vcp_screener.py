@@ -1045,7 +1045,7 @@ def compute_rsi_and_macd(close):
     return round(rsi14, 1), macd_bullish
 
 
-def evaluate_stock_and_collect_breadth(df, sym, sp500_set, ndx100_set, spy_ret_3m, spy_ret_6m, spy_close_norm, b_acc, universe_rs_raw, universe_ad_raw):
+def evaluate_stock_and_collect_breadth(df, sym, sp500_set, ndx100_set, spy_ret_3m, spy_ret_6m, spy_close_norm, b_acc, universe_rs_raw, universe_ad_raw, ndx_ret_3m=0.05, soxx_ret_3m=0.05):
     close = extract_series(df, "Close")
     high = extract_series(df, "High")
     low = extract_series(df, "Low")
@@ -1327,21 +1327,51 @@ def evaluate_stock_and_collect_breadth(df, sym, sp500_set, ndx100_set, spy_ret_3
     )
     is_monster_gap = bool(gap_pct >= 20.0 and cur_vol >= avg_vol_50 * 3.0)
 
-    # RS New High & RS New High Before Price (H•)
+    # RS New High, RS New High Before Price (H•), & Relative Strength Indicator (RS Line vs SPX / NDX / SOXX)
     rs_new_high = False
     rs_before_price = False
+    rs_3m_new_high = False
+    rs_line_above_ma20 = False
+    rs_spx_slope_20d = 0.0
+    rs_vs_spx_3m = round((r3 - spy_ret_3m) * 100.0, 1)
+    rs_vs_ndx_3m = round((r3 - ndx_ret_3m) * 100.0, 1)
+    rs_vs_soxx_3m = round((r3 - soxx_ret_3m) * 100.0, 1)
     if spy_close_norm is not None and c_norm is not None:
         try:
             al_rs = pd.concat([c_norm.rename("s"), spy_close_norm.rename("m")], axis=1, sort=True).dropna()
-            if len(al_rs) >= 200:
+            if len(al_rs) >= 65:
                 rs_line = al_rs["s"] / al_rs["m"]
-                rs_52h = float(rs_line.tail(252).max())
-                if rs_52h > 0 and float(rs_line.iloc[-1]) >= rs_52h * 0.995:
-                    rs_new_high = True
-                    if cur_close < high_52w * 0.98:
-                        rs_before_price = True
+                rs_ma20 = safe_float(rs_line.rolling(20).mean().iloc[-1], 0.0)
+                rs_now = safe_float(rs_line.iloc[-1], 0.0)
+                rs_20_ago = safe_float(rs_line.iloc[-21], rs_now) if len(rs_line) >= 21 else rs_now
+                if rs_ma20 > 0:
+                    rs_line_above_ma20 = bool(rs_now >= rs_ma20)
+                if rs_20_ago > 0:
+                    rs_spx_slope_20d = round(((rs_now / rs_20_ago) - 1.0) * 100.0, 1)
+                rs_63h = safe_float(rs_line.tail(63).max(), 0.0)
+                if rs_63h > 0 and rs_now >= rs_63h * 0.985:
+                    rs_3m_new_high = True
+                if len(al_rs) >= 200:
+                    rs_52h = float(rs_line.tail(252).max())
+                    if rs_52h > 0 and rs_now >= rs_52h * 0.995:
+                        rs_new_high = True
+                        if cur_close < high_52w * 0.98:
+                            rs_before_price = True
         except Exception:
             pass
+
+    if rs_before_price:
+        rs_trend_label = "⭐ RS 領先破頂 (H•)"
+    elif rs_new_high:
+        rs_trend_label = "🔥 RS 52週新高"
+    elif rs_3m_new_high and rs_spx_slope_20d > 0:
+        rs_trend_label = "📈 RS 3月新高加速"
+    elif rs_line_above_ma20 and rs_spx_slope_20d >= 2.0:
+        rs_trend_label = "⚡ RS 強勢跑贏大市"
+    elif rs_line_above_ma20:
+        rs_trend_label = "🟢 RS 站穩 20MA 上"
+    else:
+        rs_trend_label = "🟡 RS 整理蓄勢"
 
     dist_days_10d = 0
     for k in range(-10, 0):
@@ -1378,12 +1408,50 @@ def evaluate_stock_and_collect_breadth(df, sym, sp500_set, ndx100_set, spy_ret_3
     )
     minervini_vcp_pass = bool(stage2_ok and contraction_ratio <= 0.90 and range_10d_pct <= 0.18 and rs_alpha > 0)
 
-    if not (qts_factor_tech or daily_theme_tech or qts_rs_tech or pure_alpha_tech or minervini_vcp_pass or is_bgu or is_monster_gap):
+    # 6. J. Law M.E.T.A. + Relative Strength Indicator (強勢龍頭縮量回調 10/20EMA 或 放量收復 50SMA/突破 — 不受 VCP 縮波及 8% 硬止蝕攔截)
+    high_20d = safe_float(high.tail(20).max(), cur_close)
+    near_10_20_ema = bool(
+        (ema10 > 0 and abs(cur_low - ema10) / ema10 <= 0.035) or
+        (ema20 > 0 and abs(cur_low - ema20) / ema20 <= 0.035)
+    )
+    meta_pullback_hit = bool(
+        cur_close > sma50 and cur_close > sma200 and
+        high_20d >= high_52w * 0.88 and
+        near_10_20_ema and cur_close >= ema20 * 0.975 and
+        (cur_vol <= avg_vol_50 * 1.10 or vdu_ratio <= 0.95)
+    )
+    meta_reclaim_or_bo = bool(
+        cur_close > sma50 and cur_close > sma200 and
+        rs_line_above_ma20 and closing_range >= 0.50 and
+        (
+            (prev_close <= sma50 * 1.025 and cur_vol >= avg_vol_50 * 1.10) or
+            (cur_close >= high_20d * 0.985 and cur_vol >= avg_vol_50 * 1.15)
+        )
+    )
+    meta_rs_tech = bool(
+        max(dollar_vol_today, dollar_vol_50) >= 20_000_000 and
+        avg_vol_50 >= 250_000 and
+        (rs_line_above_ma20 or rs_3m_new_high or rs_spx_slope_20d >= 2.0) and
+        (meta_pullback_hit or meta_reclaim_or_bo)
+    )
+
+    # Pass 2 Verified Leak-Free Signal: EOD Volume-Confirmed Breakout (Vol >= 1.15x & CR >= 50%)
+    eod_vol_breakout = bool(
+        cur_close >= safe_float(high.iloc[-11:-1].max(), cur_close) * 0.995 and
+        cur_vol >= avg_vol_50 * 1.15 and
+        closing_range >= 0.50
+    )
+
+    if not (qts_factor_tech or daily_theme_tech or qts_rs_tech or pure_alpha_tech or minervini_vcp_pass or meta_rs_tech or is_bgu or is_monster_gap):
         return None, short_cand
 
     pivot_price = round(safe_float(high.tail(10).max(), cur_close), 2)
     stop_loss = round(safe_float(low.tail(10).min(), cur_close * 0.94) * 0.995, 2)
     stop_dist_pct = round(((pivot_price - stop_loss) / pivot_price) * 100.0, 2) if pivot_price > 0 else 5.0
+    # Volatility-normalized 1.8x ADR stop reference (helpful for high-ADR leaders like PANW!)
+    adr_stop_pct = round(min(14.0, max(5.0, adr_pct * 1.8)), 1)
+    adr_stop_loss = round(cur_close * (1.0 - adr_stop_pct / 100.0), 2)
+    wide_stop_warning = bool(stop_dist_pct > 8.0)
 
     low_40d = safe_float(low.tail(40).min(), cur_close)
     surge_40d = (high_52w / low_40d - 1.0) if low_40d > 0 else 0.0
@@ -1430,6 +1498,12 @@ def evaluate_stock_and_collect_breadth(df, sym, sp500_set, ndx100_set, spy_ret_3
     elif abs(dist_ema21) <= 3.0 and range_10d_pct <= 0.09:
         pattern_name = "21EMA Tight Shelf"
         buy_reason = f"股價緊貼上升 21EMA（偏離 {round(dist_ema21, 1)}%）築出窄幅平台。"
+    elif meta_rs_tech and meta_pullback_hit:
+        pattern_name = "M.E.T.A. 10/20EMA Pullback"
+        buy_reason = f"強勢領袖縮量回調至 10/20EMA 支撐（{rs_trend_label}，20D RS斜率 {rs_spx_slope_20d:+.1f}%），可留意突破前日高點切入。"
+    elif meta_rs_tech and meta_reclaim_or_bo:
+        pattern_name = "M.E.T.A. RS Breakout/Reclaim"
+        buy_reason = f"強勢領袖放量收復均線/突破（Vol {round(cur_vol / max(1, avg_vol_50), 2)}x，{rs_trend_label}，vs SPX 3M {rs_vs_spx_3m:+.1f}%）。"
     else:
         pattern_name = "RS Leader Trend Base"
         buy_reason = f"處於多頭排列，相對大市超額強度 RS Alpha {round(rs_alpha, 1):+.1f}，距 52 週新高 {round(dist_high_pct, 1)}%。"
@@ -1457,6 +1531,20 @@ def evaluate_stock_and_collect_breadth(df, sym, sp500_set, ndx100_set, spy_ret_3
         "pivotPrice": pivot_price,
         "stopLoss": stop_loss,
         "stopDistPct": stop_dist_pct,
+        "adrStopLoss": adr_stop_loss,
+        "adrStopPct": adr_stop_pct,
+        "wideStopWarning": wide_stop_warning,
+        "eodVolBreakout": eod_vol_breakout,
+        "volMult50": round(cur_vol / max(1.0, avg_vol_50), 2),
+        "rsSpxSlope20d": rs_spx_slope_20d,
+        "rsVsSpx3m": rs_vs_spx_3m,
+        "rsVsNdx3m": rs_vs_ndx_3m,
+        "rsVsSoxx3m": rs_vs_soxx_3m,
+        "rsLineAboveMa20": rs_line_above_ma20,
+        "rs3mNewHigh": rs_3m_new_high,
+        "rsTrendLabel": rs_trend_label,
+        "metaRsTech": meta_rs_tech,
+        "metaSetupSubType": ("Pullback 10/20EMA" if meta_pullback_hit else ("RS Reclaim/BO" if meta_reclaim_or_bo else "")),
         "pctFromHigh": round(pct_from_high, 1),
         "distEma21Pct": round(dist_ema21, 1),
         "ema10AdrMult": ema10_adr_mult,
@@ -1707,26 +1795,30 @@ def build_7_agent_committee_audit(merged, macro, sector_quad_map):
     days_earn = merged["daysToEarnings"]
     qt_light = (macro.get("qtLight") or {}).get("light", "YELLOW")
 
-    # QTS Ch 7.6 & Ch 13.1 嚴格風控：Initial SL 硬上限 <= 8%（最佳 5–6%，<3% 易掃損，紅燈建議 <=5–6%）
+    # 風控審計：保留 8% 風險提醒，但【不再將 SL > 8% 當作硬性 VETO 門檻去封殺潛力高波幅龍頭！】
     cro_score = 92
     risk_flags = []
     if not earn_safe:
         cro_score -= 45
         risk_flags.append(f"距業績僅 {days_earn} 日（跳空紅線）")
-    if stop_pct > 8.0:
-        cro_score -= 35
-        risk_flags.append(f"Initial SL {stop_pct}% 超出 QTS 8% 鐵律紅線")
+    if stop_pct > 12.0:
+        cro_score -= 20
+        risk_flags.append(f"⚠️ 結構止蝕 {stop_pct}% > 12%（高波幅風險提醒：建議按風險縮細倉位，或參考 1.8×ADR 止蝕 ${merged.get('adrStopLoss')} / -{merged.get('adrStopPct')}%）")
+    elif stop_pct > 8.0:
+        cro_score -= 10
+        risk_flags.append(f"⚠️ 結構止蝕 {stop_pct}% > 8%（風險提醒：未攔截推薦，可自行微調止蝕或減半倉控風險，1.8×ADR 參考 ${merged.get('adrStopLoss')} / -{merged.get('adrStopPct')}%）")
     elif stop_pct > 6.5:
-        cro_score -= 12
-        risk_flags.append(f"Initial SL {stop_pct}% 偏闊（最佳 5–6%）")
+        cro_score -= 6
+        risk_flags.append(f"Initial SL {stop_pct}% 略闊（QTS 最佳 4.5–6.5%）")
     elif stop_pct < 3.0:
         cro_score -= 10
-        risk_flags.append(f"Initial SL {stop_pct}% 過窄（<3% 易遭日內震走）")
+        risk_flags.append(f"Initial SL {stop_pct}% 過窄（<3% 易遭日線噪音震走）")
     if merged.get("extendedFlag"):
         cro_score -= 15
         risk_flags.append(f"已延伸（>Pivot+5% 或 10EMA ADR {merged.get('ema10AdrMult')}x），嚴禁追高")
     cro_score = int(max(10, min(100, cro_score)))
-    cro_note = f"SL {stop_pct}% ({'最佳區間' if 4.5 <= stop_pct <= 6.5 else ('超標' if stop_pct > 8.0 else '合規')}) | {'✓ 業績安全' if earn_safe else f'⚠️ {days_earn}日內業績'}。" + ("風控通過。" if not risk_flags else "注意：" + "；".join(risk_flags))
+    sl_tag = "最佳區間" if 4.5 <= stop_pct <= 6.5 else ("⚠️ 偏闊(>8%提醒)" if stop_pct > 8.0 else "合規")
+    cro_note = f"SL {stop_pct}% ({sl_tag}) | 1.8×ADR參考 -{merged.get('adrStopPct', stop_pct)}% | {'✓ 業績安全' if earn_safe else f'⚠️ {days_earn}日內業績'}。" + ("風控通過。" if not risk_flags else "注意：" + "；".join(risk_flags))
 
     doubts = []
     sec_name = merged.get("sector", "Unknown")
@@ -1773,31 +1865,32 @@ def build_7_agent_committee_audit(merged, macro, sector_quad_map):
         cro_score * 0.20
     ))
 
-    if not earn_safe or stop_pct > 8.0:
+    wide_sl_suffix = f"（⚠️ 止蝕 {stop_pct}% > 8%，建議縮倉控風險或自調止蝕）" if stop_pct > 8.0 else ""
+    if not earn_safe:
         pm_verdict = "VETO"
-        pm_verdict_label = "⚠️ 建議迴避 (風控紅線)"
-        pm_sizing = "建議 0% (違背 QTS ≤8% SL 或業績紅線)"
-        pm_memo = f"【PM 參考建議：謹慎迴避】觸發 QTS 硬性風控紅線（{'臨近業績公佈' if not earn_safe else f'Initial SL {stop_pct}% > 8%'}），等收窄再看（最終決定權歸你）。"
+        pm_verdict_label = "⚠️ 業績紅線 (謹慎)"
+        pm_sizing = "建議 0% (14日內業績跳空風險)"
+        pm_memo = f"【PM 參考建議：避開業績跳空】距業績公佈僅 {days_earn} 日，等業績後消化再部署（最終決定權歸你）。"
     elif qt_light == "RED" or macro["regime"] == "BEARISH_STRESS":
         pm_verdict = "CONDITIONAL"
-        pm_verdict_label = "⚡ 紅燈試水溫 (QP/HP)"
-        pm_sizing = "建議 QP 0.25% – HP 0.5% (SDD ≤ -2%)"
-        pm_memo = f"【PM 參考建議：紅燈輕倉試探】綜合 {composite_score} 分 | RS {rs_rating}，但 QT 紅燈只宜 QP/HP 極輕倉，有盈利優先用 De-Risk 減倉（最終決定權歸你）。"
-    elif merged["matchCount"] >= 3 and composite_score >= 76 and rs_rating >= 80 and skeptic_risk_level != "HIGH":
+        pm_verdict_label = "⚡ 紅燈試水溫 (QP/HP)" + (" ⚠️闊SL" if stop_pct > 8.0 else "")
+        pm_sizing = "建議 QP 0.25% – HP 0.5%" + (" (按SL等比縮倉)" if stop_pct > 8.0 else " (SDD ≤ -2%)")
+        pm_memo = f"【PM 參考建議：紅燈輕倉試探】綜合 {composite_score} 分 | RS {rs_rating}，但 QT 紅燈只宜 QP/HP 極輕倉{wide_sl_suffix}。"
+    elif (merged["matchCount"] >= 3 or (merged.get("passMetaRs") and rs_rating >= 90)) and composite_score >= 74 and rs_rating >= 80 and skeptic_risk_level != "HIGH":
         pm_verdict = "APPROVE"
-        pm_verdict_label = "✅ 強烈推薦 (FP 1.0%)"
-        pm_sizing = "建議 FP 1.0% (B1 50% → B2 25% → B3 25%)"
-        pm_memo = f"【PM 參考建議：重點關注】綜合 {composite_score} 分 | RS {rs_rating}，多框架共振且符合 QTS 低風險進場，可按 B1/B2/B3 金字塔部署。"
-    elif composite_score >= 64:
+        pm_verdict_label = "✅ 強烈推薦 (FP 1.0%)" if stop_pct <= 8.0 else "✅ 強勢推薦 (⚠️闊SL自調倉)"
+        pm_sizing = "建議 FP 1.0% (B1 50% → B2 25% → B3 25%)" if stop_pct <= 8.0 else f"建議按風險縮倉 (0.5–1.0% ROC • SL {stop_pct}% 偏闊)"
+        pm_memo = f"【PM 參考建議：重點關注】綜合 {composite_score} 分 | RS {rs_rating} ({merged.get('rsTrendLabel', '')})，多框架/強勢領袖共振{wide_sl_suffix}。"
+    elif composite_score >= 62:
         pm_verdict = "CONDITIONAL"
-        pm_verdict_label = "⚡ 建議半倉起步 (HP 0.5%)"
-        pm_sizing = "建議 HP 0.5% (見進度加 B2/B3)"
-        pm_memo = f"【PM 參考建議：分批試探】綜合 {composite_score} 分 | RS {rs_rating}，具備動能潛力，魔鬼代言人提出 {len(doubts)} 項留意位，宜 HP 起步。"
+        pm_verdict_label = "⚡ 建議半倉起步 (HP 0.5%)" + (" ⚠️闊SL" if stop_pct > 8.0 else "")
+        pm_sizing = "建議 HP 0.5% (見進度加 B2/B3)" if stop_pct <= 8.0 else f"建議 HP 0.5% 縮倉 (SL {stop_pct}% >8% 留意風險)"
+        pm_memo = f"【PM 參考建議：分批試探】綜合 {composite_score} 分 | RS {rs_rating}，具備動能潛力{wide_sl_suffix}，魔鬼代言人提出 {len(doubts)} 項留意位。"
     else:
         pm_verdict = "VETO"
         pm_verdict_label = "⏸ 建議觀察 (等待收斂)"
         pm_sizing = "建議先列入觀察名單"
-        pm_memo = f"【PM 參考建議：繼續觀察】綜合 {composite_score} 分，建議待更緊湊 VCP / VDU 或更高 RS 確認。"
+        pm_memo = f"【PM 參考建議：繼續觀察】綜合 {composite_score} 分，建議待更緊湊 VCP / 量價確認或更高 RS 確認。"
 
     return {
         "sectorQuadrant": sec_quad,
@@ -1856,16 +1949,22 @@ def run_screener():
     all_tickers, sp500_set, ndx100_set, stock_meta = get_us_universe_with_index_tags()
     print(f"[INFO] 原始全美普通股數量: {len(all_tickers)} 隻")
 
-    spy_ret_3m, spy_ret_6m = 0.05, 0.10
+    spy_ret_3m, spy_ret_6m, ndx_ret_3m, soxx_ret_3m = 0.05, 0.10, 0.05, 0.05
     hist_index = None
     hist_dates = []
     spy_close_norm = None
     try:
-        spy_df = yf.download("SPY", period="1y", interval="1d", progress=False, auto_adjust=True)
-        spy_close = extract_series(spy_df, "Close")
+        bench_df = yf.download(["SPY", "QQQ", "SOXX"], period="1y", interval="1d", group_by="ticker", progress=False, auto_adjust=True)
+        spy_close = extract_series(extract_ticker_df(bench_df, "SPY", False), "Close")
+        qqq_close = extract_series(extract_ticker_df(bench_df, "QQQ", False), "Close")
+        soxx_close = extract_series(extract_ticker_df(bench_df, "SOXX", False), "Close")
         if len(spy_close) >= 127:
             spy_ret_3m = (float(spy_close.iloc[-1]) / float(spy_close.iloc[-63])) - 1.0
             spy_ret_6m = (float(spy_close.iloc[-1]) / float(spy_close.iloc[-126])) - 1.0
+        if len(qqq_close) >= 64:
+            ndx_ret_3m = (float(qqq_close.iloc[-1]) / float(qqq_close.iloc[-63])) - 1.0
+        if len(soxx_close) >= 64:
+            soxx_ret_3m = (float(soxx_close.iloc[-1]) / float(soxx_close.iloc[-63])) - 1.0
         if len(spy_close) >= 30:
             spy_close_norm = spy_close.copy()
             if getattr(spy_close_norm.index, "tz", None) is not None:
@@ -1916,7 +2015,8 @@ def run_screener():
                     continue
                 res, s_res = evaluate_stock_and_collect_breadth(
                     sub_df, sym, sp500_set, ndx100_set, spy_ret_3m, spy_ret_6m,
-                    spy_close_norm, b_acc, universe_rs_raw, universe_ad_raw
+                    spy_close_norm, b_acc, universe_rs_raw, universe_ad_raw,
+                    ndx_ret_3m=ndx_ret_3m, soxx_ret_3m=soxx_ret_3m
                 )
                 if res:
                     candidates.append({
@@ -1945,14 +2045,15 @@ def run_screener():
         c["rsRating"] = rs_r
         c["adProxy"] = ad_g
 
-        # Exact QTS RS>=80 / Pure Alpha RS>=89 + A/D=A gating
+        # Exact QTS RS>=80 / Pure Alpha RS>=89 + A/D=A / J. Law M.E.T.A. RS>=85 gating
         pass_rs_tech = bool(c["qtsRsTech"] and rs_r >= 80)
         pass_pa_tech = bool(c["pureAlphaTech"] and rs_r >= 89 and ad_g == "A")
         pass_vcp_tech = bool(c["passMinerviniVcp"] and rs_r >= 75)
         pass_dt_tech = bool(c["dailyThemeTech"] and rs_r >= 75)
         pass_fac_tech = bool(c["qtsFactorTech"] and rs_r >= 75)
+        pass_meta_rs = bool(c.get("metaRsTech") and (rs_r >= 85 or (c.get("rs3mNewHigh") and c.get("rsSpxSlope20d", 0) >= 3.0)))
 
-        if not (pass_fac_tech or pass_dt_tech or pass_rs_tech or pass_pa_tech or pass_vcp_tech or c["isBgu"] or c["isMonsterGap"]):
+        if not (pass_fac_tech or pass_dt_tech or pass_rs_tech or pass_pa_tech or pass_vcp_tech or pass_meta_rs or c["isBgu"] or c["isMonsterGap"]):
             continue
 
         c["_passFacTech"] = pass_fac_tech
@@ -1960,8 +2061,9 @@ def run_screener():
         c["_passRsTech"] = pass_rs_tech
         c["_passPaTech"] = pass_pa_tech
         c["_passVcpTech"] = pass_vcp_tech
-        c["_techHits"] = int(pass_fac_tech) + int(pass_dt_tech) + int(pass_rs_tech) + int(pass_pa_tech) + int(pass_vcp_tech)
-        c["_signalBonus"] = (12 if c["rsNewHighBeforePrice"] else 0) + (10 if c["mvpGreenDot"] else 0) + (8 if c["isPocketPivot"] else 0) + (8 if c["isBgu"] or c["isMonsterGap"] else 0) + (6 if c["lowRiskEntry"] else 0)
+        c["_passMetaRs"] = pass_meta_rs
+        c["_techHits"] = int(pass_fac_tech) + int(pass_dt_tech) + int(pass_rs_tech) + int(pass_pa_tech) + int(pass_vcp_tech) + int(pass_meta_rs)
+        c["_signalBonus"] = (12 if c["rsNewHighBeforePrice"] else 0) + (10 if c["mvpGreenDot"] else 0) + (10 if c.get("eodVolBreakout") else 0) + (8 if pass_meta_rs else 0) + (8 if c["isPocketPivot"] else 0) + (8 if c["isBgu"] or c["isMonsterGap"] else 0) + (6 if c["lowRiskEntry"] else 0)
         filtered_longs.append(c)
 
     env_stats = {
@@ -2003,11 +2105,21 @@ def run_screener():
         reverse=True
     )
 
+    # Ensure top M.E.T.A. + RS leaders (incl. high-ADR RS>=90 stocks) are always represented in the top enriched pool!
+    top_pool = filtered_longs[:65]
+    seen_syms = {x["ticker"] for x in top_pool}
+    meta_extras = [x for x in filtered_longs[65:] if x.get("_passMetaRs") and x["rsRating"] >= 88]
+    meta_extras.sort(key=lambda x: (x["rsRating"], x.get("rsSpxSlope20d", 0), x["rsAlpha"]), reverse=True)
+    for mx in meta_extras[:15]:
+        if mx["ticker"] not in seen_syms:
+            top_pool.append(mx)
+            seen_syms.add(mx["ticker"])
+
     fund_session = create_fresh_yf_session()
     raw_enriched = []
     consecutive_errors = 0
 
-    for item in filtered_longs[:60]:
+    for item in top_pool:
         try:
             fb_meta = stock_meta.get(item["ticker"], {})
             if consecutive_errors >= 6:
@@ -2042,6 +2154,7 @@ def run_screener():
             pass_qts_rs = bool(merged["_passRsTech"] and mc_100m_ok)
             pass_pure_alpha = bool(merged["_passPaTech"] and mc_300m_ok)
             pass_vcp = bool(merged["_passVcpTech"])
+            pass_meta_rs = bool(merged["_passMetaRs"] and mc_300m_ok)
 
             frameworks = []
             if pass_qts_factor:
@@ -2054,12 +2167,14 @@ def run_screener():
                 frameworks.append("PURE-ALPHA")
             if pass_vcp:
                 frameworks.append("VCP")
+            if pass_meta_rs:
+                frameworks.append("META-RS")
             if merged.get("isBgu") or merged.get("isMonsterGap"):
                 frameworks.append("BGU/GAP")
             if len(frameworks) == 0:
                 frameworks.append("RS-LEADER")
 
-            for tmp_k in ("_techHits", "_signalBonus", "_passFacTech", "_passDtTech", "_passRsTech", "_passPaTech", "_passVcpTech", "dailyThemeTech", "qtsRsTech", "pureAlphaTech"):
+            for tmp_k in ("_techHits", "_signalBonus", "_passFacTech", "_passDtTech", "_passRsTech", "_passPaTech", "_passVcpTech", "_passMetaRs", "dailyThemeTech", "qtsRsTech", "pureAlphaTech", "metaRsTech"):
                 merged.pop(tmp_k, None)
 
             merged["passQtsFactor"] = pass_qts_factor
@@ -2067,6 +2182,7 @@ def run_screener():
             merged["passQtsRs"] = pass_qts_rs
             merged["passPureAlpha"] = pass_pure_alpha
             merged["passMinerviniVcp"] = pass_vcp
+            merged["passMetaRs"] = pass_meta_rs
             merged["frameworks"] = frameworks
             merged["matchCount"] = int(len(frameworks))
             raw_enriched.append(merged)
