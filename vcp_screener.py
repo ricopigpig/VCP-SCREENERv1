@@ -1247,8 +1247,13 @@ def evaluate_stock_and_collect_breadth(df, sym, sp500_set, ndx100_set, spy_ret_3
     if avg_vol_50 < 50_000 and dollar_vol_50 < 5_000_000:
         return None, short_cand
 
-    # Early fast-skip if below both SMA50 and EMA21 and SMA200
-    if cur_close < sma50 and cur_close < ema21:
+    is_liquid_validator = bool(
+        (sym in sp500_set) or (sym in ndx100_set) or
+        (dollar_vol_50 >= 15_000_000) or (avg_vol_50 >= 400_000)
+    )
+
+    # Early fast-skip for non-liquid stocks below both SMA50 and EMA21
+    if (cur_close < sma50 and cur_close < ema21) and not is_liquid_validator:
         return None, short_cand
 
     daily_range_pct_close = ((high - low) / close.replace(0, np.nan)) * 100.0
@@ -1444,9 +1449,6 @@ def evaluate_stock_and_collect_breadth(df, sym, sp500_set, ndx100_set, spy_ret_3
         closing_range >= 0.50
     )
 
-    if not (qts_factor_tech or daily_theme_tech or qts_rs_tech or pure_alpha_tech or minervini_vcp_pass or meta_rs_tech or is_bgu or is_monster_gap):
-        return None, short_cand
-
     pivot_price = round(safe_float(high.tail(10).max(), cur_close), 2)
     stop_loss = round(safe_float(low.tail(10).min(), cur_close * 0.94) * 0.995, 2)
     stop_dist_pct = round(((pivot_price - stop_loss) / pivot_price) * 100.0, 2) if pivot_price > 0 else 5.0
@@ -1454,6 +1456,57 @@ def evaluate_stock_and_collect_breadth(df, sym, sp500_set, ndx100_set, spy_ret_3
     adr_stop_pct = round(min(14.0, max(5.0, adr_pct * 1.8)), 1)
     adr_stop_loss = round(cur_close * (1.0 - adr_stop_pct / 100.0), 2)
     wide_stop_warning = bool(stop_dist_pct > 8.0)
+
+    # Store compact diagnostic snapshot for Single-Stock Framework Validator (covers ALL liquid US stocks, including Stage 3/4!)
+    if is_liquid_validator and "validatorRaw" in b_acc:
+        b_acc["validatorRaw"][sym] = {
+            "p": round(cur_close, 2),
+            "e10": round(ema10, 2),
+            "e20": round(ema20, 2),
+            "e21": round(ema21, 2),
+            "s50": round(sma50, 2),
+            "s150": round(sma150, 2),
+            "s200": round(sma200, 2),
+            "h52": round(pct_from_high, 1),
+            "adr": round(adr_pct, 2),
+            "vm": round(cur_vol / max(1.0, avg_vol_50), 2),
+            "cr": round(closing_range * 100.0, 1),
+            "ud": ud_vol_ratio,
+            "ct": round(contraction_ratio, 2),
+            "r10": round(range_10d_pct * 100.0, 1),
+            "vdu": round(vdu_ratio, 2),
+            "dv": round(max(dollar_vol_today, dollar_vol_50) / 1e6, 1),
+            "av": round(avg_vol_50 / 1e6, 2),
+            "piv": pivot_price,
+            "sl": stop_loss,
+            "slp": stop_dist_pct,
+            "asl": adr_stop_loss,
+            "aslp": adr_stop_pct,
+            "slp20": rs_spx_slope_20d,
+            "vsS": rs_vs_spx_3m,
+            "vsN": rs_vs_ndx_3m,
+            "vsX": rs_vs_soxx_3m,
+            "ra": 1 if rs_line_above_ma20 else 0,
+            "r3h": 1 if rs_3m_new_high else 0,
+            "ebo": 1 if eod_vol_breakout else 0,
+            "s2": 1 if stage2_ok else 0,
+            "mpb": 1 if meta_pullback_hit else 0,
+            "mbo": 1 if meta_reclaim_or_bo else 0,
+            "ft": 1 if qts_factor_tech else 0,
+            "dt": 1 if daily_theme_tech else 0,
+            "rt": 1 if qts_rs_tech else 0,
+            "pt": 1 if pure_alpha_tech else 0,
+            "vt": 1 if minervini_vcp_pass else 0,
+            "mt": 1 if meta_rs_tech else 0,
+            "sp": 1 if sym in sp500_set else 0,
+            "nq": 1 if sym in ndx100_set else 0,
+        }
+
+    if cur_close < sma50 and cur_close < ema21:
+        return None, short_cand
+
+    if not (qts_factor_tech or daily_theme_tech or qts_rs_tech or pure_alpha_tech or minervini_vcp_pass or meta_rs_tech or is_bgu or is_monster_gap):
+        return None, short_cand
 
     low_40d = safe_float(low.tail(40).min(), cur_close)
     surge_40d = (high_52w / low_40d - 1.0) if low_40d > 0 else 0.0
@@ -1984,6 +2037,7 @@ def run_screener():
         "spxTotal": 0, "spx20": 0, "spx50": 0, "spx200": 0,
         "ndxTotal": 0, "ndx20": 0, "ndx50": 0, "ndx200": 0,
         "latestPrices": {},
+        "validatorRaw": {},
         "histIndex": hist_index,
         "spxTotalArr": np.zeros(h_len, dtype=np.int32),
         "spx50Arr": np.zeros(h_len, dtype=np.int32),
@@ -2318,7 +2372,36 @@ def run_screener():
     with open("prices_eod.json", "w", encoding="utf-8") as pf:
         json.dump(prices_out, pf, separators=(",", ":"))
 
-    print(f"完成！已輸出 {len(enriched)} 隻做多候選股 + {len(short_candidates)} 隻熊市沽空候選股，並更新 {len(latest_prices)} 隻收市價至 prices_eod.json")
+    # ==================== EXPORT COMPACT SINGLE-STOCK VALIDATOR DB (stock_validator_db.json) ====================
+    val_stocks = {}
+    for vsym, vrec in b_acc.get("validatorRaw", {}).items():
+        rs_r = rs_rating_map.get(vsym, 50)
+        ad_g = grade_from_pct(ad_pct_map.get(vsym, 50))
+        meta_s = stock_meta.get(vsym, {})
+        pass_fac = 1 if (vrec["ft"] and rs_r >= 75) else 0
+        pass_dt = 1 if (vrec["dt"] and rs_r >= 75) else 0
+        pass_rs = 1 if (vrec["rt"] and rs_r >= 80) else 0
+        pass_pa = 1 if (vrec["pt"] and rs_r >= 89 and ad_g == "A") else 0
+        pass_vcp = 1 if (vrec["vt"] and rs_r >= 75) else 0
+        pass_meta = 1 if (vrec["mt"] and (rs_r >= 85 or (vrec["r3h"] and vrec["slp20"] >= 3.0))) else 0
+        val_stocks[vsym] = {
+            **{k: v for k, v in vrec.items() if k not in ("ft", "dt", "rt", "pt", "vt", "mt")},
+            "rs": rs_r,
+            "ad": ad_g,
+            "f": [pass_fac, pass_dt, pass_rs, pass_pa, pass_vcp, pass_meta],
+            "mc": pass_fac + pass_dt + pass_rs + pass_pa + pass_vcp + pass_meta,
+            "sec": normalize_sector(meta_s.get("sector")),
+            "nm": (meta_s.get("companyName") or vsym)[:36],
+        }
+    val_out = {
+        "updatedAt": output["updatedAt"],
+        "count": len(val_stocks),
+        "stocks": val_stocks,
+    }
+    with open("stock_validator_db.json", "w", encoding="utf-8") as vf:
+        json.dump(val_out, vf, separators=(",", ":"), ensure_ascii=False)
+
+    print(f"完成！已輸出 {len(enriched)} 隻做多候選股 + {len(short_candidates)} 隻熊市沽空候選股，並更新 {len(latest_prices)} 隻收市價及 {len(val_stocks)} 隻單股體檢數據庫")
 
 
 if __name__ == "__main__":

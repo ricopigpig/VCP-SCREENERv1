@@ -192,38 +192,39 @@
       </div>
     </section>
 
-    <!-- ==================== STEP 3: 7-AGENT COMMITTEE & MULTI-FRAMEWORK SCREENER ==================== -->
+    <!-- ==================== STEP 3: 7-AGENT COMMITTEE, STREAMLINED FILTERS & SINGLE-STOCK VALIDATOR ==================== -->
     <section class="glass-card rounded-2xl p-4 space-y-3 text-xs">
       <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-800/80">
         <div class="flex flex-wrap items-center gap-1.5">
-          <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 text-[10px] font-extrabold tracking-wide mr-1">STEP 3 • QTS STOCKS</span>
-          <button id="btn-mode-long" type="button" class="px-2.5 py-1 rounded-lg bg-emerald-500 text-slate-950 font-extrabold cursor-pointer">📈 做多候選 (<span id="cnt-all">0</span>)</button>
-          <button id="btn-mode-short" type="button" class="px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/40 font-extrabold cursor-pointer">📉 熊市沽空雷達 (<span id="cnt-short">0</span>)</button>
-          <span class="text-slate-700 mx-0.5">|</span>
-          <button type="button" data-preset="ALL" class="preset-btn px-2.5 py-1 rounded-lg bg-emerald-500 text-slate-950 font-extrabold cursor-pointer">全部</button>
-          <button type="button" data-preset="PM_GO" class="preset-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-300 font-bold cursor-pointer">✅ 推薦 (<span id="cnt-go">0</span>)</button>
-          <button type="button" data-preset="TRIPLE" class="preset-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold cursor-pointer">👑 ≥3框架 (<span id="cnt-triple">0</span>)</button>
-          <button type="button" data-preset="META_RS" class="preset-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 font-bold cursor-pointer">💎 M.E.T.A. RS (<span id="cnt-meta">0</span>)</button>
-          <button type="button" data-preset="RS_H" class="preset-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold cursor-pointer">⭐ H• 領先破頂</button>
-          <button type="button" data-preset="QTS_SIG" class="preset-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-300 font-bold cursor-pointer">🟢 MVP/PPV/BGU</button>
-          <button type="button" data-preset="PURE_ALPHA" class="preset-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-fuchsia-300 font-bold cursor-pointer">⚡ PURE-ALPHA</button>
-          <button type="button" data-preset="DAILY_THEME" class="preset-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-orange-300 font-bold cursor-pointer">🔥 DAILY-THEME</button>
-          <button type="button" data-preset="LEADING_SEC" class="preset-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 font-bold cursor-pointer">🟢 領先板塊</button>
-          <button type="button" data-preset="VCP_ONLY" class="preset-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-indigo-300 font-bold cursor-pointer">🎯 VCP</button>
+          <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 text-[10px] font-extrabold tracking-wide mr-1">STEP 3 • PANEL</span>
+          <button id="btn-mode-long" type="button" class="px-2.5 py-1.5 rounded-lg bg-emerald-500 text-slate-950 font-extrabold cursor-pointer">📈 做多雷達 (<span id="cnt-all">0</span>)</button>
+          <button id="btn-mode-validator" type="button" class="px-2.5 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/40 font-extrabold cursor-pointer">🔍 單股深度體檢</button>
+          <button id="btn-mode-short" type="button" class="px-2.5 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/40 font-extrabold cursor-pointer" title="Pass 2 實測：紅燈期建議現金泊 SGOV 為主，沽空僅作人工精選對沖">📉 沽空對沖 (<span id="cnt-short">0</span>)</button>
+          <span id="long-presets-sep" class="text-slate-700 mx-0.5">|</span>
+          <div id="long-presets-wrap" class="flex flex-wrap items-center gap-1.5">
+            <button type="button" data-preset="CHAMPION" title="Pass 2 實測冠軍：≥3框架共振 或 (QTS-FACTOR+PURE-ALPHA)，6年 +28.9% CAGR / PF 2.56" class="preset-btn px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/35 font-extrabold cursor-pointer">🏆 冠軍精選 (<span id="cnt-champ">0</span>)</button>
+            <button type="button" data-preset="META_RS" title="J. Law M.E.T.A. 強勢股 10/20EMA 回調或放量收復" class="preset-btn px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 font-bold cursor-pointer">💎 強勢回調 (<span id="cnt-meta">0</span>)</button>
+            <button type="button" data-preset="PURE_ALPHA" title="Pass 2 最低回撤 (-18.0%) 與最高勝率 (39.1%) 框架：RS≥89 + A/D=A + U/D≥1.5" class="preset-btn px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-fuchsia-300 font-bold cursor-pointer">🛡️ 低回撤防禦 (<span id="cnt-pa">0</span>)</button>
+            <button type="button" data-preset="ALL" class="preset-btn px-2.5 py-1.5 rounded-lg bg-emerald-500 text-slate-950 font-extrabold cursor-pointer">📋 全部</button>
+          </div>
         </div>
 
-        <div class="flex items-center gap-2">
-          <span class="text-[11px] text-slate-400 hidden sm:inline">掃描池: <strong id="stat-universe" class="text-white">—</strong> • 更新: <span id="stat-updated" class="text-sky-300">—</span></span>
-          <input id="f-search" type="text" placeholder="搜尋代號、形態或質疑意見..."
-            class="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-white w-44 sm:w-56 focus:border-emerald-500 focus:outline-none" />
+        <div id="long-search-wrap" class="flex flex-wrap items-center gap-2">
+          <span class="text-[11px] text-slate-400 hidden xl:inline">掃描池: <strong id="stat-universe" class="text-white">—</strong> • 更新: <span id="stat-updated" class="text-sky-300">—</span></span>
+          <input id="f-search" type="text" placeholder="搜尋代號、板塊或形態..."
+            class="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-white w-40 sm:w-48 focus:border-emerald-500 focus:outline-none" />
+          <button id="btn-toggle-adv-filters" type="button"
+            class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold cursor-pointer">
+            ⚙ 進階篩選 <span id="adv-filter-badge" class="hidden ml-1 px-1.5 py-0.2 rounded-full bg-emerald-500 text-slate-950 text-[10px] font-extrabold">0</span> ▾
+          </button>
           <button id="btn-reset-filters" type="button"
-            class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold cursor-pointer">
+            class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold cursor-pointer">
             重設
           </button>
         </div>
       </div>
 
-      <div id="long-filters-bar" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-8 gap-2.5">
+      <div id="long-filters-bar" class="hidden grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-8 gap-2.5 pt-1">
         <div>
           <label class="block text-[11px] text-slate-400 mb-1">團隊建議等級 (參考)</label>
           <select id="f-verdict" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none">
@@ -318,6 +319,48 @@
       </div>
     </section>
 
+    <!-- ==================== SINGLE-STOCK FRAMEWORK VALIDATOR PANEL ==================== -->
+    <section id="validator-section" class="hidden space-y-4">
+      <div class="glass-card rounded-2xl p-5 border-sky-500/35 space-y-3.5">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2">
+          <div>
+            <h2 class="text-base font-extrabold text-white flex items-center gap-2">
+              <span>🔍 單股深度體檢 (Single-Stock Framework Validator)</span>
+              <span id="val-db-status" class="px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-300 border border-sky-500/30 text-[10px] font-bold">載入體檢庫中...</span>
+            </h2>
+            <p class="text-xs text-slate-400 mt-0.5">輸入任何美股代號（包括未上榜或跌勢股），即時按你現行 6 大框架 + Pass 2 冠軍標準（1.8×ADR 止蝕、尾市量價、相對強度 RS、大市紅綠燈）詳細驗證可唔可行。</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="val-ticker-input" type="text" placeholder="輸入美股代號，例如 PANW / GOOG / NVDA..."
+              class="px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-600 text-sm font-bold text-white uppercase w-56 sm:w-64 focus:border-sky-400 focus:outline-none" />
+            <button id="btn-run-validate" type="button"
+              class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-extrabold transition cursor-pointer whitespace-nowrap">
+              🔍 立即體檢
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+          <span class="text-slate-400 mr-1">快速驗證：</span>
+          <button type="button" data-val-sym="PANW" class="btn-quick-val px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-300 font-bold cursor-pointer">PANW</button>
+          <button type="button" data-val-sym="ANET" class="btn-quick-val px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-300 font-bold cursor-pointer">ANET</button>
+          <button type="button" data-val-sym="CRWD" class="btn-quick-val px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 font-bold cursor-pointer">CRWD</button>
+          <button type="button" data-val-sym="GOOG" class="btn-quick-val px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-rose-300 font-bold cursor-pointer">GOOG</button>
+          <button type="button" data-val-sym="NVDA" class="btn-quick-val px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold cursor-pointer">NVDA</button>
+          <button type="button" data-val-sym="AAPL" class="btn-quick-val px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold cursor-pointer">AAPL</button>
+          <button type="button" data-val-sym="TSLA" class="btn-quick-val px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold cursor-pointer">TSLA</button>
+          <button type="button" data-val-sym="PLTR" class="btn-quick-val px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold cursor-pointer">PLTR</button>
+          <button type="button" data-val-sym="MSFT" class="btn-quick-val px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold cursor-pointer">MSFT</button>
+        </div>
+      </div>
+
+      <div id="validator-result">
+        <div class="glass-card rounded-2xl p-8 text-center text-slate-400 text-xs">
+          請喺上方輸入任何美股代號（或點選快速驗證按鈕），即時生成 6 大框架 + Pass 2 冠軍標準詳細可行性體檢報告。
+        </div>
+      </div>
+    </section>
+
     <!-- Main Screener Results Table (Long) -->
     <section id="long-table-section" class="glass-card rounded-2xl overflow-hidden">
       <div class="overflow-x-auto">
@@ -373,7 +416,10 @@
       const URL_STORAGE_KEY = 'vcp_screener_json_url_v1';
       const DASH_STORAGE_KEY = 'vcp_dashboard_url_v1';
       const DEFAULT_CLOUD_URL = 'https://raw.githubusercontent.com/ricopigpig/VCP-SCREENERv1/main/vcp_signals.json';
+      const DEFAULT_VALIDATOR_DB_URL = 'https://raw.githubusercontent.com/ricopigpig/VCP-SCREENERv1/main/stock_validator_db.json';
       const DEFAULT_DASH_URL = './dashboard.html';
+      let validatorDb = { updatedAt: '', count: 0, stocks: {} };
+      let advFiltersOpen = false;
 
       const BUILTIN_FALLBACK_DATA = {
         updatedAt: 'Preview Mode (請按右上角「↻ 同步最新審核」連接雲端實時掃描)',
@@ -1034,8 +1080,12 @@
           renderShortTable();
 
           document.getElementById('long-table-section').classList.toggle('hidden', activeMode !== 'LONG');
-          document.getElementById('long-filters-bar').classList.toggle('hidden', activeMode !== 'LONG');
+          document.getElementById('long-filters-bar').classList.toggle('hidden', activeMode !== 'LONG' || !advFiltersOpen);
+          document.getElementById('long-presets-wrap').classList.toggle('hidden', activeMode !== 'LONG');
+          document.getElementById('long-presets-sep').classList.toggle('hidden', activeMode !== 'LONG');
+          document.getElementById('long-search-wrap').classList.toggle('hidden', activeMode === 'VALIDATOR');
           document.getElementById('short-table-section').classList.toggle('hidden', activeMode !== 'SHORT');
+          document.getElementById('validator-section').classList.toggle('hidden', activeMode !== 'VALIDATOR');
 
           const allCandidates = screenerData.candidates || [];
           syncSectorDropdown(allCandidates);
@@ -1050,6 +1100,22 @@
           const safeOnly = document.getElementById('f-safe-earnings').checked;
           const q = (document.getElementById('f-search').value || '').trim().toUpperCase();
 
+          // Update active advanced-filter badge count
+          const advActiveCount =
+            (verdictFilter !== 'ALL' ? 1 : 0) + (minMatches > 1 ? 1 : 0) + (reqFw !== 'ALL' ? 1 : 0) +
+            (secFilter !== 'ALL' ? 1 : 0) + (patFilter !== 'ALL' ? 1 : 0) + (minAdr > 0 ? 1 : 0) +
+            (maxStop < 100 ? 1 : 0) + (safeOnly ? 1 : 0);
+          const advBadge = document.getElementById('adv-filter-badge');
+          if (advBadge) {
+            advBadge.textContent = advActiveCount;
+            advBadge.classList.toggle('hidden', advActiveCount === 0);
+          }
+
+          const isChampionMatch = (item) => {
+            const cnt = item.matchCount || (item.frameworks ? item.frameworks.length : 1);
+            return cnt >= 3 || (Boolean(item.passQtsFactor) && Boolean(item.passPureAlpha));
+          };
+
           const list = allCandidates.filter(item => {
             const com = item.committee || {};
             const v = com.pmVerdict || 'CONDITIONAL';
@@ -1057,6 +1123,7 @@
             if (verdictFilter === 'APPROVE' && v !== 'APPROVE') return false;
 
             const cnt = item.matchCount || (item.frameworks ? item.frameworks.length : 1);
+            if (activeSpecialPreset === 'CHAMPION' && !isChampionMatch(item)) return false;
             if (cnt < minMatches) return false;
             if (reqFw === 'QTS-FACTOR' && !item.passQtsFactor) return false;
             if (reqFw === 'DAILY-THEME' && !item.passDailyTheme) return false;
@@ -1086,15 +1153,28 @@
             return true;
           });
 
-          const goCnt = allCandidates.filter(c => c.committee && c.committee.pmVerdict !== 'VETO').length;
-          const tripleCnt = allCandidates.filter(c => (c.matchCount || 0) >= 3).length;
+          // When Champion preset is active, prioritize EOD Vol-Confirmed breakouts, then MatchCount, then RS Rating
+          if (activeSpecialPreset === 'CHAMPION') {
+            list.sort((a, b) => {
+              const eboDiff = (b.eodVolBreakout ? 1 : 0) - (a.eodVolBreakout ? 1 : 0);
+              if (eboDiff !== 0) return eboDiff;
+              const mcDiff = (b.matchCount || 0) - (a.matchCount || 0);
+              if (mcDiff !== 0) return mcDiff;
+              return (b.rsRating || 0) - (a.rsRating || 0);
+            });
+          }
+
+          const champCnt = allCandidates.filter(isChampionMatch).length;
           const metaCnt = allCandidates.filter(c => c.passMetaRs).length;
+          const paCnt = allCandidates.filter(c => c.passPureAlpha).length;
 
           document.getElementById('cnt-all').textContent = allCandidates.length;
-          document.getElementById('cnt-go').textContent = goCnt;
-          document.getElementById('cnt-triple').textContent = tripleCnt;
+          const cntChampEl = document.getElementById('cnt-champ');
+          if (cntChampEl) cntChampEl.textContent = champCnt;
           const cntMetaEl = document.getElementById('cnt-meta');
           if (cntMetaEl) cntMetaEl.textContent = metaCnt;
+          const cntPaEl = document.getElementById('cnt-pa');
+          if (cntPaEl) cntPaEl.textContent = paCnt;
           document.getElementById('stat-universe').textContent = screenerData.universeCount ? screenerData.universeCount.toLocaleString() : '—';
           document.getElementById('stat-updated').textContent = screenerData.updatedAt || '—';
           updateScreenerFreshnessBar(screenerData.updatedAt);
@@ -1178,9 +1258,12 @@
               '</td>' +
               '<td class="py-3 px-3 text-center whitespace-nowrap">' +
               '<div class="flex flex-col gap-1.5">' +
-              '<a href="' + tvUrl + '" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30 text-[11px] font-bold">TV Chart ↗</a>' +
-              '<a href="' + dashUrl + (dashUrl.includes('?') ? '&' : '?') + 'side=LONG&ticker=' + encodeURIComponent(c.ticker) + '&entry=' + encodeURIComponent(c.pivotPrice) + '&stop=' + encodeURIComponent(c.stopLoss) + '&setup=' + encodeURIComponent(c.patternName || 'VCP Pivot') + '" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/35 text-[11px] font-bold">📊 落盤計算 ↗</a>' +
-              '<button type="button" data-copy="' + copyPayload + '" class="btn-copy-ticket px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 text-[11px] font-bold cursor-pointer">複製 B1–B3</button>' +
+              '<button type="button" data-val-sym="' + c.ticker + '" class="btn-row-validate px-2.5 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 border border-sky-500/40 text-[11px] font-bold cursor-pointer">🔍 詳細體檢</button>' +
+              '<a href="' + dashUrl + (dashUrl.includes('?') ? '&' : '?') + 'side=LONG&ticker=' + encodeURIComponent(c.ticker) + '&entry=' + encodeURIComponent(c.pivotPrice) + '&stop=' + encodeURIComponent((c.stopDistPct > 8.0 && c.adrStopLoss) ? c.adrStopLoss : c.stopLoss) + '&setup=' + encodeURIComponent(c.patternName || 'VCP Pivot') + '" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/35 text-[11px] font-bold">' + ((c.stopDistPct > 8.0 && c.adrStopLoss) ? '📊 1.8×ADR落盤 ↗' : '📊 落盤計算 ↗') + '</a>' +
+              '<div class="flex gap-1">' +
+              '<a href="' + tvUrl + '" target="_blank" rel="noopener noreferrer" class="flex-1 px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[10px] font-bold">TV ↗</a>' +
+              '<button type="button" data-copy="' + copyPayload + '" class="btn-copy-ticket flex-1 px-2 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 text-[10px] font-bold cursor-pointer">複製</button>' +
+              '</div>' +
               '</div>' +
               '</td>' +
               '</tr>';
@@ -1226,21 +1309,29 @@
         }
       }
 
+      function setActiveModeUI(mode) {
+        activeMode = mode;
+        const bL = document.getElementById('btn-mode-long');
+        const bV = document.getElementById('btn-mode-validator');
+        const bS = document.getElementById('btn-mode-short');
+        if (bL) bL.className = mode === 'LONG' ? 'px-2.5 py-1.5 rounded-lg bg-emerald-500 text-slate-950 font-extrabold cursor-pointer' : 'px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-300 font-bold cursor-pointer';
+        if (bV) bV.className = mode === 'VALIDATOR' ? 'px-2.5 py-1.5 rounded-lg bg-sky-500 text-slate-950 font-extrabold cursor-pointer' : 'px-2.5 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/40 font-extrabold cursor-pointer';
+        if (bS) bS.className = mode === 'SHORT' ? 'px-2.5 py-1.5 rounded-lg bg-rose-500 text-slate-950 font-extrabold cursor-pointer' : 'px-2.5 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/40 font-extrabold cursor-pointer';
+      }
+
       let isLeadingPresetActive = false;
       function applyPreset(preset) {
-        activeMode = 'LONG';
-        document.getElementById('btn-mode-long').className = 'px-2.5 py-1 rounded-lg bg-emerald-500 text-slate-950 font-extrabold cursor-pointer';
-        document.getElementById('btn-mode-short').className = 'px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/40 font-extrabold cursor-pointer';
+        setActiveModeUI('LONG');
 
         document.querySelectorAll('.preset-btn').forEach(b => {
           const active = b.dataset.preset === preset;
           b.className = active
-            ? 'preset-btn px-2.5 py-1 rounded-lg bg-emerald-500 text-slate-950 font-extrabold cursor-pointer'
-            : 'preset-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold cursor-pointer';
+            ? 'preset-btn px-2.5 py-1.5 rounded-lg bg-emerald-500 text-slate-950 font-extrabold cursor-pointer'
+            : 'preset-btn px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold cursor-pointer';
         });
 
         isLeadingPresetActive = (preset === 'LEADING_SEC');
-        activeSpecialPreset = (preset === 'RS_H' || preset === 'QTS_SIG') ? preset : null;
+        activeSpecialPreset = (preset === 'CHAMPION' || preset === 'RS_H' || preset === 'QTS_SIG') ? preset : null;
         document.getElementById('f-verdict').value = 'ALL';
         document.getElementById('f-matches').value = '1';
         document.getElementById('f-framework').value = 'ALL';
@@ -1258,6 +1349,306 @@
         else if (preset === 'DAILY_THEME') document.getElementById('f-framework').value = 'DAILY-THEME';
 
         renderTable(isLeadingPresetActive);
+      }
+
+      async function loadValidatorDb() {
+        const badge = document.getElementById('val-db-status');
+        const targets = [];
+        if (window.location.hostname.endsWith('github.io') || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+          targets.push('./stock_validator_db.json?t=' + Date.now());
+        }
+        targets.push(DEFAULT_VALIDATOR_DB_URL + '?t=' + Date.now());
+        for (let i = 0; i < targets.length; i++) {
+          try {
+            const res = await fetch(targets[i], { cache: 'no-store' });
+            if (!res.ok) continue;
+            const d = await res.json();
+            if (d && d.stocks && typeof d.stocks === 'object') {
+              validatorDb = d;
+              if (badge) badge.textContent = '已載入 ' + (d.count || Object.keys(d.stocks).length).toLocaleString() + ' 隻流動美股 • ' + (d.updatedAt || '');
+              return true;
+            }
+          } catch (e) {}
+        }
+        if (badge) badge.textContent = '使用 Screener 候選池 (' + ((screenerData.candidates || []).length) + ' 隻)';
+        return false;
+      }
+
+      function runSingleStockValidator(rawSym) {
+        const sym = String(rawSym || '').trim().toUpperCase().replace(/\s+/g, '');
+        const box = document.getElementById('validator-result');
+        const inp = document.getElementById('val-ticker-input');
+        if (inp) inp.value = sym;
+        if (!sym || !box) return;
+
+        const cand = (screenerData.candidates || []).find(c => String(c.ticker || '').toUpperCase() === sym) || null;
+        const dbRec = (validatorDb.stocks && validatorDb.stocks[sym]) ? validatorDb.stocks[sym] : null;
+        const shortCand = (screenerData.shortCandidates || []).find(s => String(s.ticker || '').toUpperCase() === sym) || null;
+
+        if (!cand && !dbRec && !shortCand) {
+          box.innerHTML = '<div class="glass-card rounded-2xl p-6 border-amber-500/40 space-y-2 text-xs">' +
+            '<div class="text-base font-extrabold text-amber-300">⚠️ 體檢庫暫未收錄 ' + sym + '</div>' +
+            '<p class="text-slate-300 leading-relaxed">原因可能係：(1) 屬於低流動性微型股（日均成交額 &lt; $15M 及 50日均量 &lt; 40萬股，本身已不符 QTS 機構流動性門檻）；(2) 屬於 ETF / 港股（非美股普通股）；或 (3) 代號輸入有誤。</p>' +
+            '<a href="https://www.tradingview.com/chart/?symbol=' + encodeURIComponent(sym) + '" target="_blank" rel="noopener noreferrer" class="inline-block mt-2 px-3 py-1.5 rounded-xl bg-sky-500/20 text-sky-300 border border-sky-500/40 font-bold">開啟 TradingView 檢查 ' + sym + ' ↗</a>' +
+            '</div>';
+          return;
+        }
+
+        // Merge dbRec (universal ~2,000+ stocks) with cand (rich 7-Agent + fundamentals if in top Screener list)
+        const price = dbRec ? dbRec.p : (cand ? cand.price : shortCand.price);
+        const e10 = dbRec ? dbRec.e10 : null;
+        const e20 = dbRec ? dbRec.e20 : null;
+        const e21 = dbRec ? dbRec.e21 : null;
+        const s50 = dbRec ? dbRec.s50 : null;
+        const s150 = dbRec ? dbRec.s150 : null;
+        const s200 = dbRec ? dbRec.s200 : null;
+        const h52 = dbRec ? dbRec.h52 : (cand ? cand.pctFromHigh : shortCand.pctFromHigh);
+        const adr = dbRec ? dbRec.adr : (cand ? cand.adrPct : 0);
+        const vm = dbRec ? dbRec.vm : (cand ? (cand.volMult50 || 0) : 0);
+        const cr = dbRec ? dbRec.cr : (cand ? cand.closingRange : 50);
+        const ud = dbRec ? dbRec.ud : (cand ? cand.udVolRatio : shortCand.udVolRatio);
+        const ct = dbRec ? dbRec.ct : (cand ? cand.contractionRatio : 1.0);
+        const r10 = dbRec ? dbRec.r10 : 10.0;
+        const vdu = dbRec ? dbRec.vdu : (cand ? cand.vduRatio : 1.0);
+        const dvM = dbRec ? dbRec.dv : null;
+        const avM = dbRec ? dbRec.av : (shortCand ? shortCand.avgVol50M : null);
+        const piv = cand ? cand.pivotPrice : (dbRec ? dbRec.piv : price);
+        const sl = cand ? cand.stopLoss : (dbRec ? dbRec.sl : round2(price * 0.94));
+        const slp = cand ? cand.stopDistPct : (dbRec ? dbRec.slp : 6.0);
+        const asl = cand ? (cand.adrStopLoss || round2(price * (1 - Math.min(14, Math.max(5, adr * 1.8)) / 100))) : (dbRec ? dbRec.asl : sl);
+        const aslp = cand ? (cand.adrStopPct || round1(Math.min(14, Math.max(5, adr * 1.8)))) : (dbRec ? dbRec.aslp : slp);
+        const rs = cand ? (cand.rsRating || 50) : (dbRec ? dbRec.rs : (shortCand ? (shortCand.rsRating || 20) : 50));
+        const ad = cand ? (cand.adProxy || 'C') : (dbRec ? dbRec.ad : 'D');
+        const slp20 = cand && cand.rsSpxSlope20d !== undefined ? cand.rsSpxSlope20d : (dbRec ? dbRec.slp20 : 0);
+        const vsS = cand && cand.rsVsSpx3m !== undefined ? cand.rsVsSpx3m : (dbRec ? dbRec.vsS : 0);
+        const vsN = cand && cand.rsVsNdx3m !== undefined ? cand.rsVsNdx3m : (dbRec ? dbRec.vsN : 0);
+        const vsX = cand && cand.rsVsSoxx3m !== undefined ? cand.rsVsSoxx3m : (dbRec ? dbRec.vsX : 0);
+        const ra = cand ? Boolean(cand.rsLineAboveMa20) : Boolean(dbRec && dbRec.ra);
+        const r3h = cand ? Boolean(cand.rs3mNewHigh) : Boolean(dbRec && dbRec.r3h);
+        const ebo = cand ? Boolean(cand.eodVolBreakout) : Boolean(dbRec && dbRec.ebo);
+        const s2 = dbRec ? Boolean(dbRec.s2) : Boolean(cand && cand.passMinerviniVcp);
+        const nm = (cand && cand.companyName) || (dbRec && dbRec.nm) || (shortCand && shortCand.companyName) || sym;
+        const sec = (cand && cand.sector) || (dbRec && dbRec.sec) || (shortCand && shortCand.sector) || 'Unknown';
+
+        const fArr = dbRec && Array.isArray(dbRec.f)
+          ? dbRec.f
+          : [
+              cand && cand.passQtsFactor ? 1 : 0,
+              cand && cand.passDailyTheme ? 1 : 0,
+              cand && cand.passQtsRs ? 1 : 0,
+              cand && cand.passPureAlpha ? 1 : 0,
+              cand && cand.passMinerviniVcp ? 1 : 0,
+              cand && cand.passMetaRs ? 1 : 0
+            ];
+        const [pFac, pDt, pRs, pPa, pVcp, pMeta] = fArr;
+        const mc = pFac + pDt + pRs + pPa + pVcp + pMeta;
+
+        // Trend Stage classification
+        const above50 = s50 !== null ? price > s50 : (mc > 0);
+        const above200 = s200 !== null ? price > s200 : (mc > 0);
+        const above20 = e20 !== null ? price > e20 : (mc > 0);
+        let stageTxt = 'Stage 2 多頭上升趨勢';
+        let stageCls = 'text-emerald-400';
+        if (s2 || (above20 && above50 && above200)) {
+          stageTxt = '🟢 Stage 2 強勢多頭（站穩 20E / 50S / 200S）';
+          stageCls = 'text-emerald-400';
+        } else if (above50 && above200) {
+          stageTxt = '🟡 Stage 2 整理/回調（守穩 50S & 200S，貼近短期均線）';
+          stageCls = 'text-amber-300';
+        } else if (above200) {
+          stageTxt = '🟠 Stage 3 轉弱/盤頭（已失守 50SMA，僅靠 200SMA）';
+          stageCls = 'text-orange-400';
+        } else {
+          stageTxt = '🔴 Stage 4 下跌趨勢（低於 50SMA 及 200SMA，嚴禁做多）';
+          stageCls = 'text-rose-400';
+        }
+
+        // Macro check
+        const macro = screenerData.macro || {};
+        const qtLight = (macro.qtLight && macro.qtLight.light) || (macro.healthScore >= 70 ? 'GREEN' : macro.healthScore >= 45 ? 'YELLOW' : 'RED');
+        const earnUnsafe = cand && cand.earningsSafe === false;
+        const isChamp = (mc >= 3) || (pFac && pPa);
+        const smartStop = (slp > 8.0 && asl) ? asl : sl;
+        const smartStopPct = (slp > 8.0 && aslp) ? aslp : slp;
+        const smartStopLabel = (slp > 8.0 && asl) ? ('1.8×ADR 止蝕 $' + asl + ' (-' + aslp + '%)') : ('結構止蝕 $' + sl + ' (-' + slp + '%)');
+
+        // Overall Feasibility Verdict
+        let verdictTitle = '';
+        let verdictCls = '';
+        let verdictReason = '';
+        if (!above50 && !above200) {
+          verdictTitle = '❌ 目前不可行（Stage 4 跌勢，嚴禁做多）';
+          verdictCls = 'border-rose-500/60 bg-rose-950/35 text-rose-200';
+          verdictReason = sym + ' 現價 $' + price + ' 同時低於 50SMA ($' + (s50 || '—') + ') 及 200SMA ($' + (s200 || '—') + ')，距 52 週高位 ' + h52 + '%，RS Rating 僅 ' + rs + '。按 QTS 紀律必須等收復 50SMA 並重新築底先可考慮。' + (shortCand ? '（⚠️ 反而觸發咗沽空雷達：' + shortCand.setupName + '）' : '');
+        } else if (earnUnsafe) {
+          verdictTitle = '⚠️ 暫緩進場（14 日內業績跳空紅線）';
+          verdictCls = 'border-rose-500/50 bg-rose-950/30 text-rose-200';
+          verdictReason = '技術面命中 ' + mc + '/6 框架（RS ' + rs + '），但距離業績公佈僅 ' + cand.daysToEarnings + ' 日，隔夜跳空風險極高，建議等業績後消化再部署。';
+        } else if (mc === 0) {
+          verdictTitle = '❌ 目前不可行（6 大框架全數未達標）';
+          verdictCls = 'border-rose-500/50 bg-rose-950/25 text-rose-200';
+          verdictReason = sym + ' 暫未能通過任何一個 QTS / VCP / M.E.T.A. 框架（RS ' + rs + '，3M vs SPX ' + (vsS >= 0 ? '+' : '') + vsS + '%），缺乏明確動能或買入結構，建議繼續觀察。';
+        } else if (isChamp && above50 && qtLight !== 'RED') {
+          verdictTitle = '✅ 可行 — 符合 Pass 2 冠軍框架標準' + (ebo ? '（🔥 已觸發尾市放量突破）' : '（等待尾市放量突破確認）');
+          verdictCls = 'border-emerald-500/60 bg-emerald-950/30 text-emerald-100';
+          verdictReason = '命中 ' + mc + '/6 框架（RS ' + rs + ' / A/D ' + ad + '），屬回測驗證最優區間（Match≥3 或 QTS-FACTOR+PURE-ALPHA）。' + (ebo ? '今日已出現 Vol ' + vm + 'x + 收市強勢 CR ' + cr + '%，可於美股尾市 3:55–3:59 PM 按 ' + smartStopLabel + ' 配合 ' + (qtLight === 'GREEN' ? 'FP 1.0%' : 'HP 0.5%') + ' 等比縮倉進場。' : '目前尚未放量突破 Pivot $' + piv + '，建議先列入觀察清單，等尾市確認 Vol ≥ 1.15x & CR ≥ 50% 先出手。');
+        } else if (isChamp && qtLight === 'RED') {
+          verdictTitle = '⚡ 個股達冠軍標準，但大市紅燈（只宜輕倉 QP/HP 或泊 SGOV）';
+          verdictCls = 'border-amber-500/60 bg-amber-950/30 text-amber-100';
+          verdictReason = sym + ' 本身質素極高（命中 ' + mc + '/6 框架、RS ' + rs + '），但目前大市燈號為 RED（宏觀 ' + (macro.healthScore || '—') + ' 分）。Pass 2 回測證實紅燈期以現金泊短債 SGOV 為主，如執意試水溫請嚴格縮至 QP 0.25%–HP 0.5% 並用 ' + smartStopLabel + '。';
+        } else {
+          verdictTitle = '⚡ 有條件可行（命中 ' + mc + '/6 框架，建議半倉 HP 試探或等共振）';
+          verdictCls = 'border-amber-500/50 bg-amber-950/25 text-amber-100';
+          verdictReason = sym + ' 處於 ' + (above50 ? '50SMA 上方' : '50SMA 下方邊緣') + '，RS ' + rs + '（3M vs SPX ' + (vsS >= 0 ? '+' : '') + vsS + '%），命中 ' + mc + '/6 框架' + (pMeta ? '（含 M.E.T.A. 強勢回調/收復）' : '') + '。未達 ≥3 框架冠軍級共振，建議以 HP 0.5% 起步並套用 ' + smartStopLabel + (slp > 8 ? '（⚠️ 結構止蝕 ' + slp + '% 偏闊，切忌重倉）' : '') + '。';
+        }
+
+        function round1(x) { return Math.round(x * 10) / 10; }
+        function round2(x) { return Math.round(x * 100) / 100; }
+
+        // Build 6-framework exact pass/fail diagnostics
+        const fwCards = [
+          {
+            name: 'QTS-FACTOR', tag: '回報引擎 (PF 2.50)', pass: Boolean(pFac),
+            why: pFac ? '✅ >50S & >200S、距52W新高≤20%、RS ' + rs + '≥75、流動性達標' :
+              '❌ 未達標：' + [
+                !above50 ? '低於50SMA' : '', !above200 ? '低於200SMA' : '',
+                h52 < -20 ? ('距52W高位 ' + h52 + '% <-20%') : '', rs < 75 ? ('RS ' + rs + ' <75') : '',
+                (avM !== null && avM < 0.5) ? '60日均量不足50萬' : ''
+              ].filter(Boolean).join('、') || '1個月波幅/均量未達標'
+          },
+          {
+            name: 'PURE-ALPHA', tag: '低回撤盾牌 (MaxDD -18%)', pass: Boolean(pPa),
+            why: pPa ? '✅ RS ' + rs + '≥89、A/D=' + ad + '、U/D量比 ' + ud + 'x≥1.5、站穩21/50MA' :
+              '❌ 未達標：' + [
+                rs < 89 ? ('RS ' + rs + ' <89') : '', ad !== 'A' ? ('A/D=' + ad + ' (需A級)') : '',
+                ud < 1.5 ? ('U/D量比 ' + ud + 'x <1.5') : '', !above50 ? '低於50SMA' : ''
+              ].filter(Boolean).join('、') || '低於21SMA'
+          },
+          {
+            name: 'DAILY-THEME', tag: '活躍主線題材', pass: Boolean(pDt),
+            why: pDt ? '✅ >21EMA、ADR ' + adr + '%>4%、成交額≥$50M、RS ' + rs + '≥75' :
+              '❌ 未達標：' + [
+                adr <= 4 ? ('ADR ' + adr + '% ≤4%') : '', (dvM !== null && dvM < 50) ? ('成交額 $' + dvM + 'M <$50M') : '',
+                rs < 75 ? ('RS ' + rs + ' <75') : '', (e21 !== null && price <= e21) ? '低於21EMA' : ''
+              ].filter(Boolean).join('、') || '近1週波幅≤3.5%'
+          },
+          {
+            name: 'QTS-RS', tag: '高波幅強領袖', pass: Boolean(pRs),
+            why: pRs ? '✅ >200SMA、ADR ' + adr + '%>4%、成交額≥$50M、RS ' + rs + '≥80' :
+              '❌ 未達標：' + [
+                !above200 ? '低於200SMA' : '', adr <= 4 ? ('ADR ' + adr + '% ≤4%') : '',
+                rs < 80 ? ('RS ' + rs + ' <80') : '', (dvM !== null && dvM < 50) ? ('成交額 $' + dvM + 'M <$50M') : ''
+              ].filter(Boolean).join('、') || '流動性不足'
+          },
+          {
+            name: 'Minervini VCP', tag: '經典緊湊底座', pass: Boolean(pVcp),
+            why: pVcp ? '✅ 完整 Stage 2、收縮比 ' + ct + 'x≤0.90、10日振幅 ' + r10 + '%≤18%、RS≥75' :
+              '❌ 未達標：' + [
+                !s2 ? '未達完整Stage2(50>150>200)' : '', ct > 0.90 ? ('波幅未收縮(' + ct + 'x)') : '',
+                r10 > 18 ? ('10日振幅 ' + r10 + '% >18%') : '', rs < 75 ? ('RS ' + rs + ' <75') : ''
+              ].filter(Boolean).join('、') || '相對大市Alpha≤0'
+          },
+          {
+            name: 'J. Law M.E.T.A. + RS', tag: '強領袖回調/放量收復', pass: Boolean(pMeta),
+            why: pMeta ? '✅ RS ' + rs + ' / RS線強勢，觸發 10/20EMA 縮量回調或放量突破' :
+              '❌ 未達標：' + [
+                !above50 ? '低於50SMA' : '', (rs < 85 && !(r3h && slp20 >= 3)) ? ('RS ' + rs + ' <85') : '',
+                (!ra && !r3h && slp20 < 2) ? 'RS線弱於20MA' : '', '未處於10/20EMA回踩或放量突破點'
+              ].filter(Boolean).join('、')
+          }
+        ];
+
+        const dashUrl = (document.getElementById('dashboard-url-input').value || '').trim() || DEFAULT_DASH_URL;
+        const adrDashHref = dashUrl + (dashUrl.includes('?') ? '&' : '?') + 'side=LONG&ticker=' + encodeURIComponent(sym) + '&entry=' + encodeURIComponent(piv) + '&stop=' + encodeURIComponent(asl) + '&setup=' + encodeURIComponent((cand && cand.patternName) || 'M.E.T.A. Pullback');
+        const structDashHref = dashUrl + (dashUrl.includes('?') ? '&' : '?') + 'side=LONG&ticker=' + encodeURIComponent(sym) + '&entry=' + encodeURIComponent(piv) + '&stop=' + encodeURIComponent(sl) + '&setup=' + encodeURIComponent((cand && cand.patternName) || 'VCP Pivot');
+        const tvHref = 'https://www.tradingview.com/chart/?symbol=' + encodeURIComponent(sym);
+
+        const com = cand && cand.committee ? cand.committee : null;
+        const committeeHtml = com ? (
+          '<div class="glass-card rounded-2xl p-4 space-y-2 text-xs border-indigo-500/30">' +
+          '<div class="flex flex-wrap items-center justify-between gap-2">' +
+          '<span class="font-extrabold text-indigo-300">🏛️ 7-Agent 投研委員會實時審計 (綜合 ' + com.compositeScore + ' 分)</span>' +
+          '<span class="px-2 py-0.5 rounded bg-slate-800 text-amber-300 font-bold">基本面：EPS ' + (cand.epsGrowthYoY !== null && cand.epsGrowthYoY !== undefined ? cand.epsGrowthYoY + '%' : 'N/A') + ' • Rev ' + (cand.revGrowthYoY !== null && cand.revGrowthYoY !== undefined ? cand.revGrowthYoY + '%' : 'N/A') + ' • 機構 ' + (cand.instOwnPct !== null && cand.instOwnPct !== undefined ? cand.instOwnPct + '%' : 'N/A') + '</span>' +
+          '</div>' +
+          '<p class="text-slate-200 font-semibold">' + (com.pmMemo || '') + '</p>' +
+          '<div class="p-2.5 rounded-xl bg-rose-950/30 border border-rose-500/30 text-rose-200 text-[11px]"><strong>😈 魔鬼代言人質疑 (' + com.skepticRiskLevel + ')：</strong>' + (com.devilsAdvocateSummary || '') + '</div>' +
+          (cand.pyramiding ? '<div class="text-[11px] text-sky-300 font-mono">Pyramiding 階梯：B1 $' + cand.pyramiding.b1Low + '–' + cand.pyramiding.b1High + ' (50%) • B2 $' + cand.pyramiding.b2Low + '–' + cand.pyramiding.b2High + ' (25%) • B3 $' + cand.pyramiding.b3Low + '–' + cand.pyramiding.b3High + ' (25%)</div>' : '') +
+          '</div>'
+        ) : '';
+
+        box.innerHTML =
+          '<div class="space-y-4">' +
+            // 1. Verdict Banner
+            '<div class="glass-card rounded-2xl p-5 border ' + verdictCls + ' space-y-3">' +
+              '<div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">' +
+                '<div>' +
+                  '<div class="flex flex-wrap items-center gap-2">' +
+                    '<span class="text-xl font-extrabold text-white tracking-tight">' + sym + '</span>' +
+                    '<span class="text-xs text-slate-300 font-semibold">' + nm + '</span>' +
+                    '<span class="px-2 py-0.5 rounded bg-slate-900/80 text-slate-300 text-[10px] font-bold">' + sec + '</span>' +
+                    '<span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-extrabold">命中 ' + mc + '/6 框架 • RS ' + rs + ' • A/D ' + ad + '</span>' +
+                  '</div>' +
+                  '<div class="text-sm sm:text-base font-extrabold mt-1.5">' + verdictTitle + '</div>' +
+                '</div>' +
+                '<div class="flex flex-wrap items-center gap-2 shrink-0">' +
+                  '<a href="' + adrDashHref + '" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold transition">📊 用 1.8×ADR 落盤 ($' + asl + ') ↗</a>' +
+                  '<a href="' + structDashHref + '" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-500/40 text-xs font-bold transition">📊 結構止蝕落盤 ($' + sl + ') ↗</a>' +
+                  '<a href="' + tvHref + '" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 text-xs font-bold transition">📈 TradingView ↗</a>' +
+                '</div>' +
+              '</div>' +
+              '<p class="text-xs leading-relaxed text-slate-100/95">' + verdictReason + '</p>' +
+            '</div>' +
+
+            // 2. Quantitative Metrics Strip (4 Cards)
+            '<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">' +
+              '<div class="glass-card rounded-2xl p-4 space-y-1.5">' +
+                '<div class="text-[10px] text-slate-400 font-bold uppercase">1. 趨勢與均線位置</div>' +
+                '<div class="font-extrabold ' + stageCls + '">' + stageTxt + '</div>' +
+                '<div class="text-[11px] text-slate-300 tabular-nums">現價 <strong>$' + price + '</strong> • 距 52W 高 <strong>' + h52 + '%</strong></div>' +
+                '<div class="text-[10px] text-slate-400 tabular-nums">20E $' + (e20 || '—') + ' • 50S $' + (s50 || '—') + ' • 200S $' + (s200 || '—') + '</div>' +
+              '</div>' +
+              '<div class="glass-card rounded-2xl p-4 space-y-1.5">' +
+                '<div class="text-[10px] text-slate-400 font-bold uppercase">2. 相對強度 (Relative Strength)</div>' +
+                '<div class="text-base font-extrabold text-amber-300 tabular-nums">RS Rating ' + rs + '/99 <span class="text-xs ' + (slp20 >= 0 ? 'text-emerald-400' : 'text-rose-400') + '">(20D ' + (slp20 >= 0 ? '+' : '') + slp20 + '%)</span></div>' +
+                '<div class="text-[11px] text-sky-300 tabular-nums">3M vs SPX ' + (vsS >= 0 ? '+' : '') + vsS + '% • NDX ' + (vsN >= 0 ? '+' : '') + vsN + '% • SOXX ' + (vsX >= 0 ? '+' : '') + vsX + '%</div>' +
+                '<div class="text-[10px] text-slate-400">RS 線 > 20MA：' + (ra ? '🟢 是' : '🔴 否') + ' • 3月RS新高：' + (r3h ? '🔥 是' : '否') + '</div>' +
+              '</div>' +
+              '<div class="glass-card rounded-2xl p-4 space-y-1.5">' +
+                '<div class="text-[10px] text-slate-400 font-bold uppercase">3. 量價與尾市確認 (Pass 2 核心)</div>' +
+                '<div class="font-extrabold ' + (ebo ? 'text-emerald-400' : 'text-slate-200') + '">' + (ebo ? '🔥 已觸發尾市放量突破 (EOD Confirm)' : '⏸ 未觸發當日放量突破') + '</div>' +
+                '<div class="text-[11px] text-slate-300 tabular-nums">量比 <strong>' + vm + 'x</strong> (門檻≥1.15x) • 收市強度 CR <strong>' + cr + '%</strong> (≥50%)</div>' +
+                '<div class="text-[10px] text-slate-400 tabular-nums">U/D 量比 ' + ud + 'x • VDU ' + vdu + 'x • 收縮比 ' + ct + 'x</div>' +
+              '</div>' +
+              '<div class="glass-card rounded-2xl p-4 space-y-1.5">' +
+                '<div class="text-[10px] text-slate-400 font-bold uppercase">4. 雙止蝕方案與波幅 (ADR ' + adr + '%)</div>' +
+                '<div class="text-[11px] text-emerald-300 font-bold tabular-nums">★ 1.8×ADR 止蝕：$' + asl + ' (-' + aslp + '%)</div>' +
+                '<div class="text-[11px] tabular-nums ' + (slp > 8 ? 'text-amber-300 font-bold' : 'text-slate-300') + '">結構止蝕 (10D低)：$' + sl + ' (-' + slp + '%)' + (slp > 8 ? ' ⚠️>8%' : '') + '</div>' +
+                '<div class="text-[10px] text-slate-400">Pivot 參考：$' + piv + ' • 大市燈號：<strong>' + qtLight + '</strong></div>' +
+              '</div>' +
+            '</div>' +
+
+            // 3. 6-Framework Pass/Fail Grid
+            '<div class="glass-card rounded-2xl p-4 space-y-3">' +
+              '<div class="flex items-center justify-between">' +
+                '<h3 class="text-xs font-extrabold text-white">📋 6 大框架逐條體檢明細 (' + mc + '/6 通過)</h3>' +
+                '<span class="text-[10px] text-slate-400">Pass 2 冠軍門檻：≥3 框架共振 或 (QTS-FACTOR + PURE-ALPHA)</span>' +
+              '</div>' +
+              '<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs">' +
+                fwCards.map(fc =>
+                  '<div class="p-3 rounded-xl border ' + (fc.pass ? 'bg-emerald-950/25 border-emerald-500/40' : 'bg-slate-950/70 border-slate-800') + ' space-y-1">' +
+                    '<div class="flex items-center justify-between">' +
+                      '<span class="font-extrabold ' + (fc.pass ? 'text-emerald-300' : 'text-slate-300') + '">' + fc.name + '</span>' +
+                      '<span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold ' + (fc.pass ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/15 text-rose-400') + '">' + (fc.pass ? 'PASS' : 'FAIL') + '</span>' +
+                    '</div>' +
+                    '<div class="text-[10px] text-slate-400">' + fc.tag + '</div>' +
+                    '<div class="text-[11px] leading-snug ' + (fc.pass ? 'text-emerald-100' : 'text-slate-300') + '">' + fc.why + '</div>' +
+                  '</div>'
+                ).join('') +
+              '</div>' +
+            '</div>' +
+
+            committeeHtml +
+          '</div>';
       }
 
       async function fetchFromCloud(silent) {
@@ -1387,17 +1778,40 @@
         document.getElementById('btn-fetch-cloud').addEventListener('click', () => fetchFromCloud(false));
 
         document.getElementById('btn-mode-long').addEventListener('click', () => {
-          activeMode = 'LONG';
-          document.getElementById('btn-mode-long').className = 'px-2.5 py-1 rounded-lg bg-emerald-500 text-slate-950 font-extrabold cursor-pointer';
-          document.getElementById('btn-mode-short').className = 'px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/40 font-extrabold cursor-pointer';
+          setActiveModeUI('LONG');
           renderTable(isLeadingPresetActive);
         });
 
-        document.getElementById('btn-mode-short').addEventListener('click', () => {
-          activeMode = 'SHORT';
-          document.getElementById('btn-mode-short').className = 'px-2.5 py-1 rounded-lg bg-rose-500 text-slate-950 font-extrabold cursor-pointer';
-          document.getElementById('btn-mode-long').className = 'px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-300 font-bold cursor-pointer';
+        document.getElementById('btn-mode-validator').addEventListener('click', () => {
+          setActiveModeUI('VALIDATOR');
           renderTable(isLeadingPresetActive);
+          const inp = document.getElementById('val-ticker-input');
+          if (inp) inp.focus();
+        });
+
+        document.getElementById('btn-mode-short').addEventListener('click', () => {
+          setActiveModeUI('SHORT');
+          renderTable(isLeadingPresetActive);
+        });
+
+        document.getElementById('btn-toggle-adv-filters').addEventListener('click', (e) => {
+          advFiltersOpen = !advFiltersOpen;
+          document.getElementById('long-filters-bar').classList.toggle('hidden', activeMode !== 'LONG' || !advFiltersOpen);
+          const btn = document.getElementById('btn-toggle-adv-filters');
+          if (btn) btn.classList.toggle('border-emerald-500/60', advFiltersOpen);
+        });
+
+        document.getElementById('btn-run-validate').addEventListener('click', () => {
+          runSingleStockValidator(document.getElementById('val-ticker-input').value);
+        });
+        document.getElementById('val-ticker-input').addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            runSingleStockValidator(e.target.value);
+          }
+        });
+        document.querySelectorAll('.btn-quick-val').forEach(btn => {
+          btn.addEventListener('click', () => runSingleStockValidator(btn.dataset.valSym));
         });
 
         document.getElementById('short-tbody').addEventListener('click', (e) => {
@@ -1440,12 +1854,21 @@
         });
 
         document.getElementById('screener-tbody').addEventListener('click', (e) => {
+          const valBtn = e.target.closest('.btn-row-validate');
+          if (valBtn) {
+            setActiveModeUI('VALIDATOR');
+            renderTable(isLeadingPresetActive);
+            runSingleStockValidator(valBtn.dataset.valSym);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            return;
+          }
           const btn = e.target.closest('.btn-copy-ticket');
           if (btn) copyText(btn.dataset.copy);
         });
 
         renderTable(false);
         fetchFromCloud(true);
+        loadValidatorDb();
       });
     })();
   </script>
