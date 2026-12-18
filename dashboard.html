@@ -662,7 +662,7 @@
                 <th class="py-3 px-3 font-semibold text-right">Unrealized PnL</th>
                 <th class="py-3 px-3 font-semibold text-right">Trailing SL (止蝕)</th>
                 <th class="py-3 px-3 font-semibold text-right">Risk to Stop</th>
-                <th class="py-3 px-3 font-semibold text-right">Open R</th>
+                <th class="py-3 px-3 font-semibold text-right" title="上行 Account 1%R（未實現盈虧 ÷ 帳戶 1R 單位）；下行 Trade R（按本倉初始止蝕距離計）">Open R (Acct / Trade)</th>
                 <th class="py-3 px-3 font-semibold text-center">Execution</th>
               </tr>
             </thead>
@@ -715,7 +715,7 @@
                 <th class="py-3 px-3 font-semibold text-right">Fees</th>
                 <th class="py-3 px-3 font-semibold text-right">Financing</th>
                 <th class="py-3 px-3 font-semibold text-right">Net Realized</th>
-                <th class="py-3 px-3 font-semibold text-right">Realized R</th>
+                <th class="py-3 px-3 font-semibold text-right" title="上行 Account 1%R（淨已實現盈虧 ÷ 帳戶 1R 單位）；下行 Trade R（按本倉初始止蝕距離計）">Realized R (Acct / Trade)</th>
                 <th class="py-3 px-3 font-semibold text-right">Running Equity</th>
                 <th class="py-3 px-3 font-semibold text-right">DD %</th>
                 <th class="py-3 px-3 font-semibold">Post-Trade Review (覆盤筆記)</th>
@@ -1037,7 +1037,7 @@ TSLA, 345.80
             <span id="prev-gross-pnl" class="font-bold text-slate-900 dark:text-white tabular-nums">$0.00</span>
           </div>
           <div class="flex justify-between">
-            <span class="text-slate-500 dark:text-slate-400">Realized R:</span>
+            <span class="text-slate-500 dark:text-slate-400">Realized R (Acct / Trade):</span>
             <span id="prev-r-mult" class="font-bold tabular-nums">0.00R</span>
           </div>
           <div class="col-span-2 pt-2 mt-1 border-t border-slate-200 dark:border-slate-800 flex justify-between items-center">
@@ -1722,6 +1722,7 @@ TSLA, 345.80
           const sddToStop = isShort ? Math.max(0, sl - entry) * shares : Math.max(0, entry - sl) * shares;
           const mddToStop = isShort ? Math.max(0, sl - cur) * shares : Math.max(0, cur - sl) * shares;
           const openR = initR > 0 ? (isShort ? (entry - cur) / initR : (cur - entry) / initR) : 0;
+          const acctOpenR = metrics.budget10Pct > 0 ? unrl / metrics.budget10Pct : null;
           const isInProfit = unrl > 0;
           const gfSym = formatGoogleFinanceSymbol(h.ticker);
 
@@ -1762,7 +1763,10 @@ TSLA, 345.80
                 </div>
               </td>
               <td class="py-3 px-3 text-right tabular-nums"><div class="font-semibold ${sddToStop === 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-300'}">${sddToStop === 0 ? '$0 (BE✓)' : fmtCurrency(sddToStop)}</div><div class="text-[9px] text-slate-400">MDD ${fmtCurrency(mddToStop)}</div></td>
-              <td class="py-3 px-3 text-right font-extrabold tabular-nums ${openR >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500 dark:text-rose-400'}">${fmtR(openR)}</td>
+              <td class="py-3 px-3 text-right tabular-nums">
+                <div title="Account 1%R (未實現盈虧 ÷ 帳戶 1R 單位)" class="font-extrabold ${(acctOpenR ?? openR) >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500 dark:text-rose-400'}">${acctOpenR !== null ? fmtR(acctOpenR) : '—'}</div>
+                <div title="Trade R (按本倉初始止蝕距離計)" class="text-[9px] text-slate-400">Trade ${fmtR(openR)}</div>
+              </td>
               <td class="py-3 px-3 text-center">
                 <button type="button" data-id="${h.tradeId}"
                   class="btn-open-trim px-2.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-[11px] transition cursor-pointer">
@@ -1803,6 +1807,11 @@ TSLA, 345.80
           const net = Number(r.netPnL) || 0;
           const fees = Number(r.fees) || 0;
           const interest = Number(r.marginInterest) || 0;
+          const acctR = isExit
+            ? (r.accountR !== undefined && r.accountR !== null
+              ? Number(r.accountR)
+              : (metrics.budget10Pct > 0 ? net / metrics.budget10Pct : null))
+            : null;
           if (isExit) {
             sumFees += fees;
             sumInterest += interest;
@@ -1833,8 +1842,11 @@ TSLA, 345.80
               <td class="py-2.5 px-3 text-right tabular-nums font-extrabold ${!isExit ? 'text-slate-400' : net >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500 dark:text-rose-400'}">
                 ${isExit ? fmtSignedCurrency(net) : '—'}
               </td>
-              <td class="py-2.5 px-3 text-right tabular-nums font-bold ${!isExit ? 'text-slate-400' : (Number(r.realizedR) || 0) >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500 dark:text-rose-400'}">
-                ${isExit ? fmtR(r.realizedR) : '—'}
+              <td class="py-2.5 px-3 text-right tabular-nums">
+                ${isExit ? `
+                  <div title="Account 1%R (淨已實現盈虧 ÷ 帳戶 1R 單位)" class="font-bold ${(acctR ?? (Number(r.realizedR) || 0)) >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500 dark:text-rose-400'}">${acctR !== null ? fmtR(acctR) : '—'}</div>
+                  <div title="Trade R (按本倉初始止蝕距離計)" class="text-[9px] text-slate-400">Trade ${fmtR(r.realizedR)}</div>
+                ` : '<span class="text-slate-400">—</span>'}
               </td>
               <td class="py-2.5 px-3 text-right tabular-nums font-semibold">${fmtCurrency(r._runningEquity)}</td>
               <td class="py-2.5 px-3 text-right tabular-nums text-rose-500 dark:text-rose-300">${fmtPct(r._ddPct)}</td>
@@ -2375,6 +2387,8 @@ TSLA, 345.80
         const netPnL = grossPnL - fees - interest;
         const initRiskTotal = (Number(h.initialRiskPerShare) || Math.max(0.0001, Math.abs(h.entryPrice - h.stopLoss))) * exitShares;
         const realizedR = initRiskTotal > 0 ? netPnL / initRiskTotal : 0;
+        const metrics = computePortfolioMetrics();
+        const acctRealizedR = metrics.budget10Pct > 0 ? netPnL / metrics.budget10Pct : null;
 
         const isPartial = exitShares < (Number(h.shares) || 0) - 0.00001;
         document.getElementById('wrap-move-be').classList.toggle('hidden', !isPartial);
@@ -2383,8 +2397,10 @@ TSLA, 345.80
         document.getElementById('prev-margin-interest').textContent = fmtCurrency(interest);
         document.getElementById('prev-gross-pnl').textContent = fmtSignedCurrency(grossPnL);
         const rEl = document.getElementById('prev-r-mult');
-        rEl.textContent = fmtR(realizedR);
-        rEl.className = `font-bold tabular-nums ${realizedR >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500 dark:text-rose-400'}`;
+        rEl.textContent = acctRealizedR !== null
+          ? `${fmtR(acctRealizedR)} (Trade ${fmtR(realizedR)})`
+          : `Trade ${fmtR(realizedR)}`;
+        rEl.className = `font-bold tabular-nums ${(acctRealizedR ?? realizedR) >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500 dark:text-rose-400'}`;
 
         const netEl = document.getElementById('prev-net-pnl');
         netEl.textContent = fmtSignedCurrency(netPnL);
@@ -2730,6 +2746,8 @@ TSLA, 345.80
           const netPnL = grossPnL - fees - interest;
           const initR = Number(h.initialRiskPerShare) || Math.max(0.0001, Math.abs(h.entryPrice - h.stopLoss));
           const realizedR = (initR * exitShares) > 0 ? netPnL / (initR * exitShares) : 0;
+          const exitMetrics = computePortfolioMetrics();
+          const acctRealizedR = exitMetrics.budget10Pct > 0 ? netPnL / exitMetrics.budget10Pct : null;
 
           const remaining = h.shares - exitShares;
           const isFullClose = remaining <= 0.00001;
@@ -2751,6 +2769,7 @@ TSLA, 345.80
             fees,
             marginInterest: interest,
             netPnL,
+            accountR: acctRealizedR,
             realizedR,
             notes: notes || (isFullClose ? 'Full Exit' : 'Scale-Out Tranche')
           });
@@ -2765,7 +2784,7 @@ TSLA, 345.80
           saveState();
           closeTrimModal();
           refreshAll();
-          showToast(`${h.ticker} ${isFullClose ? '已全部平倉' : '分批止賺已入帳'}：淨盈虧 ${fmtSignedCurrency(netPnL)} (${fmtR(realizedR)})`);
+          showToast(`${h.ticker} ${isFullClose ? '已全部平倉' : '分批止賺已入帳'}：淨盈虧 ${fmtSignedCurrency(netPnL)} (${acctRealizedR !== null ? `Acct ${fmtR(acctRealizedR)} / ` : ''}Trade ${fmtR(realizedR)})`);
         });
 
         // Trade Ledger Filters, Inline Notes & Delete
@@ -2834,11 +2853,11 @@ TSLA, 345.80
             showToast('暫無交易記錄可匯出', 'warning');
             return;
           }
-          const headers = ['TradeID', 'Date', 'Side', 'Action', 'Ticker', 'Setup', 'Shares', 'Price', 'HoldingDays', 'Fees', 'FinancingCost', 'NetRealizedPnL', 'RealizedR', 'RunningEquity', 'Notes'];
+          const headers = ['TradeID', 'Date', 'Side', 'Action', 'Ticker', 'Setup', 'Shares', 'Price', 'HoldingDays', 'Fees', 'FinancingCost', 'NetRealizedPnL', 'AccountR', 'RealizedTradeR', 'RunningEquity', 'Notes'];
           const rows = state.tradeLog.map(r => [
             r.tradeId, r.date, r.side, r.action, r.ticker, `"${(r.setupTag || '').replace(/"/g, '""')}"`,
             r.shares, r.price, r.holdingDays || 0, r.fees || 0, (r.marginInterest || 0).toFixed(2),
-            (r.netPnL || 0).toFixed(2), (r.realizedR || 0).toFixed(2), (r._runningEquity || 0).toFixed(2),
+            (r.netPnL || 0).toFixed(2), (r.accountR !== undefined && r.accountR !== null ? Number(r.accountR) : 0).toFixed(2), (r.realizedR || 0).toFixed(2), (r._runningEquity || 0).toFixed(2),
             `"${(r.notes || '').replace(/"/g, '""')}"`
           ]);
           const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
