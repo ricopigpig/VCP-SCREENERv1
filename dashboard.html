@@ -147,6 +147,21 @@
       </div>
     </div>
 
+    <!-- Data Freshness & Last Update Strip -->
+    <div id="data-freshness-bar" class="max-w-[1440px] mx-auto px-4 sm:px-6 py-1.5 border-t border-slate-200/70 dark:border-slate-800/70 bg-slate-50/90 dark:bg-slate-900/60 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+      <div class="flex flex-wrap items-center gap-2">
+        <span id="freshness-dot" class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
+        <span id="freshness-mode-pill" class="px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-500/30 font-bold text-[10px]">GitHub Cloud EOD (每日收市價)</span>
+        <span id="freshness-feed-time" class="text-slate-600 dark:text-slate-300 tabular-nums">報價庫最後更新：讀取中...</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <span id="freshness-sync-time" class="text-slate-500 dark:text-slate-400 tabular-nums">持倉最近同步：尚未同步</span>
+        <button id="btn-freshness-sync" type="button" class="px-2 py-0.5 rounded-md bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 border border-emerald-500/35 font-bold text-[10px] transition cursor-pointer">
+          ↻ 檢查 / 同步報價
+        </button>
+      </div>
+    </div>
+
     <!-- Navigation Bar -->
     <div class="max-w-[1440px] mx-auto px-4 sm:px-6 border-t border-slate-200/80 dark:border-slate-800/60 overflow-x-auto">
       <nav class="flex items-center justify-between py-2 min-w-max gap-4" aria-label="Main Tabs">
@@ -1075,6 +1090,7 @@ TSLA, 345.80
       const LEGACY_KEY = 'vcp_swing_risk_dashboard_v2';
       const FEED_KEY = 'vcp_pro_feed_config_v1';
       const THEME_KEY = 'vcp_pro_theme';
+      const SYNC_META_KEY = 'vcp_pro_sync_meta_v1';
 
       const getDefaultState = () => ({
         initialCapital: 0,
@@ -1092,7 +1108,10 @@ TSLA, 345.80
         gasUrl: '',
         githubEodUrl: DEFAULT_GITHUB_EOD_URL
       });
-      let githubEodCache = { ts: 0, updatedAt: '', prices: null };
+      let githubEodCache = { ts: 0, updatedAt: '', count: 0, prices: null };
+      let lastSyncMeta = (() => {
+        try { return JSON.parse(localStorage.getItem(SYNC_META_KEY) || 'null'); } catch (e) { return null; }
+      })();
 
       let state = loadState();
       let feedConfig = loadFeedConfig();
@@ -1201,9 +1220,103 @@ TSLA, 345.80
         }
       }
 
+      function parseUtcStamp(str) {
+        if (!str) return null;
+        const clean = String(str).trim().replace(' UTC', 'Z').replace(' ', 'T');
+        const d = new Date(clean.endsWith('Z') ? clean : (clean + 'Z'));
+        return isNaN(d.getTime()) ? null : d;
+      }
+
+      function formatLocalTime(d) {
+        if (!d || isNaN(d.getTime())) return '未知';
+        const pad = n => String(n).padStart(2, '0');
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      }
+
+      function formatRelAge(d) {
+        if (!d || isNaN(d.getTime())) return '';
+        const diffMs = Date.now() - d.getTime();
+        if (diffMs < 60 * 1000) return '剛剛';
+        const mins = Math.floor(diffMs / 60000);
+        if (mins < 60) return `${mins} 分鐘前`;
+        const hrs = Math.floor(mins / 60);
+        if (hrs < 48) return `${hrs} 小時前`;
+        const days = Math.floor(hrs / 24);
+        return `${days} 日前`;
+      }
+
+      function updateFreshnessBar() {
+        const dot = document.getElementById('freshness-dot');
+        const modePill = document.getElementById('freshness-mode-pill');
+        const feedEl = document.getElementById('freshness-feed-time');
+        const syncEl = document.getElementById('freshness-sync-time');
+        if (!dot || !modePill || !feedEl || !syncEl) return;
+
+        const isLiveProvider = ['finnhub_byok', 'twelvedata_byok', 'cf_worker', 'gas_proxy'].includes(feedConfig.provider);
+        const modeLabels = {
+          github_eod: '📡 GitHub Cloud EOD (每日收市價 • 非盤中實時)',
+          finnhub_byok: '⚡ Finnhub Live (盤中即時報價)',
+          twelvedata_byok: '⚡ Twelve Data Live (美股/港股即時)',
+          polygon_byok: '📡 Polygon EOD (上日收市價)',
+          cf_worker: '⚡ Cloudflare Worker (即時報價)',
+          gas_proxy: '⚡ Custom GAS (即時報價)'
+        };
+        modePill.textContent = modeLabels[feedConfig.provider] || modeLabels.github_eod;
+
+        const feedStampStr = githubEodCache.updatedAt || (lastSyncMeta && lastSyncMeta.feedUpdatedAt) || '';
+        const feedDate = parseUtcStamp(feedStampStr);
+        const cntStr = githubEodCache.count ? ` • ${githubEodCache.count.toLocaleString()} 隻` : '';
+
+        if (isLiveProvider) {
+          dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0';
+          feedEl.textContent = feedDate
+            ? `備援 EOD 庫：${formatLocalTime(feedDate)} (${formatRelAge(feedDate)})${cntStr} • 同步時優先直連即時報價`
+            : `即時報價源已啟用（按同步即拉取最新盤中價）`;
+        } else if (feedDate) {
+          const ageHrs = (Date.now() - feedDate.getTime()) / 3600000;
+          if (ageHrs <= 26) {
+            dot.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
+          } else if (ageHrs <= 78) {
+            dot.className = 'w-2 h-2 rounded-full bg-amber-400 shrink-0';
+          } else {
+            dot.className = 'w-2 h-2 rounded-full bg-rose-500 shrink-0';
+          }
+          const staleNote = ageHrs > 78 ? ' ⚠️ 超過 3 日未更新' : '';
+          feedEl.textContent = `報價庫最後更新：${formatLocalTime(feedDate)} 本地時間 (${feedStampStr} • ${formatRelAge(feedDate)}${cntStr})${staleNote}`;
+        } else {
+          dot.className = 'w-2 h-2 rounded-full bg-amber-400 shrink-0';
+          feedEl.textContent = '報價庫時間：等待連線讀取（離線時可用 Batch Paste 手動貼價）';
+        }
+
+        if (lastSyncMeta && lastSyncMeta.ts) {
+          const sd = new Date(lastSyncMeta.ts);
+          syncEl.textContent = `持倉最近同步：${formatLocalTime(sd)} (${formatRelAge(sd)} • ${lastSyncMeta.source || 'EOD'})`;
+        } else {
+          syncEl.textContent = '持倉最近同步：尚未同步（顯示為你上次輸入/還原價）';
+        }
+      }
+
+      function recordSyncMeta(sourceStr) {
+        lastSyncMeta = {
+          ts: Date.now(),
+          source: sourceStr || 'GitHub EOD',
+          feedUpdatedAt: githubEodCache.updatedAt || ''
+        };
+        try { localStorage.setItem(SYNC_META_KEY, JSON.stringify(lastSyncMeta)); } catch (e) {}
+        updateFreshnessBar();
+      }
+
+      async function probeFeedFreshness(force = false) {
+        try {
+          await loadGithubEodPrices(force);
+        } catch (e) {}
+        updateFreshnessBar();
+      }
+
       function saveFeedConfig() {
         localStorage.setItem(FEED_KEY, JSON.stringify(feedConfig));
         updateFeedBadge();
+        updateFreshnessBar();
       }
 
       function updateFeedBadge() {
@@ -2162,7 +2275,8 @@ TSLA, 345.80
             if (!res.ok) throw new Error('HTTP ' + res.status);
             const data = await res.json();
             if (data && data.prices && typeof data.prices === 'object') {
-              githubEodCache = { ts: now, updatedAt: data.updatedAt || '', prices: data.prices };
+              githubEodCache = { ts: now, updatedAt: data.updatedAt || '', count: data.count || Object.keys(data.prices).length, prices: data.prices };
+              updateFreshnessBar();
               return githubEodCache;
             }
           } catch (e) {
@@ -2305,6 +2419,7 @@ TSLA, 345.80
           h.currentPrice = result.price;
           saveState();
           refreshAll();
+          recordSyncMeta(result.source);
           document.getElementById('gf-cors-notice').classList.add('hidden');
           statusEl.textContent = `${h.ticker} = ${fmtCurrency(result.price)} (${result.source})`;
           showToast(`已同步 ${h.ticker} 收市價：${fmtCurrency(result.price)}`);
@@ -2327,6 +2442,7 @@ TSLA, 345.80
 
         let okCount = 0;
         let failCount = 0;
+        let lastSource = '';
 
         for (let i = 0; i < state.holdings.length; i++) {
           const h = state.holdings[i];
@@ -2334,6 +2450,7 @@ TSLA, 345.80
           try {
             const result = await fetchEODPriceDetailed(h.ticker, i === 0);
             h.currentPrice = result.price;
+            lastSource = result.source;
             okCount++;
           } catch (e) {
             failCount++;
@@ -2347,6 +2464,7 @@ TSLA, 345.80
         btn.classList.remove('opacity-60');
         saveState();
         refreshAll();
+        if (okCount > 0) recordSyncMeta(lastSource);
 
         const nowStr = new Date().toLocaleTimeString('en-US', { hour12: false, hour: '2-digit', minute: '2-digit' });
         if (okCount > 0 && failCount === 0) {
@@ -2742,6 +2860,17 @@ TSLA, 345.80
         });
 
         document.getElementById('btn-sync-gf-all').addEventListener('click', syncAllHoldingsPrices);
+        const btnFreshSync = document.getElementById('btn-freshness-sync');
+        if (btnFreshSync) {
+          btnFreshSync.addEventListener('click', async () => {
+            if (state.holdings.length > 0) {
+              await syncAllHoldingsPrices();
+            } else {
+              await probeFeedFreshness(true);
+              showToast(githubEodCache.updatedAt ? `報價庫已更新：${githubEodCache.updatedAt}` : '無法讀取報價庫時間', githubEodCache.updatedAt ? 'success' : 'warning');
+            }
+          });
+        }
 
         // Trim Modal Events
         document.getElementById('btn-close-trim-modal').addEventListener('click', closeTrimModal);
@@ -3163,10 +3292,13 @@ TSLA, 345.80
       window.addEventListener('DOMContentLoaded', () => {
         initTheme();
         updateFeedBadge();
+        updateFreshnessBar();
         bindEvents();
         switchTab('overview');
         refreshAll();
         applyUrlHandoff();
+        probeFeedFreshness(false);
+        setInterval(updateFreshnessBar, 60000);
       });
     })();
   </script>

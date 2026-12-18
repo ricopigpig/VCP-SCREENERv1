@@ -76,6 +76,17 @@
         </label>
       </div>
     </div>
+    <!-- Data Freshness Strip -->
+    <div id="screener-freshness-bar" class="max-w-[1580px] mx-auto px-4 sm:px-6 py-1.5 border-t border-slate-800/70 bg-slate-900/70 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+      <div class="flex flex-wrap items-center gap-2">
+        <span id="scr-fresh-dot" class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
+        <span class="px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30 text-[10px] font-bold">每日美股收市後更新 (EOD)</span>
+        <span id="scr-fresh-text" class="text-slate-200 font-medium tabular-nums">雷達最後掃描更新：同步中...</span>
+      </div>
+      <div class="flex items-center gap-2 text-[10px] text-slate-400">
+        <span id="scr-fresh-badge" class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-bold">等待同步</span>
+      </div>
+    </div>
   </header>
 
   <!-- Main Top-Down Funnel Workspace -->
@@ -1086,6 +1097,7 @@
           if (cntMetaEl) cntMetaEl.textContent = metaCnt;
           document.getElementById('stat-universe').textContent = screenerData.universeCount ? screenerData.universeCount.toLocaleString() : '—';
           document.getElementById('stat-updated').textContent = screenerData.updatedAt || '—';
+          updateScreenerFreshnessBar(screenerData.updatedAt);
 
           const dashUrl = (document.getElementById('dashboard-url-input').value || '').trim() || DEFAULT_DASH_URL;
           document.getElementById('btn-open-dashboard-top').href = dashUrl;
@@ -1176,6 +1188,41 @@
         } catch (err) {
           console.error(err);
           showToast('渲染錯誤：' + err.message);
+        }
+      }
+
+      function updateScreenerFreshnessBar(rawStamp) {
+        const dot = document.getElementById('scr-fresh-dot');
+        const txt = document.getElementById('scr-fresh-text');
+        const badge = document.getElementById('scr-fresh-badge');
+        if (!dot || !txt || !badge) return;
+        const s = String(rawStamp || '').trim();
+        const m = s.match(/(\d{4}-\d{2}-\d{2})\s+(\d{2}:\d{2})(?::(\d{2}))?\s*UTC/i);
+        if (!m) {
+          dot.className = 'w-2 h-2 rounded-full bg-amber-400 shrink-0';
+          txt.textContent = '雷達最後掃描更新：' + (s || '尚未同步');
+          badge.className = 'px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 font-bold';
+          badge.textContent = '樣本 / 本地模式';
+          return;
+        }
+        const d = new Date(m[1] + 'T' + m[2] + ':' + (m[3] || '00') + 'Z');
+        const pad = n => String(n).padStart(2, '0');
+        const localStr = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+        const ageHrs = (Date.now() - d.getTime()) / 3600000;
+        const rel = ageHrs < 1 ? (Math.max(1, Math.floor(ageHrs * 60)) + ' 分鐘前') : (ageHrs < 48 ? (Math.floor(ageHrs) + ' 小時前') : (Math.floor(ageHrs / 24) + ' 日前'));
+        txt.textContent = '雷達最後掃描更新：' + localStr + ' 本地時間 (' + s + ' • ' + rel + ')';
+        if (ageHrs <= 26) {
+          dot.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
+          badge.className = 'px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/35 font-bold';
+          badge.textContent = '🟢 最新 EOD 數據';
+        } else if (ageHrs <= 78) {
+          dot.className = 'w-2 h-2 rounded-full bg-amber-400 shrink-0';
+          badge.className = 'px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/35 font-bold';
+          badge.textContent = '🟡 超過 24 小時（或屬週末休市）';
+        } else {
+          dot.className = 'w-2 h-2 rounded-full bg-rose-500 shrink-0';
+          badge.className = 'px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/35 font-bold';
+          badge.textContent = '🔴 超過 3 日未更新，請按右上同步或跑 Actions';
         }
       }
 
