@@ -995,10 +995,12 @@
           tbody.innerHTML = '<tr><td colspan="10" class="py-10 text-center text-slate-400">暫無符合嚴格 QTS 沽空門檻（市值≥$2B、均量≥1M、50/80 魚身、SL≤8%）的候選股</td></tr>';
           return;
         }
+        const dashUrl = (document.getElementById('dashboard-url-input').value || '').trim() || DEFAULT_DASH_URL;
         tbody.innerHTML = filtered.map(s => {
           const tvUrl = 'https://www.tradingview.com/chart/?symbol=' + encodeURIComponent(s.ticker);
           const capStr = s.marketCapB ? '$' + s.marketCapB + 'B' : '';
           const ticket = 'SHORT ' + s.ticker + ' | ' + s.setupName + ' | Entry: $' + s.shortEntry + ' | Stop: $' + s.shortStop + ' (+' + s.stopDistPct + '%) | Target: $' + s.supportTarget;
+          const shortDashHref = dashUrl + (dashUrl.includes('?') ? '&' : '?') + 'side=SHORT&ticker=' + encodeURIComponent(s.ticker) + '&entry=' + encodeURIComponent(s.shortEntry) + '&stop=' + encodeURIComponent(s.shortStop) + '&setup=' + encodeURIComponent('Short Breakdown');
           return '<tr class="hover:bg-rose-950/20 transition align-top">' +
             '<td class="py-3 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/40 font-extrabold text-[10px]">' + s.setupName + '</span><div class="text-[10px] text-slate-300 font-bold mt-1">Short Score ' + s.shortScore + '/100</div></td>' +
             '<td class="py-3 px-3 whitespace-nowrap"><div class="flex items-center gap-1.5"><a href="' + tvUrl + '" target="_blank" rel="noopener noreferrer" class="font-extrabold text-white hover:text-rose-400 underline text-sm">' + s.ticker + '</a>' + (s.inSP500 ? '<span class="px-1 rounded bg-slate-800 text-slate-300 text-[9px]">SP500</span>' : '') + '</div><div class="text-[10px] text-slate-400">' + (s.companyName || '') + '</div><div class="text-[10px] text-slate-500">' + (s.sector || '') + (capStr ? ' • ' + capStr : '') + ' • Vol ' + s.avgVol50M + 'M</div></td>' +
@@ -1009,7 +1011,7 @@
             '<td class="py-3 px-3 text-right font-extrabold tabular-nums ' + (s.rewardRisk >= 2 ? 'text-emerald-300' : 'text-slate-300') + '">' + s.rewardRisk + 'R</td>' +
             '<td class="py-3 px-3 text-right tabular-nums"><div class="text-rose-300 font-bold">' + s.pctFromHigh + '%</div><div class="text-[10px] text-slate-400">前升 +' + s.priorRunupPct + '%</div></td>' +
             '<td class="py-3 px-3 text-right tabular-nums"><div class="text-slate-200 font-bold">RS ' + (s.rsRating || '—') + '</div><div class="text-[10px] text-slate-400">U/D ' + s.udVolRatio + 'x</div></td>' +
-            '<td class="py-3 px-3 text-center whitespace-nowrap"><div class="flex flex-col gap-1"><a href="' + tvUrl + '" target="_blank" rel="noopener noreferrer" class="px-2 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30 text-[10px] font-bold">TV Chart ↗</a><button type="button" data-copy="' + ticket + '" class="btn-copy-ticket px-2 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-[10px] font-bold cursor-pointer">複製空單</button></div></td>' +
+            '<td class="py-3 px-3 text-center whitespace-nowrap"><div class="flex flex-col gap-1"><a href="' + tvUrl + '" target="_blank" rel="noopener noreferrer" class="px-2 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30 text-[10px] font-bold">TV Chart ↗</a><a href="' + shortDashHref + '" target="_blank" rel="noopener noreferrer" class="px-2 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/35 text-[10px] font-bold">📊 空單落盤 ↗</a><button type="button" data-copy="' + ticket + '" class="btn-copy-ticket px-2 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-[10px] font-bold cursor-pointer">複製空單</button></div></td>' +
             '</tr>';
         }).join('');
       }
@@ -1265,7 +1267,10 @@
       document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('json-source-url').value = localStorage.getItem(URL_STORAGE_KEY) || DEFAULT_CLOUD_URL;
         const dashInput = document.getElementById('dashboard-url-input');
-        dashInput.value = localStorage.getItem(DASH_STORAGE_KEY) || DEFAULT_DASH_URL;
+        const savedDash = localStorage.getItem(DASH_STORAGE_KEY) || '';
+        const migratedDash = (!savedDash || savedDash.includes('soft-sundae-9101d2.netlify.app')) ? DEFAULT_DASH_URL : savedDash;
+        if (savedDash && savedDash !== migratedDash) localStorage.setItem(DASH_STORAGE_KEY, migratedDash);
+        dashInput.value = migratedDash;
         dashInput.addEventListener('change', () => {
           localStorage.setItem(DASH_STORAGE_KEY, dashInput.value.trim() || DEFAULT_DASH_URL);
           renderTable(isLeadingPresetActive);

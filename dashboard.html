@@ -118,10 +118,10 @@
           <span id="top-total-capital" class="font-bold text-slate-900 dark:text-white tabular-nums">$0.00</span>
           <span class="text-slate-300 dark:text-slate-700">|</span>
           <span class="text-slate-500 dark:text-slate-400">1R (FP)</span>
-          <span id="top-1r-budget" class="font-bold text-slate-900 dark:text-white tabular-nums">$1,821.30</span>
+          <span id="top-1r-budget" class="font-bold text-slate-900 dark:text-white tabular-nums">$0.00</span>
           <span class="text-slate-300 dark:text-slate-700">|</span>
           <span class="text-slate-500 dark:text-slate-400">SDD Heat</span>
-          <span id="top-heat-pill" class="font-bold text-amber-600 dark:text-amber-300 tabular-nums">10.61%</span>
+          <span id="top-heat-pill" class="font-bold text-amber-600 dark:text-amber-300 tabular-nums">0.00%</span>
         </div>
 
         <!-- Action Buttons -->
@@ -159,11 +159,11 @@
           </button>
           <button data-tab="holdings" class="tab-btn px-3.5 py-2 rounded-xl border border-transparent text-xs sm:text-sm font-semibold transition cursor-pointer flex items-center gap-2 text-slate-500 dark:text-slate-400">
             <span>Active Holdings (持倉與風險)</span>
-            <span id="badge-holdings-count" class="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 tabular-nums">4</span>
+            <span id="badge-holdings-count" class="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 tabular-nums">0</span>
           </button>
           <button data-tab="tradelog" class="tab-btn px-3.5 py-2 rounded-xl border border-transparent text-xs sm:text-sm font-semibold transition cursor-pointer flex items-center gap-2 text-slate-500 dark:text-slate-400">
             <span>Trade Ledger (交易日誌)</span>
-            <span id="badge-log-count" class="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 tabular-nums">4</span>
+            <span id="badge-log-count" class="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 tabular-nums">0</span>
           </button>
           <button data-tab="analytics" class="tab-btn px-3.5 py-2 rounded-xl border border-transparent text-xs sm:text-sm font-semibold transition cursor-pointer flex items-center gap-2 text-slate-500 dark:text-slate-400">
             <span>Attribution (績效歸因)</span>
@@ -227,13 +227,13 @@
             <span class="font-semibold">Gross Market Value (總持倉市值)</span>
             <span id="kpi-leverage-badge" class="hidden px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-600 dark:text-amber-300 text-[10px] font-bold">⚡ Margin Active (已用槓桿)</span>
           </div>
-          <div id="kpi-market-value" class="text-2xl font-extrabold text-slate-900 dark:text-white tabular-nums tracking-tight">$112,330.50</div>
+          <div id="kpi-market-value" class="text-2xl font-extrabold text-slate-900 dark:text-white tabular-nums tracking-tight">$0.00</div>
           <div class="mt-3 pt-2.5 border-t border-slate-200 dark:border-slate-800/80 flex items-center justify-between text-xs">
             <span class="text-slate-500 dark:text-slate-400">Gross / Net Exposure (總 / 淨敞口)</span>
             <span class="font-bold tabular-nums">
-              <span id="kpi-gross-exposure" class="text-slate-900 dark:text-slate-100">61.68%</span>
+              <span id="kpi-gross-exposure" class="text-slate-900 dark:text-slate-100">0.00%</span>
               <span class="text-slate-400 mx-1">/</span>
-              <span id="kpi-net-exposure" class="text-emerald-600 dark:text-emerald-300">+61.68%</span>
+              <span id="kpi-net-exposure" class="text-emerald-600 dark:text-emerald-300">0.00%</span>
             </span>
           </div>
         </div>
@@ -242,12 +242,12 @@
         <div class="glass-card rounded-2xl p-4 sm:p-5">
           <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-1.5">
             <span class="font-semibold">Margin Utilization (已用孖展)</span>
-            <span class="text-[10px] text-slate-400 font-mono">MAX(0, Cost − Equity)</span>
+            <span class="text-[10px] text-slate-400 font-mono">MAX(0, Gross MV − Live NAV)</span>
           </div>
           <div id="kpi-margin-used" class="text-2xl font-extrabold text-amber-600 dark:text-amber-300 tabular-nums tracking-tight">$0.00</div>
           <div class="mt-3 pt-2.5 border-t border-slate-200 dark:border-slate-800/80 flex items-center justify-between text-xs">
             <span class="text-slate-500 dark:text-slate-400">FP (1.0%) / HP (0.5%) Risk Budget</span>
-            <span id="kpi-risk-budgets" class="font-bold tabular-nums text-emerald-600 dark:text-emerald-300">$1,821.30 / $910.65</span>
+            <span id="kpi-risk-budgets" class="font-bold tabular-nums text-emerald-600 dark:text-emerald-300">$0.00 / $0.00</span>
           </div>
         </div>
 
@@ -260,7 +260,7 @@
           <div id="kpi-unrealized-pnl" class="text-2xl font-extrabold tabular-nums tracking-tight text-slate-900 dark:text-slate-100">$0.00</div>
           <div class="mt-3 pt-2.5 border-t border-slate-200 dark:border-slate-800/80 flex items-center justify-between text-xs">
             <span class="text-slate-500 dark:text-slate-400">Total Cost Basis (持倉總成本)</span>
-            <span id="kpi-cost-basis" class="font-bold tabular-nums text-slate-700 dark:text-slate-300">$112,330.50</span>
+            <span id="kpi-cost-basis" class="font-bold tabular-nums text-slate-700 dark:text-slate-300">$0.00</span>
           </div>
         </div>
 
@@ -268,11 +268,11 @@
         <div class="glass-card rounded-2xl p-4 sm:p-5">
           <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-1.5">
             <span class="font-semibold">Portfolio Heat — SDD (本金止蝕熱度)</span>
-            <span id="kpi-heat-status" class="px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-600 dark:text-rose-300 text-[10px] font-bold">Elevated (警戒)</span>
+            <span id="kpi-heat-status" class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 text-[10px] font-bold">Optimal (安全)</span>
           </div>
           <div class="flex items-baseline justify-between">
-            <div id="kpi-open-risk-amt" class="text-2xl font-extrabold text-amber-600 dark:text-amber-400 tabular-nums tracking-tight">$19,330.50</div>
-            <div id="kpi-open-risk-pct" class="text-sm font-bold tabular-nums text-amber-600 dark:text-amber-300">10.61%</div>
+            <div id="kpi-open-risk-amt" class="text-2xl font-extrabold text-amber-600 dark:text-amber-400 tabular-nums tracking-tight">$0.00</div>
+            <div id="kpi-open-risk-pct" class="text-sm font-bold tabular-nums text-amber-600 dark:text-amber-300">0.00%</div>
           </div>
           <div class="mt-3 pt-2 border-t border-slate-200 dark:border-slate-800/80">
             <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
@@ -356,12 +356,12 @@
 
           <div class="space-y-2">
             <div class="flex justify-between text-xs font-semibold tabular-nums">
-              <span class="text-emerald-600 dark:text-emerald-400">Long: <span id="exp-long-pct">61.68%</span></span>
+              <span class="text-emerald-600 dark:text-emerald-400">Long: <span id="exp-long-pct">0.00%</span></span>
               <span class="text-rose-600 dark:text-rose-400">Short: <span id="exp-short-pct">0.00%</span></span>
             </div>
             <div class="w-full h-2.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden flex">
-              <div id="bar-exp-long" class="h-full bg-emerald-500 transition-all duration-300" style="width: 61.676%;"></div>
-              <div id="bar-exp-short" class="h-full bg-rose-500 transition-all duration-300" style="width: 0%"></div>
+              <div id="bar-exp-long" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%;"></div>
+              <div id="bar-exp-short" class="h-full bg-rose-500 transition-all duration-300" style="width: 0%;"></div>
             </div>
           </div>
 
@@ -1126,29 +1126,56 @@ TSLA, 345.80
       }
 
       // -------------------- PERSISTENCE --------------------
+      function escHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function normalizeState(parsed) {
+        if (!parsed || typeof parsed !== 'object') return getDefaultState();
+        const holdings = Array.isArray(parsed.holdings) ? parsed.holdings.map(h => {
+          const side = h.side === 'SHORT' ? 'SHORT' : 'LONG';
+          const entry = Number(h.entryPrice) || 0;
+          const sl = Number(h.stopLoss) || 0;
+          return {
+            ...h,
+            side,
+            setupTag: h.setupTag || 'VCP Pivot',
+            initialStopLoss: h.initialStopLoss !== undefined ? Number(h.initialStopLoss) : sl,
+            initialRiskPerShare: h.initialRiskPerShare !== undefined
+              ? Number(h.initialRiskPerShare)
+              : Math.max(0.0001, (side === 'SHORT' ? (sl - entry) : (entry - sl)))
+          };
+        }) : [];
+        const tradeLog = Array.isArray(parsed.tradeLog) ? parsed.tradeLog.map(l => ({
+          ...l,
+          side: l.side === 'SHORT' ? 'SHORT' : 'LONG',
+          setupTag: l.setupTag || 'VCP Pivot'
+        })) : [];
+
+        let maxSeq = 0;
+        [...holdings, ...tradeLog].forEach(item => {
+          const m = String(item.tradeId || '').match(/^T-(\d+)$/i);
+          if (m) maxSeq = Math.max(maxSeq, parseInt(m[1], 10));
+        });
+
+        return {
+          initialCapital: Math.max(0, Number(parsed.initialCapital) || 0),
+          nextTradeSeq: Math.max(Number(parsed.nextTradeSeq) || 1, maxSeq + 1),
+          holdings,
+          tradeLog
+        };
+      }
+
       function loadState() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_KEY);
           if (!raw) return getDefaultState();
-          const parsed = JSON.parse(raw);
-          return {
-            initialCapital: Number(parsed.initialCapital) || 0,
-            nextTradeSeq: Number(parsed.nextTradeSeq) || 1,
-            holdings: Array.isArray(parsed.holdings) ? parsed.holdings.map(h => ({
-              ...h,
-              side: h.side || 'LONG',
-              setupTag: h.setupTag || 'VCP Pivot',
-              initialStopLoss: h.initialStopLoss !== undefined ? h.initialStopLoss : h.stopLoss,
-              initialRiskPerShare: h.initialRiskPerShare !== undefined
-                ? h.initialRiskPerShare
-                : Math.max(0.0001, (h.side === 'SHORT' ? (h.stopLoss - h.entryPrice) : (h.entryPrice - h.stopLoss)))
-            })) : [],
-            tradeLog: Array.isArray(parsed.tradeLog) ? parsed.tradeLog.map(l => ({
-              ...l,
-              side: l.side || 'LONG',
-              setupTag: l.setupTag || 'VCP Pivot'
-            })) : []
-          };
+          return normalizeState(JSON.parse(raw));
         } catch (e) {
           return getDefaultState();
         }
@@ -1257,7 +1284,17 @@ TSLA, 345.80
         const exitRows = [];
         const equitySeries = [{ label: 'Start', equity: initCap, peak: initCap, ddPct: 0 }];
 
-        state.tradeLog.forEach((row) => {
+        const chronologicalLog = state.tradeLog
+          .map((row, idx) => ({ row, idx }))
+          .sort((a, b) => {
+            const da = String(a.row.date || '');
+            const db = String(b.row.date || '');
+            if (da !== db) return da < db ? -1 : 1;
+            return a.idx - b.idx;
+          })
+          .map(x => x.row);
+
+        chronologicalLog.forEach((row) => {
           if (row.action === 'PARTIAL' || row.action === 'CLOSE') {
             const net = Number(row.netPnL) || 0;
             cumRealized += net;
@@ -1724,18 +1761,19 @@ TSLA, 345.80
           const openR = initR > 0 ? (isShort ? (entry - cur) / initR : (cur - entry) / initR) : 0;
           const acctOpenR = metrics.budget10Pct > 0 ? unrl / metrics.budget10Pct : null;
           const isInProfit = unrl > 0;
+          const canMoveToBe = isInProfit && (isShort ? sl > entry + 0.00001 : sl < entry - 0.00001);
           const gfSym = formatGoogleFinanceSymbol(h.ticker);
 
           return `
             <tr class="hover:bg-slate-100/70 dark:hover:bg-slate-900/50 transition whitespace-nowrap">
-              <td class="py-3 px-3 font-mono font-bold text-slate-700 dark:text-slate-300">${h.tradeId}</td>
+              <td class="py-3 px-3 font-mono font-bold text-slate-700 dark:text-slate-300">${escHtml(h.tradeId)}</td>
               <td class="py-3 px-3">
                 <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${isShort ? 'bg-rose-500/20 text-rose-500 dark:text-rose-300' : 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-300'}">${h.side}</span>
-                <span class="ml-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${h.sizingOption || 'FP'}</span>
+                <span class="ml-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${escHtml(h.sizingOption || 'FP')}</span>
               </td>
               <td class="py-3 px-3">
-                <div class="font-extrabold text-slate-900 dark:text-white">${h.ticker}</div>
-                <div class="text-[10px] text-slate-400">${h.setupTag || 'VCP Pivot'} • ${h.entryDate}</div>
+                <div class="font-extrabold text-slate-900 dark:text-white">${escHtml(h.ticker)}</div>
+                <div class="text-[10px] text-slate-400">${escHtml(h.setupTag || 'VCP Pivot')} • ${escHtml(h.entryDate)}</div>
               </td>
               <td class="py-3 px-3 text-right font-bold tabular-nums">${fmtShares(shares)}</td>
               <td class="py-3 px-3 text-right tabular-nums">${fmtCurrency(entry)}</td>
@@ -1759,7 +1797,7 @@ TSLA, 345.80
                 <div class="inline-flex items-center justify-end gap-1">
                   <input type="number" step="any" value="${sl}" data-id="${h.tradeId}"
                     class="holding-sl-input w-20 px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-right font-bold text-amber-600 dark:text-amber-300 tabular-nums focus:border-amber-500 focus:outline-none" />
-                  ${isInProfit ? `<button type="button" data-id="${h.tradeId}" title="Move Stop to Breakeven (推至保本價)" class="btn-move-be px-1.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-600 dark:text-emerald-300 text-[10px] font-bold cursor-pointer">BE</button>` : ''}
+                  ${canMoveToBe ? `<button type="button" data-id="${escHtml(h.tradeId)}" title="Move Stop to Breakeven (推至保本價)" class="btn-move-be px-1.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-600 dark:text-emerald-300 text-[10px] font-bold cursor-pointer">BE</button>` : ''}
                 </div>
               </td>
               <td class="py-3 px-3 text-right tabular-nums"><div class="font-semibold ${sddToStop === 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-300'}">${sddToStop === 0 ? '$0 (BE✓)' : fmtCurrency(sddToStop)}</div><div class="text-[9px] text-slate-400">MDD ${fmtCurrency(mddToStop)}</div></td>
@@ -1826,14 +1864,14 @@ TSLA, 345.80
 
           return `
             <tr class="hover:bg-slate-100/70 dark:hover:bg-slate-900/50 transition whitespace-nowrap">
-              <td class="py-2.5 px-3 font-mono font-bold text-slate-700 dark:text-slate-300">${r.tradeId}</td>
-              <td class="py-2.5 px-3 tabular-nums">${r.date}</td>
+              <td class="py-2.5 px-3 font-mono font-bold text-slate-700 dark:text-slate-300">${escHtml(r.tradeId)}</td>
+              <td class="py-2.5 px-3 tabular-nums">${escHtml(r.date)}</td>
               <td class="py-2.5 px-3">
                 <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${r.side === 'SHORT' ? 'bg-rose-500/20 text-rose-500 dark:text-rose-300' : 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-300'}">${r.side}</span>
               </td>
               <td class="py-2.5 px-3">${actionBadge}</td>
-              <td class="py-2.5 px-3 font-extrabold text-slate-900 dark:text-white">${r.ticker}</td>
-              <td class="py-2.5 px-3 text-slate-500 dark:text-slate-400">${r.setupTag || 'VCP Pivot'}</td>
+              <td class="py-2.5 px-3 font-extrabold text-slate-900 dark:text-white">${escHtml(r.ticker)}</td>
+              <td class="py-2.5 px-3 text-slate-500 dark:text-slate-400">${escHtml(r.setupTag || 'VCP Pivot')}</td>
               <td class="py-2.5 px-3 text-right tabular-nums font-semibold">${fmtShares(r.shares)}</td>
               <td class="py-2.5 px-3 text-right tabular-nums">${fmtCurrency(r.price)}</td>
               <td class="py-2.5 px-3 text-right tabular-nums text-slate-500">${isExit ? (r.holdingDays || 1) + 'd' : '—'}</td>
@@ -1851,7 +1889,7 @@ TSLA, 345.80
               <td class="py-2.5 px-3 text-right tabular-nums font-semibold">${fmtCurrency(r._runningEquity)}</td>
               <td class="py-2.5 px-3 text-right tabular-nums text-rose-500 dark:text-rose-300">${fmtPct(r._ddPct)}</td>
               <td class="py-2.5 px-3 min-w-[200px]">
-                <input type="text" data-log-id="${r.id}" value="${(r.notes || '').replace(/"/g, '&quot;')}" placeholder="點擊輸入覆盤筆記..."
+                <input type="text" data-log-id="${escHtml(r.id)}" value="${escHtml(r.notes || '')}" placeholder="點擊輸入覆盤筆記..."
                   class="log-note-input w-full bg-transparent border-b border-transparent hover:border-slate-300 dark:hover:border-slate-700 focus:border-emerald-500 focus:outline-none text-xs text-slate-700 dark:text-slate-300 py-0.5" />
               </td>
               <td class="py-2.5 px-3 text-center">
@@ -1940,7 +1978,7 @@ TSLA, 345.80
               datasets: [{
                 label: 'Net Realized PnL ($)',
                 data: mVals.length ? mVals : [0],
-                backgroundColor: mVals.map(v => v >= 0 ? '#10b981' : '#f43f5e'),
+                backgroundColor: mVals.length ? mVals.map(v => v >= 0 ? '#10b981' : '#f43f5e') : ['#334155'],
                 borderRadius: 6
               }]
             },
@@ -2008,7 +2046,7 @@ TSLA, 345.80
               const ar = s.sumR / s.cnt;
               return `
                 <tr>
-                  <td class="py-2.5 px-2 font-bold text-slate-900 dark:text-white">${tag}</td>
+                  <td class="py-2.5 px-2 font-bold text-slate-900 dark:text-white">${escHtml(tag)}</td>
                   <td class="py-2.5 px-2 text-right tabular-nums">${s.cnt}</td>
                   <td class="py-2.5 px-2 text-right tabular-nums">${wr.toFixed(1)}%</td>
                   <td class="py-2.5 px-2 text-right tabular-nums font-semibold ${ar >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500'}">${fmtR(ar)}</td>
@@ -2263,7 +2301,7 @@ TSLA, 345.80
         const statusEl = document.getElementById('gf-sync-status');
         statusEl.textContent = `Syncing ${h.ticker}...`;
         try {
-          const result = await fetchEODPriceDetailed(h.ticker, i === 0);
+          const result = await fetchEODPriceDetailed(h.ticker, true);
           h.currentPrice = result.price;
           saveState();
           refreshAll();
@@ -2663,13 +2701,19 @@ TSLA, 345.80
               h.currentPrice = val;
               saveState();
               refreshAll();
+            } else {
+              e.target.value = h.currentPrice;
+              showToast('現價必須大於 0', 'warning');
             }
           } else if (e.target.classList.contains('holding-sl-input')) {
             const val = parseFloat(e.target.value);
-            if (val >= 0) {
+            if (!isNaN(val) && val >= 0) {
               h.stopLoss = val;
               saveState();
               refreshAll();
+            } else {
+              e.target.value = h.stopLoss;
+              showToast('止蝕價不可為負數或空白', 'warning');
             }
           }
         });
@@ -2705,7 +2749,12 @@ TSLA, 345.80
         ['trim-date', 'trim-shares', 'trim-price', 'trim-fees', 'trim-margin-rate', 'trim-margin-principal'].forEach(id => {
           document.getElementById(id).addEventListener('input', updateTrimPreview);
         });
-        document.getElementById('trim-use-full-margin').addEventListener('change', updateTrimPreview);
+        document.getElementById('trim-use-full-margin').addEventListener('change', (e) => {
+          if (!e.target.checked) {
+            document.getElementById('trim-margin-principal').value = '0';
+          }
+          updateTrimPreview();
+        });
 
         document.querySelectorAll('.btn-trim-pct').forEach(btn => {
           btn.addEventListener('click', () => {
@@ -2735,6 +2784,10 @@ TSLA, 345.80
 
           if (exitShares <= 0 || exitShares > h.shares + 0.00001) {
             showToast('平倉股數必須大於 0 且不可超過目前持倉', 'error');
+            return;
+          }
+          if (exitPrice <= 0) {
+            showToast('平倉價必須大於 0', 'error');
             return;
           }
 
@@ -2777,7 +2830,7 @@ TSLA, 345.80
           if (isFullClose) {
             state.holdings = state.holdings.filter(item => item.tradeId !== h.tradeId);
           } else {
-            h.shares = remaining;
+            h.shares = Number(remaining.toFixed(6));
             if (moveToBe) h.stopLoss = h.entryPrice;
           }
 
@@ -2819,7 +2872,7 @@ TSLA, 345.80
           } else {
             const existing = state.holdings.find(h => h.tradeId === target.tradeId);
             if (existing) {
-              existing.shares += Number(target.shares) || 0;
+              existing.shares = Number((existing.shares + (Number(target.shares) || 0)).toFixed(6));
             } else {
               const openRow = state.tradeLog.find(r => r.tradeId === target.tradeId && r.action === 'OPEN');
               if (openRow) {
@@ -2831,10 +2884,10 @@ TSLA, 345.80
                   setupTag: openRow.setupTag,
                   entryDate: openRow.date,
                   entryPrice: openRow.price,
-                  stopLoss: openRow.initialStopLoss || openRow.stopLoss,
+                  stopLoss: target.stopLoss !== undefined ? Number(target.stopLoss) : (openRow.initialStopLoss || openRow.stopLoss),
                   initialStopLoss: openRow.initialStopLoss || openRow.stopLoss,
                   initialRiskPerShare: openRow.initialRiskPerShare || Math.abs(openRow.price - openRow.stopLoss),
-                  shares: Number(target.shares) || 0,
+                  shares: Number((Number(target.shares) || 0).toFixed(6)),
                   currentPrice: target.price,
                   notes: openRow.notes || ''
                 });
@@ -2890,12 +2943,7 @@ TSLA, 345.80
             try {
               const parsed = JSON.parse(ev.target.result);
               if (typeof parsed !== 'object' || !Array.isArray(parsed.holdings)) throw new Error('格式無效');
-              state = {
-                initialCapital: Number(parsed.initialCapital) || 0,
-                nextTradeSeq: Number(parsed.nextTradeSeq) || 1,
-                holdings: parsed.holdings,
-                tradeLog: Array.isArray(parsed.tradeLog) ? parsed.tradeLog : []
-              };
+              state = normalizeState(parsed);
               document.getElementById('initial-capital-input').value = state.initialCapital || '';
               saveState();
               refreshAll();
