@@ -118,7 +118,7 @@
             展開 10 項宏觀詳情 ▾
           </button>
 
-          <a id="btn-open-dashboard-top" href="https://soft-sundae-9101d2.netlify.app" target="_blank" rel="noopener noreferrer"
+          <a id="btn-open-dashboard-top" href="./dashboard.html" target="_blank" rel="noopener noreferrer"
             class="px-3 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 text-xs font-extrabold transition">
             組合 Terminal ↗
           </a>
@@ -362,7 +362,7 @@
       const URL_STORAGE_KEY = 'vcp_screener_json_url_v1';
       const DASH_STORAGE_KEY = 'vcp_dashboard_url_v1';
       const DEFAULT_CLOUD_URL = 'https://raw.githubusercontent.com/ricopigpig/VCP-SCREENERv1/main/vcp_signals.json';
-      const DEFAULT_DASH_URL = 'https://soft-sundae-9101d2.netlify.app';
+      const DEFAULT_DASH_URL = './dashboard.html';
 
       const BUILTIN_FALLBACK_DATA = {
         updatedAt: 'Preview Mode (請按右上角「↻ 同步最新審核」連接雲端實時掃描)',
@@ -1165,6 +1165,7 @@
               '<td class="py-3 px-3 text-center whitespace-nowrap">' +
               '<div class="flex flex-col gap-1.5">' +
               '<a href="' + tvUrl + '" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30 text-[11px] font-bold">TV Chart ↗</a>' +
+              '<a href="' + dashUrl + (dashUrl.includes('?') ? '&' : '?') + 'side=LONG&ticker=' + encodeURIComponent(c.ticker) + '&entry=' + encodeURIComponent(c.pivotPrice) + '&stop=' + encodeURIComponent(c.stopLoss) + '&setup=' + encodeURIComponent(c.patternName || 'VCP Pivot') + '" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/35 text-[11px] font-bold">📊 落盤計算 ↗</a>' +
               '<button type="button" data-copy="' + copyPayload + '" class="btn-copy-ticket px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 text-[11px] font-bold cursor-pointer">複製 B1–B3</button>' +
               '</div>' +
               '</td>' +

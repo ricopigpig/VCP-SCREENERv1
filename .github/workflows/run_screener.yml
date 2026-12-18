@@ -30,16 +30,16 @@ jobs:
       - name: Execute VCP Screener
         run: python -u vcp_screener.py
 
-      - name: Commit and push updated vcp_signals.json
+      - name: Commit and push updated vcp_signals.json and prices_eod.json
         run: |
-          ls -la vcp_signals.json
+          ls -la vcp_signals.json prices_eod.json
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f vcp_signals.json
+          git add -f vcp_signals.json prices_eod.json
           if git diff --staged --quiet; then
-            echo "No changes to vcp_signals.json"
+            echo "No changes to signals or prices"
             exit 0
           fi
-          git commit -m "chore: update VCP screener signals"
+          git commit -m "chore: update VCP screener signals and EOD prices"
           git pull --rebase origin main || true
           git push origin HEAD:main

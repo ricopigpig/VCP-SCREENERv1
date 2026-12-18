@@ -1,0 +1,3107 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK" class="dark"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VCP Pro Terminal — Institutional Swing Trading &amp; Risk Engine</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <!-- Google Fonts: Inter & Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com/">
+  <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '"Noto Sans TC"', 'system-ui', 'sans-serif'],
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #060911;
+      color: #e2e8f0;
+      font-family: 'Inter', 'Noto Sans TC', system-ui, sans-serif;
+    }
+    html:not(.dark) body {
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .glass-card {
+      background: rgba(12, 18, 32, 0.9);
+      border: 1px solid rgba(51, 65, 85, 0.55);
+      box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.55);
+    }
+    html:not(.dark) .glass-card {
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid rgba(203, 213, 225, 0.9);
+      box-shadow: 0 8px 24px -12px rgba(15, 23, 42, 0.12);
+    }
+    .nav-active {
+      background: linear-gradient(90deg, rgba(16, 185, 129, 0.16), rgba(16, 185, 129, 0.04));
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #34d399;
+    }
+    html:not(.dark) .nav-active {
+      background: linear-gradient(90deg, rgba(16, 185, 129, 0.18), rgba(16, 185, 129, 0.05));
+      border-color: rgba(16, 185, 129, 0.5);
+      color: #047857;
+    }
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .panel-animate { animation: fadeSlideIn 0.2s ease-out; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-emerald-500/30 selection:text-emerald-200 transition-colors duration-200">
+
+  <!-- Toast Notification Stack -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none max-w-sm"></div>
+
+  <!-- ==================== TOP COMMAND BAR ==================== -->
+  <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-950/90 backdrop-blur-xl border-b border-slate-200 dark:border-slate-800/80">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-2.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <!-- Brand Identity -->
+      <div class="flex items-center justify-between lg:justify-start gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 via-emerald-500 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/25 shrink-0">
+            <svg class="w-5 h-5 text-slate-950" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 17l5.5-5.5 3.5 3.5L21 6M15 6h6v6"></path>
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">
+                VCP PRO TERMINAL
+              </h1>
+              <span class="px-1.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30 text-[10px] font-bold tracking-wide">
+                INSTITUTIONAL RISK ENGINE
+              </span>
+            </div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">Long / Short Execution • HP 0.5% / FP 1.0% Risk Sizing • Tranche Scale-Out • Performance Attribution</p>
+          </div>
+        </div>
+
+        <!-- Mobile Theme Toggle -->
+        <button id="btn-theme-mobile" type="button" title="Toggle Theme (切換深淺主題)" class="lg:hidden p-2 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700/80 text-slate-600 dark:text-slate-300 cursor-pointer">
+          <span class="theme-icon">☀️</span>
+        </button>
+      </div>
+
+      <!-- Live Risk Strip & Controls -->
+      <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+        <!-- Initial Capital Input -->
+        <div class="flex items-center bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700/80 rounded-xl px-3 py-1.5 focus-within:border-emerald-500 transition">
+          <label for="initial-capital-input" class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 mr-2 whitespace-nowrap">Initial Capital (本金) $</label>
+          <input id="initial-capital-input" type="number" min="0" step="any" placeholder="0.00" class="w-24 sm:w-28 bg-transparent text-sm font-bold text-slate-900 dark:text-white tabular-nums focus:outline-none text-right">
+        </div>
+
+        <!-- Live Command Pills -->
+        <div class="hidden xl:flex items-center gap-2 bg-slate-100 dark:bg-slate-900/90 border border-emerald-500/30 rounded-xl px-3 py-1.5 text-xs">
+          <span class="text-slate-500 dark:text-slate-400">Live NAV</span>
+          <span id="top-live-nav" class="font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">$0.00</span>
+          <span class="text-slate-300 dark:text-slate-700">|</span>
+          <span class="text-slate-500 dark:text-slate-400">Realized</span>
+          <span id="top-total-capital" class="font-bold text-slate-900 dark:text-white tabular-nums">$0.00</span>
+          <span class="text-slate-300 dark:text-slate-700">|</span>
+          <span class="text-slate-500 dark:text-slate-400">1R (FP)</span>
+          <span id="top-1r-budget" class="font-bold text-slate-900 dark:text-white tabular-nums">$1,821.30</span>
+          <span class="text-slate-300 dark:text-slate-700">|</span>
+          <span class="text-slate-500 dark:text-slate-400">SDD Heat</span>
+          <span id="top-heat-pill" class="font-bold text-amber-600 dark:text-amber-300 tabular-nums">10.61%</span>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex items-center gap-1.5">
+          <button id="btn-theme-desktop" type="button" title="Toggle Theme (切換深淺主題)" class="hidden lg:inline-flex items-center justify-center px-2.5 py-1.5 rounded-xl text-xs bg-slate-100 dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700/80 transition cursor-pointer">
+            <span class="theme-icon">☀️</span>
+          </button>
+          <a href="./index.html" title="返回 QTS 7-Agent Screener 雷達" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 border border-emerald-500/35 transition">← Screener 雷達</a>
+          <button id="btn-open-feed-modal" type="button" title="EOD Market Data Source Settings ($0 COGS)" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-sky-500/10 hover:bg-sky-500/20 text-sky-700 dark:text-sky-300 border border-sky-500/30 transition cursor-pointer">
+            ⚙ Data Feed (報價源)
+          </button>
+          <button id="btn-export-backup" type="button" title="Export JSON Snapshot (匯出備份)" class="px-2.5 py-1.5 rounded-xl text-xs font-medium bg-slate-100 dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700/80 transition cursor-pointer">
+            Backup
+          </button>
+          <label title="Restore JSON Snapshot (還原備份)" class="px-2.5 py-1.5 rounded-xl text-xs font-medium bg-slate-100 dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700/80 transition cursor-pointer">
+            Restore
+            <input id="backup-file-input" type="file" accept=".json" class="hidden">
+          </label>
+          <button id="btn-open-reset" type="button" class="px-2.5 py-1.5 rounded-xl text-xs font-medium bg-slate-100 dark:bg-slate-900 hover:bg-rose-500/15 text-slate-600 dark:text-slate-300 hover:text-rose-500 dark:hover:text-rose-300 border border-slate-200 dark:border-slate-700/80 hover:border-rose-500/40 transition cursor-pointer">
+            Reset
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navigation Bar -->
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 border-t border-slate-200/80 dark:border-slate-800/60 overflow-x-auto">
+      <nav class="flex items-center justify-between py-2 min-w-max gap-4" aria-label="Main Tabs">
+        <div class="flex items-center space-x-1 sm:space-x-2">
+          <button data-tab="overview" class="tab-btn px-3.5 py-2 rounded-xl border border-transparent text-xs sm:text-sm font-semibold transition cursor-pointer flex items-center gap-2 nav-active">
+            <span>Overview (總覽與資金曲線)</span>
+          </button>
+          <button data-tab="entry" class="tab-btn px-3.5 py-2 rounded-xl border border-transparent text-xs sm:text-sm font-semibold transition cursor-pointer flex items-center gap-2 text-slate-500 dark:text-slate-400">
+            <span>1% VCP 落盤 (Order Ticket)</span>
+          </button>
+          <button data-tab="holdings" class="tab-btn px-3.5 py-2 rounded-xl border border-transparent text-xs sm:text-sm font-semibold transition cursor-pointer flex items-center gap-2 text-slate-500 dark:text-slate-400">
+            <span>Active Holdings (持倉與風險)</span>
+            <span id="badge-holdings-count" class="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 tabular-nums">4</span>
+          </button>
+          <button data-tab="tradelog" class="tab-btn px-3.5 py-2 rounded-xl border border-transparent text-xs sm:text-sm font-semibold transition cursor-pointer flex items-center gap-2 text-slate-500 dark:text-slate-400">
+            <span>Trade Ledger (交易日誌)</span>
+            <span id="badge-log-count" class="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 tabular-nums">4</span>
+          </button>
+          <button data-tab="analytics" class="tab-btn px-3.5 py-2 rounded-xl border border-transparent text-xs sm:text-sm font-semibold transition cursor-pointer flex items-center gap-2 text-slate-500 dark:text-slate-400">
+            <span>Attribution (績效歸因)</span>
+            <span class="px-1.5 py-0.5 text-[9px] font-bold rounded-md bg-indigo-500/20 text-indigo-500 dark:text-indigo-300">PRO</span>
+          </button>
+        </div>
+
+        <!-- Optional Demo Data Loader (only visible when empty) -->
+        <button id="btn-load-demo" type="button" class="hidden px-3 py-1.5 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-600 dark:text-indigo-300 border border-indigo-500/30 text-xs font-semibold transition cursor-pointer">
+          ✨ Load Sample Portfolio (載入示範組合)
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN WORKSPACE ==================== -->
+  <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- ==================== TAB 1: OVERVIEW & EQUITY CURVE ==================== -->
+    <section id="tab-overview" class="tab-panel panel-animate space-y-6">
+      <!-- Onboarding Empty Banner -->
+      <div id="empty-onboarding-banner" class="hidden glass-card rounded-2xl p-5 border-emerald-500/40 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+            <h2 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">Workspace Ready — Clean Slate (全新空白帳戶)</h2>
+          </div>
+          <p class="text-xs text-slate-600 dark:text-slate-400">
+            Step 1: 於頂部輸入 <strong>Initial Capital (初始本金)</strong> → Step 2: 進入 <strong>1% VCP 落盤</strong> 計算倉位並開倉 → 系統將實時追蹤 Equity Curve、Portfolio Heat 與 Drawdown。亦可載入示範組合體驗完整 PRO 歸因分析。
+          </p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" id="btn-banner-demo" class="px-3.5 py-2 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-600 dark:text-indigo-300 border border-indigo-500/30 text-xs font-bold transition cursor-pointer">
+            Load Demo (示範組合)
+          </button>
+          <button type="button" id="btn-banner-entry" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition cursor-pointer">
+            前往 1% VCP 落盤 →
+          </button>
+        </div>
+      </div>
+
+      <!-- Primary KPI Grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+        <!-- KPI 1: Total Capital Base -->
+        <div class="glass-card rounded-2xl p-4 sm:p-5">
+          <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-1.5">
+            <span class="font-semibold">Total Capital Base (總資金基準)</span>
+            <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 text-[10px] font-bold">1R Sizing Anchor</span>
+          </div>
+          <div id="kpi-total-capital" class="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums tracking-tight">$0.00</div>
+          <div class="mt-1 flex items-center justify-between text-[11px]"><span class="text-slate-500 dark:text-slate-400">Live Net Equity (實時 NAV 含浮盈)</span><span id="kpi-live-nav" class="font-extrabold tabular-nums text-sky-600 dark:text-sky-300">$0.00</span></div>
+          <div class="mt-3 pt-2.5 border-t border-slate-200 dark:border-slate-800/80 flex items-center justify-between text-xs">
+            <span class="text-slate-500 dark:text-slate-400">Cumulative Net Realized (已實現淨盈虧)</span>
+            <span id="kpi-realized-pnl" class="font-bold tabular-nums text-slate-600 dark:text-slate-300">$0.00</span>
+          </div>
+        </div>
+
+        <!-- KPI 2: Gross / Net Exposure & Leverage -->
+        <div class="glass-card rounded-2xl p-4 sm:p-5">
+          <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-1.5">
+            <span class="font-semibold">Gross Market Value (總持倉市值)</span>
+            <span id="kpi-leverage-badge" class="hidden px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-600 dark:text-amber-300 text-[10px] font-bold">⚡ Margin Active (已用槓桿)</span>
+          </div>
+          <div id="kpi-market-value" class="text-2xl font-extrabold text-slate-900 dark:text-white tabular-nums tracking-tight">$112,330.50</div>
+          <div class="mt-3 pt-2.5 border-t border-slate-200 dark:border-slate-800/80 flex items-center justify-between text-xs">
+            <span class="text-slate-500 dark:text-slate-400">Gross / Net Exposure (總 / 淨敞口)</span>
+            <span class="font-bold tabular-nums">
+              <span id="kpi-gross-exposure" class="text-slate-900 dark:text-slate-100">61.68%</span>
+              <span class="text-slate-400 mx-1">/</span>
+              <span id="kpi-net-exposure" class="text-emerald-600 dark:text-emerald-300">+61.68%</span>
+            </span>
+          </div>
+        </div>
+
+        <!-- KPI 3: Margin Utilization & Risk Budgets -->
+        <div class="glass-card rounded-2xl p-4 sm:p-5">
+          <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-1.5">
+            <span class="font-semibold">Margin Utilization (已用孖展)</span>
+            <span class="text-[10px] text-slate-400 font-mono">MAX(0, Cost − Equity)</span>
+          </div>
+          <div id="kpi-margin-used" class="text-2xl font-extrabold text-amber-600 dark:text-amber-300 tabular-nums tracking-tight">$0.00</div>
+          <div class="mt-3 pt-2.5 border-t border-slate-200 dark:border-slate-800/80 flex items-center justify-between text-xs">
+            <span class="text-slate-500 dark:text-slate-400">FP (1.0%) / HP (0.5%) Risk Budget</span>
+            <span id="kpi-risk-budgets" class="font-bold tabular-nums text-emerald-600 dark:text-emerald-300">$1,821.30 / $910.65</span>
+          </div>
+        </div>
+
+        <!-- KPI 4: Open Unrealized PnL -->
+        <div class="glass-card rounded-2xl p-4 sm:p-5">
+          <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-1.5">
+            <span class="font-semibold">Open Unrealized PnL (未實現盈虧)</span>
+            <span id="kpi-unrealized-pct" class="text-xs font-bold tabular-nums text-slate-400">0.00%</span>
+          </div>
+          <div id="kpi-unrealized-pnl" class="text-2xl font-extrabold tabular-nums tracking-tight text-slate-900 dark:text-slate-100">$0.00</div>
+          <div class="mt-3 pt-2.5 border-t border-slate-200 dark:border-slate-800/80 flex items-center justify-between text-xs">
+            <span class="text-slate-500 dark:text-slate-400">Total Cost Basis (持倉總成本)</span>
+            <span id="kpi-cost-basis" class="font-bold tabular-nums text-slate-700 dark:text-slate-300">$112,330.50</span>
+          </div>
+        </div>
+
+        <!-- KPI 5: Portfolio Heat -->
+        <div class="glass-card rounded-2xl p-4 sm:p-5">
+          <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-1.5">
+            <span class="font-semibold">Portfolio Heat — SDD (本金止蝕熱度)</span>
+            <span id="kpi-heat-status" class="px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-600 dark:text-rose-300 text-[10px] font-bold">Elevated (警戒)</span>
+          </div>
+          <div class="flex items-baseline justify-between">
+            <div id="kpi-open-risk-amt" class="text-2xl font-extrabold text-amber-600 dark:text-amber-400 tabular-nums tracking-tight">$19,330.50</div>
+            <div id="kpi-open-risk-pct" class="text-sm font-bold tabular-nums text-amber-600 dark:text-amber-300">10.61%</div>
+          </div>
+          <div class="mt-3 pt-2 border-t border-slate-200 dark:border-slate-800/80">
+            <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+              <div id="kpi-heat-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 0%;"></div>
+            </div>
+            <div class="mt-1.5 flex items-center justify-between text-[10px] text-slate-500 dark:text-slate-400 tabular-nums"><span>現價至止蝕回撤 (MDD 含浮盈):</span><span id="kpi-mdd-risk-text" class="font-bold text-slate-600 dark:text-slate-300">$0.00 (0.00%)</span></div>
+          </div>
+        </div>
+
+        <!-- KPI 6: Max Drawdown -->
+        <div class="glass-card rounded-2xl p-4 sm:p-5">
+          <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-1.5">
+            <span class="font-semibold">Max Drawdown (最大回撤)</span>
+            <span id="kpi-cur-dd-badge" class="text-[11px] font-semibold tabular-nums text-slate-400">Current DD 0.00%</span>
+          </div>
+          <div id="kpi-max-dd-pct" class="text-2xl font-extrabold text-rose-500 dark:text-rose-400 tabular-nums tracking-tight">0.00%</div>
+          <div class="mt-3 pt-2.5 border-t border-slate-200 dark:border-slate-800/80 flex items-center justify-between text-xs">
+            <span class="text-slate-500 dark:text-slate-400">Peak-to-Trough $ (回撤金額)</span>
+            <span id="kpi-max-dd-amt" class="font-bold tabular-nums text-rose-500 dark:text-rose-300">$0.00</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Institutional VCP Edge Strip -->
+      <div class="glass-card rounded-2xl p-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+        <div>
+          <div class="text-[11px] text-slate-500 dark:text-slate-400">Win Rate (勝率)</div>
+          <div id="kpi-win-rate" class="text-lg font-extrabold text-slate-900 dark:text-white tabular-nums mt-0.5">0.0%</div>
+          <div id="kpi-win-loss-count" class="text-[10px] text-slate-400 tabular-nums">0W / 0L (0 exits)</div>
+        </div>
+        <div>
+          <div class="text-[11px] text-slate-500 dark:text-slate-400">Expectancy (期望值 Avg R)</div>
+          <div id="kpi-avg-r" class="text-lg font-extrabold text-slate-900 dark:text-white tabular-nums mt-0.5">0.00R</div>
+          <div class="text-[10px] text-slate-400">Mean R per Exit</div>
+        </div>
+        <div>
+          <div class="text-[11px] text-slate-500 dark:text-slate-400">Profit Factor (獲利因子)</div>
+          <div id="kpi-profit-factor" class="text-lg font-extrabold text-slate-900 dark:text-white tabular-nums mt-0.5">0.00</div>
+          <div class="text-[10px] text-slate-400">Gross Profit ÷ Loss</div>
+        </div>
+        <div>
+          <div class="text-[11px] text-slate-500 dark:text-slate-400">Payoff Ratio (平均盈虧比)</div>
+          <div id="kpi-payoff-ratio" class="text-lg font-extrabold text-slate-900 dark:text-white tabular-nums mt-0.5">0.00x</div>
+          <div id="kpi-avg-win-loss" class="text-[10px] text-slate-400 tabular-nums">$0.00 / $0.00</div>
+        </div>
+        <div>
+          <div class="text-[11px] text-slate-500 dark:text-slate-400">Avg Hold (勝 / 負持倉日)</div>
+          <div id="kpi-avg-hold" class="text-lg font-extrabold text-slate-900 dark:text-white tabular-nums mt-0.5">0.0d / 0.0d</div>
+          <div class="text-[10px] text-slate-400">Cut Losers, Ride Winners</div>
+        </div>
+        <div>
+          <div class="text-[11px] text-slate-500 dark:text-slate-400">Max Streaks (連勝 / 連負)</div>
+          <div id="kpi-streaks" class="text-lg font-extrabold text-slate-900 dark:text-white tabular-nums mt-0.5">0W / 0L</div>
+          <div class="text-[10px] text-slate-400">Realized Sequence</div>
+        </div>
+      </div>
+
+      <!-- Charts Row -->
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+        <div class="xl:col-span-8 glass-card rounded-2xl p-5 flex flex-col">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h2 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">Realized Equity Curve &amp; Underwater Drawdown (資金與回撤曲線)</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Solid line = Cumulative Total Equity • Dashed line = High-Water Mark (歷史新高水位)</p>
+            </div>
+            <div class="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-950 p-1 rounded-xl border border-slate-200 dark:border-slate-800">
+              <button type="button" id="btn-chart-equity" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-500 text-slate-950 cursor-pointer">Equity (資金)</button>
+              <button type="button" id="btn-chart-dd" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer">Underwater DD (%)</button>
+            </div>
+          </div>
+          <div class="relative h-[300px] w-full">
+            <canvas id="equity-chart" style="box-sizing: border-box; display: block; height: 300px; width: 879px;" width="879" height="300"></canvas>
+          </div>
+        </div>
+
+        <div class="xl:col-span-4 glass-card rounded-2xl p-5 flex flex-col justify-between space-y-4">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">Position Weighting &amp; Exposure (倉位比重與敞口)</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Weight % anchored to Total Capital (Leverage &gt; 100% supported)</p>
+          </div>
+
+          <div class="space-y-2">
+            <div class="flex justify-between text-xs font-semibold tabular-nums">
+              <span class="text-emerald-600 dark:text-emerald-400">Long: <span id="exp-long-pct">61.68%</span></span>
+              <span class="text-rose-600 dark:text-rose-400">Short: <span id="exp-short-pct">0.00%</span></span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden flex">
+              <div id="bar-exp-long" class="h-full bg-emerald-500 transition-all duration-300" style="width: 61.676%;"></div>
+              <div id="bar-exp-short" class="h-full bg-rose-500 transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div id="overview-allocation-list" class="flex-1 overflow-y-auto max-h-[210px] space-y-2 pr-1"></div>
+
+          <button type="button" id="btn-goto-entry" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition cursor-pointer">
+            + 前往 1% VCP 落盤 (New Order Ticket)
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: 1% VCP 落盤 ==================== -->
+    <section id="tab-entry" class="tab-panel hidden panel-animate">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left 7 cols: Pro Order Ticket -->
+        <div class="lg:col-span-7 glass-card rounded-2xl p-5 sm:p-6 space-y-5">
+          <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900 dark:text-white">1% VCP 落盤 — Risk-Based Order Ticket</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Long / Short 雙向動態倉位計算 • HP (0.5%) / FP (1.0%) 風險上限 • 內置 VCP 盤前檢核與目標價階梯</p>
+            </div>
+            <span id="vcp-score-pill" class="px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-600 dark:text-slate-300 tabular-nums">
+              Audit: 0/5
+            </span>
+          </div>
+
+          <form id="trade-entry-form" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <!-- Direction Selector -->
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-2">Execution Side (交易方向)</label>
+                <div class="grid grid-cols-2 gap-2">
+                  <label class="cursor-pointer">
+                    <input type="radio" name="trade-side" value="LONG" checked="" class="peer sr-only">
+                    <div class="p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950/70 peer-checked:border-emerald-500 peer-checked:bg-emerald-500/10 transition text-center">
+                      <div class="text-xs font-bold text-slate-900 dark:text-white">LONG (做多)</div>
+                      <div class="text-[10px] text-slate-500 dark:text-slate-400">SL &lt; Entry</div>
+                    </div>
+                  </label>
+                  <label class="cursor-pointer">
+                    <input type="radio" name="trade-side" value="SHORT" class="peer sr-only">
+                    <div class="p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950/70 peer-checked:border-rose-500 peer-checked:bg-rose-500/10 transition text-center">
+                      <div class="text-xs font-bold text-slate-900 dark:text-white">SHORT (做空)</div>
+                      <div class="text-[10px] text-slate-500 dark:text-slate-400">SL &gt; Entry</div>
+                    </div>
+                  </label>
+                </div>
+              </div>
+
+              <!-- Sizing Tier Selector -->
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-2">Sizing Tier (倉位風險級別)</label>
+                <div class="grid grid-cols-2 gap-2">
+                  <label class="cursor-pointer">
+                    <input type="radio" name="sizing-option" value="HP" class="peer sr-only">
+                    <div class="p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950/70 peer-checked:border-amber-500 peer-checked:bg-amber-500/10 transition text-center">
+                      <div class="text-xs font-bold text-slate-900 dark:text-white">HP • Half Position</div>
+                      <div class="text-[10px] text-amber-600 dark:text-amber-300 font-semibold">0.5% Max Loss (半倉)</div>
+                    </div>
+                  </label>
+                  <label class="cursor-pointer">
+                    <input type="radio" name="sizing-option" value="FP" checked="" class="peer sr-only">
+                    <div class="p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950/70 peer-checked:border-emerald-500 peer-checked:bg-emerald-500/10 transition text-center">
+                      <div class="text-xs font-bold text-slate-900 dark:text-white">FP • Full Position</div>
+                      <div class="text-[10px] text-emerald-600 dark:text-emerald-300 font-semibold">1.0% Max Loss (全倉)</div>
+                    </div>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <!-- Ticker / Date / Setup Tag -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Ticker (股票代號) *</label>
+                <input id="in-ticker" type="text" required="" placeholder="NVDA / AAPL / 0700.HK" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm font-semibold text-slate-900 dark:text-white uppercase focus:border-emerald-500 focus:outline-none">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Execution Date (開倉日) *</label>
+                <input id="in-date" type="date" required="" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm text-slate-900 dark:text-white focus:border-emerald-500 focus:outline-none">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Setup Tag (形態分類)</label>
+                <select id="in-setup-tag" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm text-slate-900 dark:text-white focus:border-emerald-500 focus:outline-none">
+                  <option value="VCP Pivot">VCP Pivot Breakout</option>
+                  <option value="Cheat / Low Cheat">Cheat / Low Cheat</option>
+                  <option value="High Tight Flag">High Tight Flag (HTF)</option>
+                  <option value="IPO Base">IPO Primary Base</option>
+                  <option value="M.E.T.A. Pullback">J. Law M.E.T.A. 10/20EMA Pullback</option>
+                  <option value="Pullback 20EMA">20EMA Pullback</option>
+                  <option value="Short Breakdown">Stage 4 Short Breakdown</option>
+                  <option value="Other">Other Strategy</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Entry Price & Stop Loss -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label id="lbl-entry-price" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Entry Price (買入價 $) *</label>
+                <input id="in-buy-price" type="number" step="any" min="0.0001" required="" placeholder="0.00" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm font-semibold text-slate-900 dark:text-white tabular-nums focus:border-emerald-500 focus:outline-none">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Initial Stop-Loss (止蝕價 $) *</label>
+                <input id="in-stop-loss" type="number" step="any" min="0" required="" placeholder="0.00" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm font-semibold text-slate-900 dark:text-white tabular-nums focus:border-emerald-500 focus:outline-none">
+              </div>
+            </div>
+
+            <!-- Share Quantity -->
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label id="lbl-entry-shares" class="text-xs font-semibold text-slate-600 dark:text-slate-300">Share Quantity (買入股數) *</label>
+                <button type="button" id="btn-apply-max-shares" class="px-2.5 py-1 rounded-lg bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-600 dark:text-indigo-300 border border-indigo-500/30 text-[11px] font-bold transition cursor-pointer">
+                  Apply Max Sizing (<span id="btn-max-shares-label">0</span> shs)
+                </button>
+              </div>
+              <input id="in-shares" type="number" step="any" min="0.0001" required="" placeholder="輸入實際執行股數，或點擊右上角一鍵套用建議上限" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm font-bold text-slate-900 dark:text-white tabular-nums focus:border-emerald-500 focus:outline-none">
+            </div>
+
+            <!-- VCP Pre-Trade Audit Checklist -->
+            <div class="bg-slate-100/80 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 space-y-2">
+              <div class="text-[11px] font-bold text-slate-600 dark:text-slate-300">VCP Pre-Trade Audit (盤前紀律檢核 • Optional)</div>
+              <div class="flex flex-wrap gap-2 text-[11px]">
+                <label class="cursor-pointer inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 has-[:checked]:border-emerald-500 has-[:checked]:bg-emerald-500/10 has-[:checked]:text-emerald-600 dark:has-[:checked]:text-emerald-300 transition">
+                  <input type="checkbox" class="vcp-check sr-only" value="Stage2">
+                  <span>✓ Stage 2 Trend (趨勢模板)</span>
+                </label>
+                <label class="cursor-pointer inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 has-[:checked]:border-emerald-500 has-[:checked]:bg-emerald-500/10 has-[:checked]:text-emerald-600 dark:has-[:checked]:text-emerald-300 transition">
+                  <input type="checkbox" class="vcp-check sr-only" value="VolDryUp">
+                  <span>✓ VDU (縮量整理)</span>
+                </label>
+                <label class="cursor-pointer inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 has-[:checked]:border-emerald-500 has-[:checked]:bg-emerald-500/10 has-[:checked]:text-emerald-600 dark:has-[:checked]:text-emerald-300 transition">
+                  <input type="checkbox" class="vcp-check sr-only" value="TightStop">
+                  <span>✓ Tight Stop &lt; 8%</span>
+                </label>
+                <label class="cursor-pointer inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 has-[:checked]:border-emerald-500 has-[:checked]:bg-emerald-500/10 has-[:checked]:text-emerald-600 dark:has-[:checked]:text-emerald-300 transition">
+                  <input type="checkbox" class="vcp-check sr-only" value="RSLine">
+                  <span>✓ RS Line New High</span>
+                </label>
+                <label class="cursor-pointer inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 has-[:checked]:border-emerald-500 has-[:checked]:bg-emerald-500/10 has-[:checked]:text-emerald-600 dark:has-[:checked]:text-emerald-300 transition">
+                  <input type="checkbox" class="vcp-check sr-only" value="NoEarnings">
+                  <span>✓ Earnings Clear (避開業績)</span>
+                </label>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Trade Thesis / Notes (策略備註)</label>
+              <input id="in-notes" type="text" placeholder="e.g., 3T VCP Pivot breakout on +120% RVOL, sector leader..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm text-slate-900 dark:text-white focus:border-emerald-500 focus:outline-none">
+            </div>
+
+            <button type="submit" class="w-full py-3 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm transition shadow-lg shadow-emerald-500/20 cursor-pointer">
+              Execute &amp; Log Position (確認落盤並自動入帳)
+            </button>
+          </form>
+        </div>
+
+        <!-- Right 5 cols: Live Risk Calculator, R-Target Ladder & Warnings -->
+        <div class="lg:col-span-5 space-y-4">
+          <!-- Box 1: Recommended Max Position -->
+          <div class="glass-card rounded-2xl p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-slate-900 dark:text-white">Max Sizing Engine (無倉位硬上限)</h3>
+              <span id="calc-option-badge" class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 text-xs font-bold">LONG • FP 1.0%</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 text-xs pt-1">
+              <div class="bg-slate-100 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800 rounded-xl p-3">
+                <div class="text-slate-500 dark:text-slate-400">Risk / Share (每股風險)</div>
+                <div id="calc-risk-share" class="text-base font-bold text-slate-900 dark:text-white tabular-nums mt-1">$0.00</div>
+              </div>
+              <div class="bg-slate-100 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800 rounded-xl p-3">
+                <div class="text-slate-500 dark:text-slate-400">Stop Distance (止蝕距離)</div>
+                <div id="calc-sl-dist" class="text-base font-bold text-amber-600 dark:text-amber-300 tabular-nums mt-1">0.00%</div>
+              </div>
+              <div class="bg-slate-100 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800 rounded-xl p-3">
+                <div class="text-slate-500 dark:text-slate-400">Risk Budget (風險預算)</div>
+                <div id="calc-risk-budget" class="text-base font-bold text-emerald-600 dark:text-emerald-400 tabular-nums mt-1">$0.00</div>
+              </div>
+              <div class="bg-emerald-500/10 dark:bg-slate-950/80 border border-emerald-500/40 rounded-xl p-3">
+                <div class="text-slate-600 dark:text-slate-400">Max Shares (建議上限)</div>
+                <div id="calc-max-shares" class="text-lg font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums mt-0.5">0 shs</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Box 2: Actual Order Breakdown -->
+          <div class="glass-card rounded-2xl p-5 space-y-3">
+            <h3 class="text-sm font-bold text-slate-900 dark:text-white">Execution Impact &amp; Portfolio Heat (落盤風險預覽)</h3>
+            <div class="space-y-2 text-xs">
+              <div class="flex justify-between items-center py-1.5 border-b border-slate-200 dark:border-slate-800/80">
+                <span class="text-slate-500 dark:text-slate-400">Position Value (開倉市值)</span>
+                <span id="act-pos-value" class="text-sm font-bold text-slate-900 dark:text-white tabular-nums">$0.00</span>
+              </div>
+              <div class="flex justify-between items-center py-1.5 border-b border-slate-200 dark:border-slate-800/80">
+                <span class="text-slate-500 dark:text-slate-400">Position Weight (佔總資金比重)</span>
+                <span id="act-pos-weight" class="text-sm font-bold text-slate-900 dark:text-white tabular-nums">0.00%</span>
+              </div>
+              <div class="flex justify-between items-center py-1.5 border-b border-slate-200 dark:border-slate-800/80">
+                <span class="text-slate-500 dark:text-slate-400">Actual Risk $ / % (實際風險)</span>
+                <span class="tabular-nums">
+                  <span id="act-risk-amt" class="text-sm font-bold text-amber-600 dark:text-amber-300">$0.00</span>
+                  <span class="text-slate-400 mx-1">/</span>
+                  <span id="act-risk-pct" class="text-sm font-bold text-emerald-600 dark:text-emerald-400">0.00%</span>
+                </span>
+              </div>
+              <div class="flex justify-between items-center py-1.5">
+                <span class="text-slate-500 dark:text-slate-400">Projected Portfolio Heat (落盤後熱度)</span>
+                <span id="act-projected-heat" class="text-sm font-bold text-sky-600 dark:text-sky-300 tabular-nums">0.00% → 0.00%</span>
+              </div>
+            </div>
+
+            <div id="warn-wide-sl" class="hidden p-3 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-800 dark:text-amber-200 text-xs leading-relaxed">
+              ⚠️ <strong>Wide Stop Reminder (止蝕距離 &gt; 8%)：</strong> 當前止蝕為 <span id="warn-wide-sl-pct" class="font-bold tabular-nums">0%</span>。系統<strong>不攔截落盤</strong>，但已自動按比例縮減建議股數以維持風險不變，請留意隔夜跳空風險。
+            </div>
+
+            <div id="warn-risk-exceeded" class="hidden p-3 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-700 dark:text-rose-200 text-xs leading-relaxed">
+              ⚠️ <strong>Risk Limit Breach (超出風險上限)：</strong> 實際風險已高於 <span id="warn-limit-label">FP (1.0%)</span> 紀律，建議縮減股數。
+            </div>
+
+            <div id="warn-leverage" class="hidden p-3 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-800 dark:text-amber-200 text-xs leading-relaxed">
+              ⚡ <strong>Margin Exposure Alert (槓桿提示)：</strong> 落盤後 Gross Exposure 將達 <span id="warn-total-exp" class="font-bold tabular-nums">0%</span>（&gt; 100% 總資金），將動用孖展融資。
+            </div>
+          </div>
+
+          <!-- Box 3: Automatic R-Multiple Target Ladder -->
+          <div class="glass-card rounded-2xl p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-slate-900 dark:text-white">R-Multiple Target Ladder (止賺目標階梯)</h3>
+              <span class="text-[10px] text-slate-400">Projected PnL</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-center text-xs">
+              <div class="bg-slate-100 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800 rounded-xl p-2.5">
+                <div class="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">+2R (Scale-Out)</div>
+                <div id="target-2r-price" class="text-sm font-extrabold text-slate-900 dark:text-white tabular-nums mt-0.5">$0.00</div>
+                <div id="target-2r-pnl" class="text-[10px] text-emerald-600 dark:text-emerald-400 tabular-nums">+$0</div>
+              </div>
+              <div class="bg-slate-100 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800 rounded-xl p-2.5">
+                <div class="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">+3R (Core Target)</div>
+                <div id="target-3r-price" class="text-sm font-extrabold text-slate-900 dark:text-white tabular-nums mt-0.5">$0.00</div>
+                <div id="target-3r-pnl" class="text-[10px] text-emerald-600 dark:text-emerald-400 tabular-nums">+$0</div>
+              </div>
+              <div class="bg-slate-100 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800 rounded-xl p-2.5">
+                <div class="text-[10px] font-bold text-teal-600 dark:text-teal-300">+5R (Power Move)</div>
+                <div id="target-5r-price" class="text-sm font-extrabold text-slate-900 dark:text-white tabular-nums mt-0.5">$0.00</div>
+                <div id="target-5r-pnl" class="text-[10px] text-teal-600 dark:text-teal-300 tabular-nums">+$0</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: ACTIVE HOLDINGS & RISK ==================== -->
+    <section id="tab-holdings" class="tab-panel hidden panel-animate space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900 dark:text-white">Active Holdings &amp; Risk Monitor (持倉與風險監控)</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">支援零成本 EOD 收市價同步（美股 &amp; 港股）、一鍵推至保本 (BE)、即時更新移動止蝕與分批止賺。</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="feed-mode-badge" class="text-[11px] font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-500/10 border border-emerald-500/30 px-2.5 py-1.5 rounded-xl">GitHub Cloud EOD</span>
+          <span id="gf-sync-status" class="text-[11px] text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-2.5 py-1.5 rounded-xl">
+            Ready (尚未同步)
+          </span>
+          <button id="btn-open-batch-price" type="button" class="px-3 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 text-xs font-bold transition cursor-pointer">
+            📋 Batch Paste (批量貼上)
+          </button>
+          <button id="btn-sync-gf-all" type="button" class="px-3.5 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-600 dark:text-sky-300 border border-sky-500/30 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+            </svg>
+            Sync EOD Close (同步收市價)
+          </button>
+        </div>
+      </div>
+
+      <!-- Smart Feed Fallback Notice -->
+      <div id="gf-cors-notice" class="hidden px-3.5 py-2.5 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-800 dark:text-amber-200 text-xs leading-relaxed flex flex-wrap items-center justify-between gap-2">
+        <span>⚠️ 報價連線受限（如於對話框內置 Preview 沙盒開啟，外部連線會被平台攔截，下載本機 `.html` 或放上網頁伺服器即可正常同步）。亦可直接使用 <strong>📋 Batch Paste</strong> 1 秒貼上收市價。</span>
+        <button type="button" id="btn-notice-open-feed" class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 font-bold cursor-pointer">檢查報價源 →</button>
+      </div>
+
+      <div class="glass-card rounded-2xl overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-100/90 dark:bg-slate-950/80 border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 whitespace-nowrap">
+                <th class="py-3 px-3 font-semibold">Trade ID</th>
+                <th class="py-3 px-3 font-semibold">Side / Tier</th>
+                <th class="py-3 px-3 font-semibold">Ticker / Setup</th>
+                <th class="py-3 px-3 font-semibold text-right">Open Shares</th>
+                <th class="py-3 px-3 font-semibold text-right">Avg Entry</th>
+                <th class="py-3 px-3 font-semibold text-right text-sky-600 dark:text-sky-300">Last Close / 現價 (EOD)</th>
+                <th class="py-3 px-3 font-semibold text-right">Market Value</th>
+                <th class="py-3 px-3 font-semibold text-right">Weight % (比重)</th>
+                <th class="py-3 px-3 font-semibold text-right">Unrealized PnL</th>
+                <th class="py-3 px-3 font-semibold text-right">Trailing SL (止蝕)</th>
+                <th class="py-3 px-3 font-semibold text-right">Risk to Stop</th>
+                <th class="py-3 px-3 font-semibold text-right">Open R</th>
+                <th class="py-3 px-3 font-semibold text-center">Execution</th>
+              </tr>
+            </thead>
+            <tbody id="holdings-tbody" class="divide-y divide-slate-200 dark:divide-slate-800/70"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: TRADE LEDGER (SCHEME B) ==================== -->
+    <section id="tab-tradelog" class="tab-panel hidden panel-animate space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900 dark:text-white">Trade Ledger — Scheme B Tranche Audit (多行關聯交易日誌)</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">按時間順序完整審計每次開倉、分批平倉、融資／借貨利息與回撤，點擊覆盤筆記即可直接編輯。</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <input id="filter-ticker" type="text" placeholder="Filter Ticker..." class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs text-slate-900 dark:text-white focus:border-emerald-500 focus:outline-none w-32">
+          <select id="filter-side" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs text-slate-900 dark:text-white focus:border-emerald-500 focus:outline-none">
+            <option value="ALL">All Sides (全部方向)</option>
+            <option value="LONG">LONG (做多)</option>
+            <option value="SHORT">SHORT (做空)</option>
+          </select>
+          <select id="filter-action" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs text-slate-900 dark:text-white focus:border-emerald-500 focus:outline-none">
+            <option value="ALL">All Actions (全部類型)</option>
+            <option value="OPEN">Entry (開倉)</option>
+            <option value="PARTIAL">Scale-Out (分批平倉)</option>
+            <option value="CLOSE">Full Exit (全部平倉)</option>
+          </select>
+          <button id="btn-export-csv" type="button" class="px-3 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-xs font-semibold text-slate-800 dark:text-white border border-slate-300 dark:border-slate-700 transition cursor-pointer">
+            Export CSV
+          </button>
+        </div>
+      </div>
+
+      <div class="glass-card rounded-2xl overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-100/90 dark:bg-slate-950/80 border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 whitespace-nowrap">
+                <th class="py-3 px-3 font-semibold">Trade ID</th>
+                <th class="py-3 px-3 font-semibold">Date</th>
+                <th class="py-3 px-3 font-semibold">Side</th>
+                <th class="py-3 px-3 font-semibold">Action</th>
+                <th class="py-3 px-3 font-semibold">Ticker</th>
+                <th class="py-3 px-3 font-semibold">Setup</th>
+                <th class="py-3 px-3 font-semibold text-right">Shares</th>
+                <th class="py-3 px-3 font-semibold text-right">Exec Price</th>
+                <th class="py-3 px-3 font-semibold text-right">Held</th>
+                <th class="py-3 px-3 font-semibold text-right">Fees</th>
+                <th class="py-3 px-3 font-semibold text-right">Financing</th>
+                <th class="py-3 px-3 font-semibold text-right">Net Realized</th>
+                <th class="py-3 px-3 font-semibold text-right">Realized R</th>
+                <th class="py-3 px-3 font-semibold text-right">Running Equity</th>
+                <th class="py-3 px-3 font-semibold text-right">DD %</th>
+                <th class="py-3 px-3 font-semibold">Post-Trade Review (覆盤筆記)</th>
+                <th class="py-3 px-3 font-semibold text-center">Action</th>
+              </tr>
+            </thead>
+            <tbody id="tradelog-tbody" class="divide-y divide-slate-200 dark:divide-slate-800/70"></tbody>
+            <tfoot id="tradelog-tfoot" class="bg-slate-100/80 dark:bg-slate-950/80 border-t border-slate-300 dark:border-slate-700 font-bold text-xs"></tfoot>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: PRO ATTRIBUTION ANALYTICS ==================== -->
+    <section id="tab-analytics" class="tab-panel hidden panel-animate space-y-6">
+      <div>
+        <h2 class="text-lg font-bold text-slate-900 dark:text-white">Performance Attribution Analytics (專業績效歸因)</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">拆解 R-Multiple 長尾分佈、多空勝率與形態歸因，量化驗證真正具備正期望值 (Positive Expectancy) 嘅 A+ Setup。</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="glass-card rounded-2xl p-5">
+          <h3 class="text-sm font-bold text-slate-900 dark:text-white mb-1">R-Multiple Distribution (R 倍數分佈)</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Asymmetric VCP Edge: 虧損嚴守 -1R 以內，右側長尾延伸至 +2R / +3R+</p>
+          <div class="relative h-[250px] w-full">
+            <canvas id="r-dist-chart"></canvas>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-5">
+          <h3 class="text-sm font-bold text-slate-900 dark:text-white mb-1">Monthly Net Realized PnL (月度已實現淨盈虧)</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Net of Commissions &amp; Margin / Stock Borrow Financing Costs</p>
+          <div class="relative h-[250px] w-full">
+            <canvas id="monthly-pnl-chart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-5 glass-card rounded-2xl p-5 space-y-4">
+          <h3 class="text-sm font-bold text-slate-900 dark:text-white">Long vs. Short Attribution (多空績效對比)</h3>
+          <div class="grid grid-cols-2 gap-3 text-xs">
+            <div class="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 space-y-2">
+              <div class="font-extrabold text-emerald-600 dark:text-emerald-400">LONG (做多)</div>
+              <div class="flex justify-between"><span class="text-slate-500 dark:text-slate-400">Exits (平倉)</span><span id="stat-long-cnt" class="font-bold tabular-nums">0</span></div>
+              <div class="flex justify-between"><span class="text-slate-500 dark:text-slate-400">Win Rate</span><span id="stat-long-wr" class="font-bold tabular-nums">0.0%</span></div>
+              <div class="flex justify-between"><span class="text-slate-500 dark:text-slate-400">Avg R</span><span id="stat-long-r" class="font-bold tabular-nums">0.00R</span></div>
+              <div class="flex justify-between pt-1 border-t border-emerald-500/20"><span class="text-slate-500 dark:text-slate-400">Net PnL</span><span id="stat-long-pnl" class="font-extrabold tabular-nums">$0.00</span></div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 space-y-2">
+              <div class="font-extrabold text-rose-600 dark:text-rose-400">SHORT (做空)</div>
+              <div class="flex justify-between"><span class="text-slate-500 dark:text-slate-400">Exits (平倉)</span><span id="stat-short-cnt" class="font-bold tabular-nums">0</span></div>
+              <div class="flex justify-between"><span class="text-slate-500 dark:text-slate-400">Win Rate</span><span id="stat-short-wr" class="font-bold tabular-nums">0.0%</span></div>
+              <div class="flex justify-between"><span class="text-slate-500 dark:text-slate-400">Avg R</span><span id="stat-short-r" class="font-bold tabular-nums">0.00R</span></div>
+              <div class="flex justify-between pt-1 border-t border-rose-500/20"><span class="text-slate-500 dark:text-slate-400">Net PnL</span><span id="stat-short-pnl" class="font-extrabold tabular-nums">$0.00</span></div>
+            </div>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 text-xs flex justify-between items-center">
+            <span class="text-slate-500 dark:text-slate-400">Total Execution Friction (累計手續費 + 融資息)</span>
+            <span id="stat-total-costs" class="font-bold text-amber-600 dark:text-amber-300 tabular-nums">$0.00</span>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 glass-card rounded-2xl p-5 flex flex-col">
+          <h3 class="text-sm font-bold text-slate-900 dark:text-white mb-3">Setup Attribution Matrix (形態績效歸因)</h3>
+          <div class="overflow-x-auto flex-1">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400">
+                  <th class="py-2 px-2 font-semibold">Setup Classification</th>
+                  <th class="py-2 px-2 font-semibold text-right">Exits</th>
+                  <th class="py-2 px-2 font-semibold text-right">Win Rate</th>
+                  <th class="py-2 px-2 font-semibold text-right">Avg R</th>
+                  <th class="py-2 px-2 font-semibold text-right">Net Realized PnL</th>
+                </tr>
+              </thead>
+              <tbody id="setup-analytics-tbody" class="divide-y divide-slate-200 dark:divide-slate-800/70"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== MODAL: ZERO-COGS EOD DATA FEED SETTINGS ==================== -->
+  <div id="feed-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+    <div class="glass-card rounded-2xl max-w-xl w-full p-5 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+        <div>
+          <h3 class="text-base font-bold text-slate-900 dark:text-white">Zero-COGS EOD Market Data Engine ($0 成本報價源)</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">預設連接自家 GitHub 雲端 7,100+ 美股/ETF 報價庫 • $0 成本 • 原生 CORS 永不封鎖</p>
+        </div>
+        <button id="btn-close-feed-modal" type="button" class="text-slate-400 hover:text-slate-900 dark:hover:text-white p-1 cursor-pointer">✕</button>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1.5">報價模式 (Data Source Mode)</label>
+          <select id="feed-provider-select" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm text-slate-900 dark:text-white focus:border-emerald-500 focus:outline-none">
+            <option value="github_eod">1. GitHub Cloud EOD Feed (預設永久 $0 • 7,100+ 美股/ETF • 原生 CORS 零受限)</option>
+            <option value="finnhub_byok">2. Finnhub 實時直連 (免費 Key • 60次/分鐘 • 美股盤中實時 + 自動備援 EOD)</option>
+            <option value="twelvedata_byok">3. Twelve Data 實時直連 (免費 Key • 800次/日 • 美/港股 .HK + 自動備援)</option>
+            <option value="polygon_byok">4. Polygon.io EOD 直連 (免費 Key • 美股收市價 + 自動備援)</option>
+            <option value="cf_worker">5. 自建 Cloudflare Worker 代理 (免費 10萬次/日 • 實時盤中 Yahoo)</option>
+            <option value="gas_proxy">6. 自建 Google Apps Script 代理 (須設「任何人」存取)</option>
+          </select>
+        </div>
+
+        <!-- GitHub Cloud EOD Feed URL -->
+        <div id="feed-github-wrap" class="space-y-1.5">
+          <label class="block font-semibold text-slate-700 dark:text-slate-300">GitHub 雲端收市價 JSON 來源（每日自動更新 7,100+ 美股及 ETF）</label>
+          <input id="feed-github-url" type="url" placeholder="https://raw.githubusercontent.com/ricopigpig/VCP-SCREENERv1/main/prices_eod.json" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-xs text-slate-900 dark:text-white focus:border-emerald-500 focus:outline-none">
+          <p class="text-[11px] text-emerald-600 dark:text-emerald-400">✓ 由你自家 GitHub Actions 每日收市自動更新，原生支援跨網域 CORS，MacBook／手機／Netlify 任何地方打開 0.1 秒同步全部持倉。</p>
+        </div>
+
+        <!-- API Key input (shown for BYOK modes) -->
+        <div id="feed-apikey-wrap" class="hidden space-y-1">
+          <label id="feed-apikey-label" class="block font-semibold text-slate-700 dark:text-slate-300">Free API Key (儲存於本地瀏覽器)</label>
+          <input id="feed-apikey-input" type="password" placeholder="貼上免費 API Key..." class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm text-slate-900 dark:text-white focus:border-emerald-500 focus:outline-none">
+          <p id="feed-apikey-hint" class="text-[11px] text-slate-500 dark:text-slate-400"></p>
+        </div>
+
+        <!-- Google Apps Script Proxy input + copyable script -->
+        <div id="feed-gas-wrap" class="hidden space-y-2.5">
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="block font-semibold text-slate-700 dark:text-slate-300">Google Apps Script Web App 網址</label>
+              <button type="button" id="btn-open-gas-check" class="text-[11px] font-bold text-sky-600 dark:text-sky-400 hover:underline cursor-pointer">
+                ↗ 直接打開驗證 (Check JSON)
+              </button>
+            </div>
+            <input id="feed-gas-url" type="url" placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm text-slate-900 dark:text-white focus:border-emerald-500 focus:outline-none">
+          </div>
+          <div class="bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-emerald-600 dark:text-emerald-400">16 行免費 GAS（支援 JSON + JSONP • 100% 繞過 Safari/沙盒 CORS）</span>
+              <button type="button" id="btn-copy-gas" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 font-bold cursor-pointer shrink-0 ml-2">
+                複製代碼
+              </button>
+            </div>
+            <pre id="gas-proxy-code" class="text-[10px] font-mono text-slate-700 dark:text-slate-300 overflow-x-auto leading-relaxed bg-white dark:bg-slate-900 p-2.5 rounded-lg border border-slate-200 dark:border-slate-800">function doGet(e) {
+  var sym = (e &amp;&amp; e.parameter &amp;&amp; e.parameter.symbol) ? e.parameter.symbol.trim().toUpperCase() : 'AAPL';
+  var cb = e &amp;&amp; e.parameter &amp;&amp; e.parameter.callback;
+  var url = 'https://query2.finance.yahoo.com/v8/finance/chart/' + encodeURIComponent(sym) + '?range=5d&amp;interval=1d';
+  var res = UrlFetchApp.fetch(url, { muteHttpExceptions: true });
+  var data = JSON.parse(res.getContentText());
+  var meta = (data.chart &amp;&amp; data.chart.result &amp;&amp; data.chart.result[0] &amp;&amp; data.chart.result[0].meta) || {};
+  var price = meta.regularMarketPrice || meta.chartPreviousClose || null;
+  var payload = JSON.stringify({ symbol: sym, price: price });
+  return cb
+    ? ContentService.createTextOutput(cb + '(' + payload + ');').setMimeType(ContentService.MimeType.JAVASCRIPT)
+    : ContentService.createTextOutput(payload).setMimeType(ContentService.MimeType.JSON);
+}</pre>
+          </div>
+        </div>
+
+        <!-- Cloudflare Worker URL input + copyable script -->
+        <div id="feed-worker-wrap" class="hidden space-y-2.5">
+          <div>
+            <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">你的 Cloudflare Worker 網址</label>
+            <input id="feed-worker-url" type="url" placeholder="https://vcp-eod-proxy.yourname.workers.dev" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm text-slate-900 dark:text-white focus:border-emerald-500 focus:outline-none">
+          </div>
+          <div class="bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-emerald-600 dark:text-emerald-400">18 行免費 Cloudflare Worker 代碼 (每日 100,000 次免費 + 15 分鐘緩存)</span>
+              <button type="button" id="btn-copy-worker" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 font-bold cursor-pointer">
+                複製代碼
+              </button>
+            </div>
+            <pre id="cf-worker-code" class="text-[10px] font-mono text-slate-700 dark:text-slate-300 overflow-x-auto leading-relaxed bg-white dark:bg-slate-900 p-2.5 rounded-lg border border-slate-200 dark:border-slate-800">export default {
+  async fetch(req) {
+    const u = new URL(req.url);
+    const sym = (u.searchParams.get('symbol') || '').trim().toUpperCase();
+    if (!sym) return new Response('{"error":"missing symbol"}', { status: 400 });
+    const upstream = `https://query2.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym)}?range=5d&amp;interval=1d`;
+    const res = await fetch(upstream, { headers: { 'User-Agent': 'Mozilla/5.0' }, cf: { cacheTtl: 900, cacheEverything: true } });
+    const data = await res.json();
+    const meta = data?.chart?.result?.[0]?.meta || {};
+    const price = meta.regularMarketPrice || meta.chartPreviousClose || null;
+    return new Response(JSON.stringify({ symbol: sym, price }), {
+      headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'public, max-age=900' }
+    });
+  }
+};</pre>
+          </div>
+        </div>
+
+        <!-- Live Diagnostic Connection Tester -->
+        <div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-slate-700 dark:text-slate-300">Diagnostic Test (即時測試報價連線)</span>
+            <button type="button" id="btn-test-feed" class="px-3 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-700 dark:text-sky-300 border border-sky-500/30 font-bold cursor-pointer">
+              ▶ Test NVDA
+            </button>
+          </div>
+          <div id="feed-test-output" class="text-[11px] font-mono text-slate-500 dark:text-slate-400 break-all">
+            點擊「Test NVDA」即可即時檢查目前瀏覽器環境能否成功拉取收市價。
+          </div>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-1">
+        <button id="btn-cancel-feed" type="button" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 cursor-pointer">取消</button>
+        <button id="btn-save-feed" type="button" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold cursor-pointer">儲存設定並套用</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: BATCH PASTE EOD PRICES ==================== -->
+  <div id="batch-price-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+    <div class="glass-card rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+        <div>
+          <h3 class="text-base font-bold text-slate-900 dark:text-white">Batch Paste EOD Prices (批量貼上收市價)</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">可直接從 Google Sheets / 富途 / TradingView 複製兩欄貼上，零 API 限制</p>
+        </div>
+        <button id="btn-close-batch-modal" type="button" class="text-slate-400 hover:text-slate-900 dark:hover:text-white p-1 cursor-pointer">✕</button>
+      </div>
+      <div class="space-y-2 text-xs">
+        <textarea id="batch-price-textarea" rows="6" placeholder="每行一隻股票（空格、逗號或 Tab 分隔均可）：
+NVDA 154.20
+TSLA, 345.80
+0700.HK	412.60" class="w-full p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 font-mono text-xs text-slate-900 dark:text-white focus:border-emerald-500 focus:outline-none"></textarea>
+        <p class="text-[11px] text-slate-500 dark:text-slate-400">系統會自動配對目前 Active Holdings 中嘅代號並即時更新市值與未實現盈虧。</p>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button id="btn-cancel-batch" type="button" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 cursor-pointer">Cancel</button>
+        <button id="btn-apply-batch" type="button" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold cursor-pointer">Apply Prices (套用收市價)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: PARTIAL PROFIT-TAKING / CLOSE (SCHEME B) ==================== -->
+  <div id="trim-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+    <div class="glass-card rounded-2xl max-w-lg w-full p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+        <div>
+          <h3 id="modal-trim-title" class="text-base font-bold text-slate-900 dark:text-white">Scale-Out / Close Position (分批止賺 / 平倉)</h3>
+          <p id="modal-trade-subtitle" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5"></p>
+        </div>
+        <button id="btn-close-trim-modal" type="button" class="text-slate-400 hover:text-slate-900 dark:hover:text-white p-1 cursor-pointer">✕</button>
+      </div>
+
+      <form id="trim-form" class="space-y-3.5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Exit Date (平倉日期) *</label>
+            <input id="trim-date" type="date" required="" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm text-slate-900 dark:text-white focus:border-emerald-500 focus:outline-none">
+          </div>
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label id="lbl-trim-shares" class="text-xs font-semibold text-slate-600 dark:text-slate-300">Exit Shares (平倉股數) *</label>
+              <div class="flex gap-1">
+                <button type="button" data-pct="0.25" class="btn-trim-pct px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-[10px] font-semibold text-slate-700 dark:text-slate-300 cursor-pointer">1/4</button>
+                <button type="button" data-pct="0.3333" class="btn-trim-pct px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-[10px] font-semibold text-slate-700 dark:text-slate-300 cursor-pointer">1/3</button>
+                <button type="button" data-pct="0.5" class="btn-trim-pct px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-[10px] font-semibold text-slate-700 dark:text-slate-300 cursor-pointer">1/2</button>
+                <button type="button" data-pct="1" class="btn-trim-pct px-1.5 py-0.5 rounded bg-emerald-500/20 hover:bg-emerald-500/30 text-[10px] font-bold text-emerald-700 dark:text-emerald-300 cursor-pointer">ALL</button>
+              </div>
+            </div>
+            <input id="trim-shares" type="number" step="any" min="0.0001" required="" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm font-bold text-slate-900 dark:text-white tabular-nums focus:border-emerald-500 focus:outline-none">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label id="lbl-trim-price" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Exit Price (平倉價 $) *</label>
+            <input id="trim-price" type="number" step="any" min="0" required="" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm font-bold text-slate-900 dark:text-white tabular-nums focus:border-emerald-500 focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Commissions / Fees (手續費 $)</label>
+            <input id="trim-fees" type="number" step="any" min="0" value="0" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm text-slate-900 dark:text-white tabular-nums focus:border-emerald-500 focus:outline-none">
+          </div>
+        </div>
+
+        <!-- Margin / Borrow Financing Section -->
+        <div class="bg-slate-100/80 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 rounded-xl p-3 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-amber-600 dark:text-amber-300">Financing / Borrow Cost (孖展 / 借貨利息)</span>
+            <label class="inline-flex items-center gap-1.5 text-[11px] text-slate-600 dark:text-slate-300 cursor-pointer">
+              <input id="trim-use-full-margin" type="checkbox" class="rounded border-slate-400 dark:border-slate-600 text-emerald-500 focus:ring-0">
+              100% Margin / Borrow
+            </label>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] text-slate-500 dark:text-slate-400 mb-1">Interest Rate (% APR)</label>
+              <input id="trim-margin-rate" type="number" step="any" min="0" value="0" placeholder="e.g. 6.8" class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs text-slate-900 dark:text-white tabular-nums focus:border-amber-500 focus:outline-none">
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-500 dark:text-slate-400 mb-1">Principal Financed (融資/借貨本金 $)</label>
+              <input id="trim-margin-principal" type="number" step="any" min="0" value="0" class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs text-slate-900 dark:text-white tabular-nums focus:border-amber-500 focus:outline-none">
+            </div>
+          </div>
+        </div>
+
+        <label id="wrap-move-be" class="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300 cursor-pointer">
+          <input id="trim-move-be" type="checkbox" class="rounded border-slate-400 dark:border-slate-600 text-emerald-500 focus:ring-0">
+          <span>Auto-trail remaining stop to <strong>Breakeven (餘倉自動移至保本價)</strong></span>
+        </label>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Exit Notes (平倉覆盤備註)</label>
+          <input id="trim-notes" type="text" placeholder="e.g., Scaled out 1/2 into strength at +2.5R, trailed stop to BE..." class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm text-slate-900 dark:text-white focus:border-emerald-500 focus:outline-none">
+        </div>
+
+        <!-- Live Preview -->
+        <div class="bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 grid grid-cols-2 gap-2 text-xs">
+          <div class="flex justify-between">
+            <span class="text-slate-500 dark:text-slate-400">Holding Period:</span>
+            <span id="prev-holding-days" class="font-bold text-slate-900 dark:text-white tabular-nums">1d</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-500 dark:text-slate-400">Financing Cost:</span>
+            <span id="prev-margin-interest" class="font-bold text-amber-600 dark:text-amber-300 tabular-nums">$0.00</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-500 dark:text-slate-400">Gross PnL:</span>
+            <span id="prev-gross-pnl" class="font-bold text-slate-900 dark:text-white tabular-nums">$0.00</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-500 dark:text-slate-400">Realized R:</span>
+            <span id="prev-r-mult" class="font-bold tabular-nums">0.00R</span>
+          </div>
+          <div class="col-span-2 pt-2 mt-1 border-t border-slate-200 dark:border-slate-800 flex justify-between items-center">
+            <span class="text-slate-700 dark:text-slate-300 font-semibold">Net Realized PnL (淨已實現盈虧):</span>
+            <span id="prev-net-pnl" class="text-base font-extrabold tabular-nums">$0.00</span>
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-1">
+          <button id="btn-cancel-trim" type="button" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 cursor-pointer">Cancel</button>
+          <button id="btn-submit-trim" type="submit" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold cursor-pointer">Confirm Exit (確認平倉)</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: RESET CONFIRMATION ==================== -->
+  <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+    <div class="glass-card border-rose-500/50 rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-4">
+      <h3 class="text-base font-bold text-slate-900 dark:text-white">Reset Workspace? (確認重設全部數據？)</h3>
+      <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+        此操作將清除所有 Initial Capital、Active Holdings 及 Trade Ledger，回復至全新空白狀態。建議先點擊頂部「Backup」匯出 JSON 備份。
+      </p>
+      <div class="flex justify-end gap-2">
+        <button id="btn-cancel-reset" type="button" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 cursor-pointer">Cancel</button>
+        <button id="btn-confirm-reset" type="button" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold cursor-pointer">Confirm Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== APPLICATION ENGINE ==================== -->
+  <script>
+    (function () {
+      const STORAGE_KEY = 'vcp_pro_terminal_v3';
+      const LEGACY_KEY = 'vcp_swing_risk_dashboard_v2';
+      const FEED_KEY = 'vcp_pro_feed_config_v1';
+      const THEME_KEY = 'vcp_pro_theme';
+
+      const getDefaultState = () => ({
+        initialCapital: 0,
+        nextTradeSeq: 1,
+        holdings: [],
+        tradeLog: []
+      });
+
+      const DEFAULT_GITHUB_EOD_URL = 'https://raw.githubusercontent.com/ricopigpig/VCP-SCREENERv1/main/prices_eod.json';
+      const DEAD_DEFAULT_GAS = 'AKfycbz00mdn_3Z6EEKxnXpQztXkD1q10v5MuzQXY4b3t4GJQp9Tr4WRr_N1qjmBig2_VPkD';
+      const getDefaultFeedConfig = () => ({
+        provider: 'github_eod',
+        apiKey: '',
+        workerUrl: '',
+        gasUrl: '',
+        githubEodUrl: DEFAULT_GITHUB_EOD_URL
+      });
+      let githubEodCache = { ts: 0, updatedAt: '', prices: null };
+
+      let state = loadState();
+      let feedConfig = loadFeedConfig();
+      let activeTab = 'overview';
+      let chartViewMode = 'equity'; // 'equity' | 'dd'
+      let equityChart = null;
+      let rDistChart = null;
+      let monthlyPnlChart = null;
+      let activeTrimTradeId = null;
+
+      // -------------------- THEME HANDLING --------------------
+      function initTheme() {
+        const saved = localStorage.getItem(THEME_KEY) || 'dark';
+        applyTheme(saved);
+      }
+      function applyTheme(mode) {
+        const html = document.documentElement;
+        if (mode === 'dark') html.classList.add('dark');
+        else html.classList.remove('dark');
+        document.querySelectorAll('.theme-icon').forEach(el => {
+          el.textContent = mode === 'dark' ? '☀️' : '🌙';
+        });
+        localStorage.setItem(THEME_KEY, mode);
+        if (equityChart || rDistChart || monthlyPnlChart) {
+          refreshAll();
+        }
+      }
+      function toggleTheme() {
+        const isDark = document.documentElement.classList.contains('dark');
+        applyTheme(isDark ? 'light' : 'dark');
+      }
+
+      // -------------------- PERSISTENCE --------------------
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_KEY);
+          if (!raw) return getDefaultState();
+          const parsed = JSON.parse(raw);
+          return {
+            initialCapital: Number(parsed.initialCapital) || 0,
+            nextTradeSeq: Number(parsed.nextTradeSeq) || 1,
+            holdings: Array.isArray(parsed.holdings) ? parsed.holdings.map(h => ({
+              ...h,
+              side: h.side || 'LONG',
+              setupTag: h.setupTag || 'VCP Pivot',
+              initialStopLoss: h.initialStopLoss !== undefined ? h.initialStopLoss : h.stopLoss,
+              initialRiskPerShare: h.initialRiskPerShare !== undefined
+                ? h.initialRiskPerShare
+                : Math.max(0.0001, (h.side === 'SHORT' ? (h.stopLoss - h.entryPrice) : (h.entryPrice - h.stopLoss)))
+            })) : [],
+            tradeLog: Array.isArray(parsed.tradeLog) ? parsed.tradeLog.map(l => ({
+              ...l,
+              side: l.side || 'LONG',
+              setupTag: l.setupTag || 'VCP Pivot'
+            })) : []
+          };
+        } catch (e) {
+          return getDefaultState();
+        }
+      }
+
+      function saveState() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      }
+
+      function loadFeedConfig() {
+        try {
+          const raw = localStorage.getItem(FEED_KEY);
+          const defaults = getDefaultFeedConfig();
+          if (!raw) return defaults;
+          const parsed = JSON.parse(raw);
+          // Auto-migrate broken legacy GAS or dead codetabs/allorigins waterfall to permanent GitHub Cloud EOD
+          if (parsed.provider === 'yahoo_free' || (parsed.provider === 'gas_proxy' && (!parsed.gasUrl || String(parsed.gasUrl).includes(DEAD_DEFAULT_GAS)))) {
+            return defaults;
+          }
+          return { ...defaults, ...parsed, githubEodUrl: parsed.githubEodUrl || DEFAULT_GITHUB_EOD_URL };
+        } catch (e) {
+          return getDefaultFeedConfig();
+        }
+      }
+
+      function saveFeedConfig() {
+        localStorage.setItem(FEED_KEY, JSON.stringify(feedConfig));
+        updateFeedBadge();
+      }
+
+      function updateFeedBadge() {
+        const el = document.getElementById('feed-mode-badge');
+        if (!el) return;
+        const map = {
+          github_eod: 'GitHub Cloud EOD',
+          finnhub_byok: 'Finnhub Live + EOD',
+          twelvedata_byok: 'Twelve Data + EOD',
+          polygon_byok: 'Polygon + EOD',
+          cf_worker: 'CF Worker + EOD',
+          gas_proxy: 'Custom GAS + EOD'
+        };
+        el.textContent = map[feedConfig.provider] || 'GitHub Cloud EOD';
+      }
+
+      // -------------------- FORMATTERS --------------------
+      const fmtCurrency = (val) => {
+        const n = Number(val) || 0;
+        const sign = n < 0 ? '-' : '';
+        return sign + '$' + Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      };
+      const fmtSignedCurrency = (val) => {
+        const n = Number(val) || 0;
+        const sign = n > 0 ? '+' : n < 0 ? '-' : '';
+        return sign + '$' + Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      };
+      const fmtPct = (val) => ((Number(val) || 0) * 100).toFixed(2) + '%';
+      const fmtSignedPct = (val) => {
+        const n = (Number(val) || 0) * 100;
+        return (n > 0 ? '+' : '') + n.toFixed(2) + '%';
+      };
+      const fmtR = (val) => {
+        const n = Number(val) || 0;
+        return (n > 0 ? '+' : '') + n.toFixed(2) + 'R';
+      };
+      const fmtShares = (val) => {
+        const n = Number(val) || 0;
+        return Number.isInteger(n) ? n.toLocaleString('en-US') : n.toLocaleString('en-US', { maximumFractionDigits: 4 });
+      };
+      const todayISO = () => new Date().toISOString().slice(0, 10);
+
+      function calcHoldingDays(entryDateStr, exitDateStr) {
+        if (!entryDateStr || !exitDateStr) return 1;
+        const d1 = new Date(entryDateStr + 'T00:00:00');
+        const d2 = new Date(exitDateStr + 'T00:00:00');
+        const diff = Math.round((d2 - d1) / (1000 * 60 * 60 * 24));
+        return Math.max(1, isNaN(diff) ? 1 : diff);
+      }
+
+      function showToast(msg, type = 'success') {
+        const container = document.getElementById('toast-container');
+        const toast = document.createElement('div');
+        const colors = type === 'error'
+          ? 'bg-rose-950/95 border-rose-500/60 text-rose-100'
+          : type === 'warning'
+            ? 'bg-amber-950/95 border-amber-500/60 text-amber-100'
+            : 'bg-slate-900/95 border-emerald-500/60 text-emerald-100';
+        toast.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-xl text-xs font-medium leading-relaxed backdrop-blur-md transition-all duration-300 ${colors}`;
+        toast.textContent = msg;
+        container.appendChild(toast);
+        setTimeout(() => {
+          toast.style.opacity = '0';
+          toast.style.transform = 'translateY(6px)';
+          setTimeout(() => toast.remove(), 300);
+        }, 3600);
+      }
+
+      // -------------------- CORE PORTFOLIO & RISK METRICS --------------------
+      function computePortfolioMetrics() {
+        const initCap = Number(state.initialCapital) || 0;
+
+        let cumRealized = 0;
+        let peakEquity = initCap;
+        let maxDrawdownAmt = 0;
+        let maxDrawdownPct = 0;
+
+        const exitRows = [];
+        const equitySeries = [{ label: 'Start', equity: initCap, peak: initCap, ddPct: 0 }];
+
+        state.tradeLog.forEach((row) => {
+          if (row.action === 'PARTIAL' || row.action === 'CLOSE') {
+            const net = Number(row.netPnL) || 0;
+            cumRealized += net;
+            const eq = initCap + cumRealized;
+            if (eq > peakEquity) peakEquity = eq;
+            const ddAmt = Math.max(0, peakEquity - eq);
+            const ddPct = peakEquity > 0 ? ddAmt / peakEquity : 0;
+            if (ddAmt > maxDrawdownAmt) maxDrawdownAmt = ddAmt;
+            if (ddPct > maxDrawdownPct) maxDrawdownPct = ddPct;
+
+            row._runningEquity = eq;
+            row._peakEquity = peakEquity;
+            row._ddPct = ddPct;
+
+            exitRows.push(row);
+            equitySeries.push({
+              label: `${row.date} (${row.ticker})`,
+              equity: eq,
+              peak: peakEquity,
+              ddPct: -(ddPct * 100)
+            });
+          } else {
+            const eq = initCap + cumRealized;
+            row._runningEquity = eq;
+            row._peakEquity = Math.max(peakEquity, eq);
+            row._ddPct = row._peakEquity > 0 ? Math.max(0, row._peakEquity - eq) / row._peakEquity : 0;
+          }
+        });
+
+        // Total Capital = Initial Capital + Cumulative Realized Net PnL
+        const totalCapital = initCap + cumRealized;
+        const curDdAmt = Math.max(0, peakEquity - totalCapital);
+        const curDdPct = peakEquity > 0 ? curDdAmt / peakEquity : 0;
+
+        let totalCostBasis = 0;
+        let grossMarketValue = 0;
+        let longMarketValue = 0;
+        let shortMarketValue = 0;
+        let totalUnrealizedPnL = 0;
+        let totalOpenStopRisk = 0; // True SDD: Initial Capital Risk (Entry -> SL; drops to $0 at Breakeven!)
+        let totalMddStopRisk = 0;  // MDD Risk: Current-to-Stop Risk (includes unrealized profit giveback)
+
+        state.holdings.forEach((h) => {
+          const shares = Number(h.shares) || 0;
+          const entry = Number(h.entryPrice) || 0;
+          const cur = Number(h.currentPrice) || entry;
+          const sl = Number(h.stopLoss) || 0;
+          const isShort = h.side === 'SHORT';
+
+          const cost = shares * entry;
+          const mv = shares * cur;
+          const unrl = isShort ? (entry - cur) * shares : (cur - entry) * shares;
+          const sddRisk = isShort ? Math.max(0, sl - entry) * shares : Math.max(0, entry - sl) * shares;
+          const mddRisk = isShort ? Math.max(0, sl - cur) * shares : Math.max(0, cur - sl) * shares;
+
+          totalCostBasis += cost;
+          grossMarketValue += mv;
+          if (isShort) shortMarketValue += mv;
+          else longMarketValue += mv;
+
+          totalUnrealizedPnL += unrl;
+          totalOpenStopRisk += sddRisk;
+          totalMddStopRisk += mddRisk;
+        });
+
+        const liveNav = totalCapital + totalUnrealizedPnL;
+        const netMarketValue = longMarketValue - shortMarketValue;
+        const grossExposurePct = totalCapital > 0 ? grossMarketValue / totalCapital : 0;
+        const netExposurePct = totalCapital > 0 ? netMarketValue / totalCapital : 0;
+        const longExposurePct = totalCapital > 0 ? longMarketValue / totalCapital : 0;
+        const shortExposurePct = totalCapital > 0 ? shortMarketValue / totalCapital : 0;
+        const marginUsed = Math.max(0, grossMarketValue - Math.max(0, liveNav));
+        const openRiskPct = totalCapital > 0 ? totalOpenStopRisk / totalCapital : 0;
+        const mddRiskPct = liveNav > 0 ? totalMddStopRisk / liveNav : 0;
+        const unrealizedPct = totalCostBasis > 0 ? totalUnrealizedPnL / totalCostBasis : 0;
+
+        // Edge Statistics
+        const wins = exitRows.filter(r => (Number(r.netPnL) || 0) > 0);
+        const losses = exitRows.filter(r => (Number(r.netPnL) || 0) < 0);
+        const winRate = exitRows.length > 0 ? wins.length / exitRows.length : 0;
+        const grossProfit = wins.reduce((s, r) => s + (Number(r.netPnL) || 0), 0);
+        const grossLoss = Math.abs(losses.reduce((s, r) => s + (Number(r.netPnL) || 0), 0));
+        const profitFactor = grossLoss > 0 ? grossProfit / grossLoss : (grossProfit > 0 ? Infinity : 0);
+        const avgR = exitRows.length > 0
+          ? exitRows.reduce((s, r) => s + (Number(r.realizedR) || 0), 0) / exitRows.length
+          : 0;
+
+        const avgWinAmt = wins.length > 0 ? grossProfit / wins.length : 0;
+        const avgLossAmt = losses.length > 0 ? grossLoss / losses.length : 0;
+        const payoffRatio = avgLossAmt > 0 ? avgWinAmt / avgLossAmt : (avgWinAmt > 0 ? Infinity : 0);
+
+        const avgWinHold = wins.length > 0
+          ? wins.reduce((s, r) => s + (Number(r.holdingDays) || 1), 0) / wins.length
+          : 0;
+        const avgLossHold = losses.length > 0
+          ? losses.reduce((s, r) => s + (Number(r.holdingDays) || 1), 0) / losses.length
+          : 0;
+
+        let maxWinStreak = 0, maxLossStreak = 0, curW = 0, curL = 0;
+        exitRows.forEach(r => {
+          const net = Number(r.netPnL) || 0;
+          if (net > 0) {
+            curW++; curL = 0;
+            if (curW > maxWinStreak) maxWinStreak = curW;
+          } else if (net < 0) {
+            curL++; curW = 0;
+            if (curL > maxLossStreak) maxLossStreak = curL;
+          }
+        });
+
+        return {
+          initCap,
+          cumRealized,
+          totalCapital,
+          liveNav,
+          totalMddStopRisk,
+          mddRiskPct,
+          budget10Pct: Math.max(0, totalCapital * 0.01),
+          budget05Pct: Math.max(0, totalCapital * 0.005),
+          totalCostBasis,
+          grossMarketValue,
+          longMarketValue,
+          shortMarketValue,
+          netMarketValue,
+          grossExposurePct,
+          netExposurePct,
+          longExposurePct,
+          shortExposurePct,
+          marginUsed,
+          totalUnrealizedPnL,
+          unrealizedPct,
+          totalOpenStopRisk,
+          openRiskPct,
+          maxDrawdownAmt,
+          maxDrawdownPct,
+          curDdPct,
+          exitRows,
+          winsCount: wins.length,
+          lossesCount: losses.length,
+          winRate,
+          profitFactor,
+          avgR,
+          avgWinAmt,
+          avgLossAmt,
+          payoffRatio,
+          avgWinHold,
+          avgLossHold,
+          maxWinStreak,
+          maxLossStreak,
+          equitySeries
+        };
+      }
+
+      // -------------------- TAB NAVIGATION --------------------
+      function switchTab(tabName) {
+        activeTab = tabName;
+        document.querySelectorAll('.tab-btn').forEach((btn) => {
+          const isTarget = btn.dataset.tab === tabName;
+          btn.classList.toggle('nav-active', isTarget);
+          btn.classList.toggle('text-slate-500', !isTarget);
+          btn.classList.toggle('dark:text-slate-400', !isTarget);
+        });
+        document.querySelectorAll('.tab-panel').forEach((panel) => {
+          panel.classList.toggle('hidden', panel.id !== `tab-${tabName}`);
+        });
+        if (tabName === 'entry') updatePositionCalculator();
+        if (tabName === 'overview') renderOverview();
+        if (tabName === 'analytics') renderAnalytics();
+      }
+
+      // -------------------- RENDER OVERVIEW --------------------
+      function renderOverview(metrics = computePortfolioMetrics()) {
+        const isEmpty = metrics.initCap === 0 && state.holdings.length === 0 && state.tradeLog.length === 0;
+        document.getElementById('empty-onboarding-banner').classList.toggle('hidden', !isEmpty);
+        document.getElementById('btn-load-demo').classList.toggle('hidden', !isEmpty);
+
+        document.getElementById('kpi-total-capital').textContent = fmtCurrency(metrics.totalCapital);
+        const liveNavEl = document.getElementById('kpi-live-nav');
+        if (liveNavEl) liveNavEl.textContent = fmtCurrency(metrics.liveNav);
+        const realEl = document.getElementById('kpi-realized-pnl');
+        realEl.textContent = fmtSignedCurrency(metrics.cumRealized);
+        realEl.className = `font-bold tabular-nums ${metrics.cumRealized > 0 ? 'text-emerald-600 dark:text-emerald-400' : metrics.cumRealized < 0 ? 'text-rose-500 dark:text-rose-400' : 'text-slate-600 dark:text-slate-300'}`;
+
+        document.getElementById('kpi-market-value').textContent = fmtCurrency(metrics.grossMarketValue);
+        document.getElementById('kpi-gross-exposure').textContent = fmtPct(metrics.grossExposurePct);
+        const netExpEl = document.getElementById('kpi-net-exposure');
+        netExpEl.textContent = fmtSignedPct(metrics.netExposurePct);
+        netExpEl.className = metrics.netExposurePct >= 0 ? 'text-emerald-600 dark:text-emerald-300' : 'text-rose-500 dark:text-rose-400';
+
+        document.getElementById('kpi-leverage-badge').classList.toggle('hidden', metrics.grossExposurePct <= 1.0001);
+
+        document.getElementById('kpi-margin-used').textContent = fmtCurrency(metrics.marginUsed);
+        document.getElementById('kpi-risk-budgets').textContent = `${fmtCurrency(metrics.budget10Pct)} / ${fmtCurrency(metrics.budget05Pct)}`;
+
+        const unrlEl = document.getElementById('kpi-unrealized-pnl');
+        unrlEl.textContent = fmtSignedCurrency(metrics.totalUnrealizedPnL);
+        unrlEl.className = `text-2xl font-extrabold tabular-nums tracking-tight ${metrics.totalUnrealizedPnL > 0 ? 'text-emerald-600 dark:text-emerald-400' : metrics.totalUnrealizedPnL < 0 ? 'text-rose-500 dark:text-rose-400' : 'text-slate-900 dark:text-slate-100'}`;
+
+        const unrlPctEl = document.getElementById('kpi-unrealized-pct');
+        unrlPctEl.textContent = fmtSignedPct(metrics.unrealizedPct);
+        unrlPctEl.className = `text-xs font-bold tabular-nums ${metrics.totalUnrealizedPnL > 0 ? 'text-emerald-600 dark:text-emerald-400' : metrics.totalUnrealizedPnL < 0 ? 'text-rose-500 dark:text-rose-400' : 'text-slate-400'}`;
+        document.getElementById('kpi-cost-basis').textContent = fmtCurrency(metrics.totalCostBasis);
+
+        // Portfolio Heat Gauge
+        document.getElementById('kpi-open-risk-amt').textContent = fmtCurrency(metrics.totalOpenStopRisk);
+        document.getElementById('kpi-open-risk-pct').textContent = fmtPct(metrics.openRiskPct);
+        const mddTxtEl = document.getElementById('kpi-mdd-risk-text');
+        if (mddTxtEl) mddTxtEl.textContent = `${fmtCurrency(metrics.totalMddStopRisk)} (${fmtPct(metrics.mddRiskPct)})`;
+        const heatPctNum = metrics.openRiskPct * 100;
+        const heatBar = document.getElementById('kpi-heat-bar');
+        const heatStatus = document.getElementById('kpi-heat-status');
+        heatBar.style.width = `${Math.min(100, (heatPctNum / 6) * 100)}%`;
+        if (heatPctNum <= 3) {
+          heatBar.className = 'h-full bg-emerald-500 rounded-full transition-all duration-300';
+          heatStatus.className = 'px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 text-[10px] font-bold';
+          heatStatus.textContent = 'Optimal (安全)';
+        } else if (heatPctNum <= 5) {
+          heatBar.className = 'h-full bg-amber-500 rounded-full transition-all duration-300';
+          heatStatus.className = 'px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-600 dark:text-amber-300 text-[10px] font-bold';
+          heatStatus.textContent = 'Moderate (偏高)';
+        } else {
+          heatBar.className = 'h-full bg-rose-500 rounded-full transition-all duration-300';
+          heatStatus.className = 'px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-600 dark:text-rose-300 text-[10px] font-bold';
+          heatStatus.textContent = 'Elevated (警戒)';
+        }
+
+        document.getElementById('kpi-max-dd-pct').textContent = fmtPct(metrics.maxDrawdownPct);
+        document.getElementById('kpi-max-dd-amt').textContent = fmtCurrency(metrics.maxDrawdownAmt);
+        document.getElementById('kpi-cur-dd-badge').textContent = `Current DD ${fmtPct(metrics.curDdPct)}`;
+
+        // VCP Edge Metrics
+        document.getElementById('kpi-win-rate').textContent = (metrics.winRate * 100).toFixed(1) + '%';
+        document.getElementById('kpi-win-loss-count').textContent = `${metrics.winsCount}W / ${metrics.lossesCount}L (${metrics.exitRows.length} exits)`;
+        document.getElementById('kpi-avg-r').textContent = fmtR(metrics.avgR);
+        document.getElementById('kpi-profit-factor').textContent = metrics.profitFactor === Infinity ? '∞' : metrics.profitFactor.toFixed(2);
+        document.getElementById('kpi-payoff-ratio').textContent = metrics.payoffRatio === Infinity ? '∞' : metrics.payoffRatio.toFixed(2) + 'x';
+        document.getElementById('kpi-avg-win-loss').textContent = `${fmtCurrency(metrics.avgWinAmt)} / ${fmtCurrency(metrics.avgLossAmt)}`;
+        document.getElementById('kpi-avg-hold').textContent = `${metrics.avgWinHold.toFixed(1)}d / ${metrics.avgLossHold.toFixed(1)}d`;
+        document.getElementById('kpi-streaks').textContent = `${metrics.maxWinStreak}W / ${metrics.maxLossStreak}L`;
+
+        // Exposure Bar & Weighting Breakdown
+        document.getElementById('exp-long-pct').textContent = fmtPct(metrics.longExposurePct);
+        document.getElementById('exp-short-pct').textContent = fmtPct(metrics.shortExposurePct);
+        const totalExp = metrics.longExposurePct + metrics.shortExposurePct;
+        const scaleBase = Math.max(1, totalExp);
+        document.getElementById('bar-exp-long').style.width = `${(metrics.longExposurePct / scaleBase) * 100}%`;
+        document.getElementById('bar-exp-short').style.width = `${(metrics.shortExposurePct / scaleBase) * 100}%`;
+
+        const allocList = document.getElementById('overview-allocation-list');
+        if (state.holdings.length === 0) {
+          allocList.innerHTML = `<div class="text-xs text-slate-400 text-center py-8">No Active Positions (暫無持倉)</div>`;
+        } else {
+          allocList.innerHTML = state.holdings.map((h) => {
+            const mv = (Number(h.shares) || 0) * (Number(h.currentPrice) || Number(h.entryPrice) || 0);
+            const wt = metrics.totalCapital > 0 ? mv / metrics.totalCapital : 0;
+            const isShort = h.side === 'SHORT';
+            return `
+              <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-100/80 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800/80 text-xs">
+                <div class="flex items-center gap-2">
+                  <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${isShort ? 'bg-rose-500/20 text-rose-500 dark:text-rose-300' : 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-300'}">${isShort ? 'S' : 'L'}</span>
+                  <div>
+                    <div class="font-bold text-slate-900 dark:text-white">${h.ticker}</div>
+                    <div class="text-[10px] text-slate-400">${fmtShares(h.shares)} shs • ${fmtCurrency(mv)}</div>
+                  </div>
+                </div>
+                <div class="text-right tabular-nums">
+                  <div class="font-extrabold text-slate-900 dark:text-white">${fmtPct(wt)}</div>
+                  <div class="text-[10px] text-slate-400">Weight</div>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+
+        renderEquityChart(metrics.equitySeries);
+      }
+
+      function renderEquityChart(series) {
+        const ctx = document.getElementById('equity-chart');
+        if (!ctx || typeof Chart === 'undefined') return;
+        if (equityChart) equityChart.destroy();
+
+        const isDark = document.documentElement.classList.contains('dark');
+        const gridColor = isDark ? 'rgba(51, 65, 85, 0.35)' : 'rgba(203, 213, 225, 0.7)';
+        const tickColor = isDark ? '#94a3b8' : '#64748b';
+
+        const labels = series.map(p => p.label);
+        const datasets = chartViewMode === 'equity'
+          ? [
+              {
+                label: 'Total Equity ($)',
+                data: series.map(p => p.equity),
+                borderColor: '#10b981',
+                backgroundColor: 'rgba(16, 185, 129, 0.14)',
+                borderWidth: 2.5,
+                fill: true,
+                tension: 0.25,
+                pointRadius: 3,
+                pointHoverRadius: 5
+              },
+              {
+                label: 'High-Water Mark ($)',
+                data: series.map(p => p.peak),
+                borderColor: '#64748b',
+                borderDash: [5, 5],
+                borderWidth: 1.5,
+                fill: false,
+                tension: 0.1,
+                pointRadius: 0
+              }
+            ]
+          : [
+              {
+                label: 'Underwater Drawdown (%)',
+                data: series.map(p => p.ddPct),
+                borderColor: '#f43f5e',
+                backgroundColor: 'rgba(244, 63, 94, 0.18)',
+                borderWidth: 2,
+                fill: true,
+                tension: 0.2,
+                pointRadius: 3
+              }
+            ];
+
+        equityChart = new Chart(ctx, {
+          type: 'line',
+          data: { labels, datasets },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+              legend: {
+                labels: { color: tickColor, font: { size: 11 } }
+              }
+            },
+            scales: {
+              x: {
+                grid: { color: gridColor },
+                ticks: { color: tickColor, font: { size: 10 }, maxTicksLimit: 8 }
+              },
+              y: {
+                grid: { color: gridColor },
+                ticks: {
+                  color: tickColor,
+                  font: { size: 10 },
+                  callback: (v) => chartViewMode === 'equity' ? '$' + Number(v).toLocaleString() : Number(v).toFixed(1) + '%'
+                }
+              }
+            }
+          }
+        });
+      }
+
+      // -------------------- TAB 2: 1% VCP ORDER TICKET CALCULATOR --------------------
+      function getSelectedSide() {
+        const el = document.querySelector('input[name="trade-side"]:checked');
+        return el ? el.value : 'LONG';
+      }
+      function getSelectedOption() {
+        const el = document.querySelector('input[name="sizing-option"]:checked');
+        return el ? el.value : 'FP';
+      }
+
+      function updatePositionCalculator() {
+        const metrics = computePortfolioMetrics();
+        const side = getSelectedSide();
+        const option = getSelectedOption();
+        const isShort = side === 'SHORT';
+        const riskPctCap = option === 'HP' ? 0.005 : 0.01;
+        const riskBudget = Math.max(0, metrics.totalCapital * riskPctCap);
+
+        document.getElementById('lbl-entry-price').textContent = isShort ? 'Short Entry Price (沽空價 $) *' : 'Entry Price (買入價 $) *';
+        document.getElementById('lbl-entry-shares').textContent = isShort ? 'Short Quantity (沽空股數) *' : 'Share Quantity (買入股數) *';
+
+        const badge = document.getElementById('calc-option-badge');
+        badge.textContent = `${side} • ${option === 'HP' ? 'HP 0.5%' : 'FP 1.0%'}`;
+        badge.className = isShort
+          ? 'px-2 py-0.5 rounded-md bg-rose-500/15 text-rose-600 dark:text-rose-300 text-xs font-bold'
+          : 'px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 text-xs font-bold';
+
+        const entry = parseFloat(document.getElementById('in-buy-price').value) || 0;
+        const sl = parseFloat(document.getElementById('in-stop-loss').value) || 0;
+        const inputShares = parseFloat(document.getElementById('in-shares').value) || 0;
+
+        const validStop = entry > 0 && sl > 0 && (isShort ? sl > entry : sl < entry);
+        const riskPerShare = validStop ? Math.abs(entry - sl) : 0;
+        const slDistPct = entry > 0 && riskPerShare > 0 ? riskPerShare / entry : 0;
+        const maxShares = riskPerShare > 0 && riskBudget > 0 ? Math.floor(riskBudget / riskPerShare) : 0;
+
+        document.getElementById('calc-risk-share').textContent = fmtCurrency(riskPerShare);
+        document.getElementById('calc-sl-dist').textContent = fmtPct(slDistPct);
+        const wideSlEl = document.getElementById('warn-wide-sl');
+        if (wideSlEl) {
+          const isWide = slDistPct > 0.08001;
+          wideSlEl.classList.toggle('hidden', !isWide);
+          const wPct = document.getElementById('warn-wide-sl-pct');
+          if (wPct) wPct.textContent = fmtPct(slDistPct);
+        }
+        document.getElementById('calc-risk-budget').textContent = fmtCurrency(riskBudget);
+        document.getElementById('calc-max-shares').textContent = `${maxShares.toLocaleString('en-US')} shs`;
+        document.getElementById('btn-max-shares-label').textContent = maxShares.toLocaleString('en-US');
+
+        const posValue = inputShares * entry;
+        const posWeight = metrics.totalCapital > 0 ? posValue / metrics.totalCapital : 0;
+        const actualRiskAmt = inputShares * riskPerShare;
+        const actualRiskPct = metrics.totalCapital > 0 ? actualRiskAmt / metrics.totalCapital : 0;
+        const projectedHeat = metrics.openRiskPct + actualRiskPct;
+
+        document.getElementById('act-pos-value').textContent = fmtCurrency(posValue);
+        document.getElementById('act-pos-weight').textContent = fmtPct(posWeight);
+        document.getElementById('act-risk-amt').textContent = fmtCurrency(actualRiskAmt);
+        const actRiskPctEl = document.getElementById('act-risk-pct');
+        actRiskPctEl.textContent = fmtPct(actualRiskPct);
+
+        const exceeded = actualRiskPct > riskPctCap + 0.00001;
+        actRiskPctEl.className = `text-sm font-bold ${exceeded ? 'text-rose-500 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}`;
+        document.getElementById('warn-risk-exceeded').classList.toggle('hidden', !exceeded);
+        document.getElementById('warn-limit-label').textContent = option === 'HP' ? 'HP (0.5%)' : 'FP (1.0%)';
+
+        document.getElementById('act-projected-heat').textContent = `${fmtPct(metrics.openRiskPct)} → ${fmtPct(projectedHeat)}`;
+
+        const newTotalExp = metrics.totalCapital > 0 ? (metrics.grossMarketValue + posValue) / metrics.totalCapital : 0;
+        const showLev = posValue > 0 && newTotalExp > 1.0001;
+        document.getElementById('warn-leverage').classList.toggle('hidden', !showLev);
+        document.getElementById('warn-total-exp').textContent = fmtPct(newTotalExp);
+
+        // R-Target Ladder
+        const sharesForLadder = inputShares > 0 ? inputShares : maxShares;
+        [2, 3, 5].forEach(mult => {
+          const tPrice = validStop ? (isShort ? entry - mult * riskPerShare : entry + mult * riskPerShare) : 0;
+          const tPnl = sharesForLadder * riskPerShare * mult;
+          document.getElementById(`target-${mult}r-price`).textContent = tPrice > 0 ? fmtCurrency(tPrice) : '$0.00';
+          document.getElementById(`target-${mult}r-pnl`).textContent = '+' + fmtCurrency(tPnl);
+        });
+
+        // VCP Checklist Score
+        const checkedCount = document.querySelectorAll('.vcp-check:checked').length;
+        document.getElementById('vcp-score-pill').textContent = `Audit: ${checkedCount}/5${checkedCount === 5 ? ' ★ A+' : ''}`;
+      }
+
+      // -------------------- TAB 3: ACTIVE HOLDINGS --------------------
+      function renderHoldings(metrics = computePortfolioMetrics()) {
+        const tbody = document.getElementById('holdings-tbody');
+        if (state.holdings.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="13" class="py-10 text-center text-slate-400">No Active Holdings (目前無持倉) — 請前往「1% VCP 落盤」建立新倉位</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = state.holdings.map((h) => {
+          const isShort = h.side === 'SHORT';
+          const shares = Number(h.shares) || 0;
+          const entry = Number(h.entryPrice) || 0;
+          const cur = Number(h.currentPrice) || entry;
+          const sl = Number(h.stopLoss) || 0;
+          const initR = Number(h.initialRiskPerShare) || Math.max(0.0001, Math.abs(entry - sl));
+
+          const mv = shares * cur;
+          const wt = metrics.totalCapital > 0 ? mv / metrics.totalCapital : 0;
+          const unrl = isShort ? (entry - cur) * shares : (cur - entry) * shares;
+          const unrlPct = entry > 0 ? (isShort ? (entry - cur) / entry : (cur - entry) / entry) : 0;
+          const sddToStop = isShort ? Math.max(0, sl - entry) * shares : Math.max(0, entry - sl) * shares;
+          const mddToStop = isShort ? Math.max(0, sl - cur) * shares : Math.max(0, cur - sl) * shares;
+          const openR = initR > 0 ? (isShort ? (entry - cur) / initR : (cur - entry) / initR) : 0;
+          const isInProfit = unrl > 0;
+          const gfSym = formatGoogleFinanceSymbol(h.ticker);
+
+          return `
+            <tr class="hover:bg-slate-100/70 dark:hover:bg-slate-900/50 transition whitespace-nowrap">
+              <td class="py-3 px-3 font-mono font-bold text-slate-700 dark:text-slate-300">${h.tradeId}</td>
+              <td class="py-3 px-3">
+                <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${isShort ? 'bg-rose-500/20 text-rose-500 dark:text-rose-300' : 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-300'}">${h.side}</span>
+                <span class="ml-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${h.sizingOption || 'FP'}</span>
+              </td>
+              <td class="py-3 px-3">
+                <div class="font-extrabold text-slate-900 dark:text-white">${h.ticker}</div>
+                <div class="text-[10px] text-slate-400">${h.setupTag || 'VCP Pivot'} • ${h.entryDate}</div>
+              </td>
+              <td class="py-3 px-3 text-right font-bold tabular-nums">${fmtShares(shares)}</td>
+              <td class="py-3 px-3 text-right tabular-nums">${fmtCurrency(entry)}</td>
+              <td class="py-3 px-3 text-right">
+                <div class="inline-flex items-center justify-end gap-1">
+                  <input type="number" step="any" value="${cur}" data-id="${h.tradeId}"
+                    class="holding-cur-input w-20 px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-right font-bold text-sky-600 dark:text-sky-300 tabular-nums focus:border-sky-500 focus:outline-none" />
+                  <button type="button" data-id="${h.tradeId}" title="Sync EOD Close"
+                    class="btn-sync-one px-1.5 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-600 dark:text-sky-300 text-[10px] font-bold cursor-pointer">↻</button>
+                  <a href="https://www.google.com/finance/quote/${encodeURIComponent(gfSym)}" target="_blank" rel="noopener noreferrer" title="Open Google Finance"
+                    class="px-1.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-[10px]">↗</a>
+                </div>
+              </td>
+              <td class="py-3 px-3 text-right font-bold tabular-nums">${fmtCurrency(mv)}</td>
+              <td class="py-3 px-3 text-right font-extrabold tabular-nums ${wt > 0.3 ? 'text-amber-600 dark:text-amber-300' : 'text-slate-900 dark:text-white'}">${fmtPct(wt)}</td>
+              <td class="py-3 px-3 text-right tabular-nums">
+                <div class="font-bold ${unrl >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500 dark:text-rose-400'}">${fmtSignedCurrency(unrl)}</div>
+                <div class="text-[10px] ${unrl >= 0 ? 'text-emerald-600/80 dark:text-emerald-400/80' : 'text-rose-500/80'}">${fmtSignedPct(unrlPct)}</div>
+              </td>
+              <td class="py-3 px-3 text-right">
+                <div class="inline-flex items-center justify-end gap-1">
+                  <input type="number" step="any" value="${sl}" data-id="${h.tradeId}"
+                    class="holding-sl-input w-20 px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-right font-bold text-amber-600 dark:text-amber-300 tabular-nums focus:border-amber-500 focus:outline-none" />
+                  ${isInProfit ? `<button type="button" data-id="${h.tradeId}" title="Move Stop to Breakeven (推至保本價)" class="btn-move-be px-1.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-600 dark:text-emerald-300 text-[10px] font-bold cursor-pointer">BE</button>` : ''}
+                </div>
+              </td>
+              <td class="py-3 px-3 text-right tabular-nums"><div class="font-semibold ${sddToStop === 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-300'}">${sddToStop === 0 ? '$0 (BE✓)' : fmtCurrency(sddToStop)}</div><div class="text-[9px] text-slate-400">MDD ${fmtCurrency(mddToStop)}</div></td>
+              <td class="py-3 px-3 text-right font-extrabold tabular-nums ${openR >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500 dark:text-rose-400'}">${fmtR(openR)}</td>
+              <td class="py-3 px-3 text-center">
+                <button type="button" data-id="${h.tradeId}"
+                  class="btn-open-trim px-2.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-[11px] transition cursor-pointer">
+                  Scale-Out / Exit
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      // -------------------- TAB 4: TRADE LEDGER (SCHEME B) --------------------
+      function renderTradeLog(metrics = computePortfolioMetrics()) {
+        const tickerFilter = (document.getElementById('filter-ticker').value || '').trim().toUpperCase();
+        const sideFilter = document.getElementById('filter-side').value;
+        const actionFilter = document.getElementById('filter-action').value;
+
+        const filtered = state.tradeLog.filter((r) => {
+          if (tickerFilter && !r.ticker.toUpperCase().includes(tickerFilter)) return false;
+          if (sideFilter !== 'ALL' && r.side !== sideFilter) return false;
+          if (actionFilter !== 'ALL' && r.action !== actionFilter) return false;
+          return true;
+        });
+
+        const tbody = document.getElementById('tradelog-tbody');
+        const tfoot = document.getElementById('tradelog-tfoot');
+
+        if (filtered.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="17" class="py-10 text-center text-slate-400">No Matching Ledger Entries (暫無符合條件的交易記錄)</td></tr>`;
+          tfoot.innerHTML = '';
+          return;
+        }
+
+        let sumFees = 0, sumInterest = 0, sumNet = 0;
+
+        tbody.innerHTML = filtered.map((r) => {
+          const isExit = r.action === 'PARTIAL' || r.action === 'CLOSE';
+          const net = Number(r.netPnL) || 0;
+          const fees = Number(r.fees) || 0;
+          const interest = Number(r.marginInterest) || 0;
+          if (isExit) {
+            sumFees += fees;
+            sumInterest += interest;
+            sumNet += net;
+          }
+
+          const actionBadge = r.action === 'OPEN'
+            ? `<span class="px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-600 dark:text-sky-300 font-bold text-[10px]">ENTRY</span>`
+            : r.action === 'PARTIAL'
+              ? `<span class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-600 dark:text-amber-300 font-bold text-[10px]">SCALE-OUT</span>`
+              : `<span class="px-2 py-0.5 rounded-md bg-purple-500/15 text-purple-600 dark:text-purple-300 font-bold text-[10px]">FULL EXIT</span>`;
+
+          return `
+            <tr class="hover:bg-slate-100/70 dark:hover:bg-slate-900/50 transition whitespace-nowrap">
+              <td class="py-2.5 px-3 font-mono font-bold text-slate-700 dark:text-slate-300">${r.tradeId}</td>
+              <td class="py-2.5 px-3 tabular-nums">${r.date}</td>
+              <td class="py-2.5 px-3">
+                <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${r.side === 'SHORT' ? 'bg-rose-500/20 text-rose-500 dark:text-rose-300' : 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-300'}">${r.side}</span>
+              </td>
+              <td class="py-2.5 px-3">${actionBadge}</td>
+              <td class="py-2.5 px-3 font-extrabold text-slate-900 dark:text-white">${r.ticker}</td>
+              <td class="py-2.5 px-3 text-slate-500 dark:text-slate-400">${r.setupTag || 'VCP Pivot'}</td>
+              <td class="py-2.5 px-3 text-right tabular-nums font-semibold">${fmtShares(r.shares)}</td>
+              <td class="py-2.5 px-3 text-right tabular-nums">${fmtCurrency(r.price)}</td>
+              <td class="py-2.5 px-3 text-right tabular-nums text-slate-500">${isExit ? (r.holdingDays || 1) + 'd' : '—'}</td>
+              <td class="py-2.5 px-3 text-right tabular-nums text-slate-500">${isExit ? fmtCurrency(fees) : '—'}</td>
+              <td class="py-2.5 px-3 text-right tabular-nums text-amber-600 dark:text-amber-300">${isExit ? fmtCurrency(interest) : '—'}</td>
+              <td class="py-2.5 px-3 text-right tabular-nums font-extrabold ${!isExit ? 'text-slate-400' : net >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500 dark:text-rose-400'}">
+                ${isExit ? fmtSignedCurrency(net) : '—'}
+              </td>
+              <td class="py-2.5 px-3 text-right tabular-nums font-bold ${!isExit ? 'text-slate-400' : (Number(r.realizedR) || 0) >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500 dark:text-rose-400'}">
+                ${isExit ? fmtR(r.realizedR) : '—'}
+              </td>
+              <td class="py-2.5 px-3 text-right tabular-nums font-semibold">${fmtCurrency(r._runningEquity)}</td>
+              <td class="py-2.5 px-3 text-right tabular-nums text-rose-500 dark:text-rose-300">${fmtPct(r._ddPct)}</td>
+              <td class="py-2.5 px-3 min-w-[200px]">
+                <input type="text" data-log-id="${r.id}" value="${(r.notes || '').replace(/"/g, '&quot;')}" placeholder="點擊輸入覆盤筆記..."
+                  class="log-note-input w-full bg-transparent border-b border-transparent hover:border-slate-300 dark:hover:border-slate-700 focus:border-emerald-500 focus:outline-none text-xs text-slate-700 dark:text-slate-300 py-0.5" />
+              </td>
+              <td class="py-2.5 px-3 text-center">
+                <button type="button" data-log-id="${r.id}" title="Delete Entry"
+                  class="btn-delete-log px-2 py-1 rounded-lg bg-rose-500/10 hover:bg-rose-500/25 text-rose-600 dark:text-rose-300 text-[10px] font-bold cursor-pointer">
+                  Del
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        tfoot.innerHTML = `
+          <tr>
+            <td colspan="9" class="py-2.5 px-3 text-right text-slate-500 dark:text-slate-400">Filtered Exit Totals (篩選平倉合計):</td>
+            <td class="py-2.5 px-3 text-right tabular-nums text-slate-600 dark:text-slate-300">${fmtCurrency(sumFees)}</td>
+            <td class="py-2.5 px-3 text-right tabular-nums text-amber-600 dark:text-amber-300">${fmtCurrency(sumInterest)}</td>
+            <td class="py-2.5 px-3 text-right tabular-nums ${sumNet >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500 dark:text-rose-400'}">${fmtSignedCurrency(sumNet)}</td>
+            <td colspan="5"></td>
+          </tr>
+        `;
+      }
+
+      // -------------------- TAB 5: PRO ATTRIBUTION ANALYTICS --------------------
+      function renderAnalytics(metrics = computePortfolioMetrics()) {
+        const exits = metrics.exitRows;
+        const isDark = document.documentElement.classList.contains('dark');
+        const gridColor = isDark ? 'rgba(51, 65, 85, 0.35)' : 'rgba(203, 213, 225, 0.7)';
+        const tickColor = isDark ? '#94a3b8' : '#64748b';
+
+        // 1. R-Multiple Distribution Chart
+        const buckets = ['<= -1R', '-1R ~ 0R', '0R ~ +1R', '+1R ~ +2R', '+2R ~ +3R', '>= +3R'];
+        const counts = [0, 0, 0, 0, 0, 0];
+        exits.forEach(r => {
+          const val = Number(r.realizedR) || 0;
+          if (val <= -1) counts[0]++;
+          else if (val < 0) counts[1]++;
+          else if (val < 1) counts[2]++;
+          else if (val < 2) counts[3]++;
+          else if (val < 3) counts[4]++;
+          else counts[5]++;
+        });
+
+        const rCtx = document.getElementById('r-dist-chart');
+        if (rCtx && typeof Chart !== 'undefined') {
+          if (rDistChart) rDistChart.destroy();
+          rDistChart = new Chart(rCtx, {
+            type: 'bar',
+            data: {
+              labels: buckets,
+              datasets: [{
+                label: 'Exit Count',
+                data: counts,
+                backgroundColor: ['#f43f5e', '#fb7185', '#38bdf8', '#34d399', '#10b981', '#059669'],
+                borderRadius: 6
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { display: false } },
+              scales: {
+                x: { grid: { display: false }, ticks: { color: tickColor, font: { size: 10 } } },
+                y: { grid: { color: gridColor }, ticks: { color: tickColor, stepSize: 1, font: { size: 10 } } }
+              }
+            }
+          });
+        }
+
+        // 2. Monthly Net Realized PnL Chart
+        const monthMap = {};
+        exits.forEach(r => {
+          const m = (r.date || 'Unknown').slice(0, 7);
+          monthMap[m] = (monthMap[m] || 0) + (Number(r.netPnL) || 0);
+        });
+        const mLabels = Object.keys(monthMap).sort();
+        const mVals = mLabels.map(k => monthMap[k]);
+
+        const mCtx = document.getElementById('monthly-pnl-chart');
+        if (mCtx && typeof Chart !== 'undefined') {
+          if (monthlyPnlChart) monthlyPnlChart.destroy();
+          monthlyPnlChart = new Chart(mCtx, {
+            type: 'bar',
+            data: {
+              labels: mLabels.length ? mLabels : ['No Exits'],
+              datasets: [{
+                label: 'Net Realized PnL ($)',
+                data: mVals.length ? mVals : [0],
+                backgroundColor: mVals.map(v => v >= 0 ? '#10b981' : '#f43f5e'),
+                borderRadius: 6
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { display: false } },
+              scales: {
+                x: { grid: { display: false }, ticks: { color: tickColor, font: { size: 10 } } },
+                y: {
+                  grid: { color: gridColor },
+                  ticks: { color: tickColor, font: { size: 10 }, callback: v => '$' + Number(v).toLocaleString() }
+                }
+              }
+            }
+          });
+        }
+
+        // 3. Long vs Short Attribution
+        const calcSideStats = (sideName) => {
+          const list = exits.filter(r => r.side === sideName);
+          const w = list.filter(r => (Number(r.netPnL) || 0) > 0);
+          const wr = list.length ? (w.length / list.length) * 100 : 0;
+          const ar = list.length ? list.reduce((s, r) => s + (Number(r.realizedR) || 0), 0) / list.length : 0;
+          const pnl = list.reduce((s, r) => s + (Number(r.netPnL) || 0), 0);
+          return { cnt: list.length, wr, ar, pnl };
+        };
+        const lStats = calcSideStats('LONG');
+        const sStats = calcSideStats('SHORT');
+
+        document.getElementById('stat-long-cnt').textContent = lStats.cnt;
+        document.getElementById('stat-long-wr').textContent = lStats.wr.toFixed(1) + '%';
+        document.getElementById('stat-long-r').textContent = fmtR(lStats.ar);
+        document.getElementById('stat-long-pnl').textContent = fmtSignedCurrency(lStats.pnl);
+
+        document.getElementById('stat-short-cnt').textContent = sStats.cnt;
+        document.getElementById('stat-short-wr').textContent = sStats.wr.toFixed(1) + '%';
+        document.getElementById('stat-short-r').textContent = fmtR(sStats.ar);
+        document.getElementById('stat-short-pnl').textContent = fmtSignedCurrency(sStats.pnl);
+
+        const totalCosts = exits.reduce((s, r) => s + (Number(r.fees) || 0) + (Number(r.marginInterest) || 0), 0);
+        document.getElementById('stat-total-costs').textContent = fmtCurrency(totalCosts);
+
+        // 4. Setup Attribution Matrix
+        const setupMap = {};
+        exits.forEach(r => {
+          const tag = r.setupTag || 'VCP Pivot';
+          if (!setupMap[tag]) setupMap[tag] = { cnt: 0, wins: 0, sumR: 0, sumPnl: 0 };
+          setupMap[tag].cnt++;
+          if ((Number(r.netPnL) || 0) > 0) setupMap[tag].wins++;
+          setupMap[tag].sumR += Number(r.realizedR) || 0;
+          setupMap[tag].sumPnl += Number(r.netPnL) || 0;
+        });
+
+        const setupTbody = document.getElementById('setup-analytics-tbody');
+        const setupKeys = Object.keys(setupMap);
+        if (setupKeys.length === 0) {
+          setupTbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-400">完成首筆平倉後將自動生成形態績效歸因</td></tr>`;
+        } else {
+          setupTbody.innerHTML = setupKeys
+            .sort((a, b) => setupMap[b].sumPnl - setupMap[a].sumPnl)
+            .map(tag => {
+              const s = setupMap[tag];
+              const wr = (s.wins / s.cnt) * 100;
+              const ar = s.sumR / s.cnt;
+              return `
+                <tr>
+                  <td class="py-2.5 px-2 font-bold text-slate-900 dark:text-white">${tag}</td>
+                  <td class="py-2.5 px-2 text-right tabular-nums">${s.cnt}</td>
+                  <td class="py-2.5 px-2 text-right tabular-nums">${wr.toFixed(1)}%</td>
+                  <td class="py-2.5 px-2 text-right tabular-nums font-semibold ${ar >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500'}">${fmtR(ar)}</td>
+                  <td class="py-2.5 px-2 text-right tabular-nums font-extrabold ${s.sumPnl >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500'}">${fmtSignedCurrency(s.sumPnl)}</td>
+                </tr>
+              `;
+            }).join('');
+        }
+      }
+
+      // -------------------- GLOBAL REFRESH --------------------
+      function refreshAll() {
+        const metrics = computePortfolioMetrics();
+        const topNavEl = document.getElementById('top-live-nav');
+        if (topNavEl) topNavEl.textContent = fmtCurrency(metrics.liveNav);
+        document.getElementById('top-total-capital').textContent = fmtCurrency(metrics.totalCapital);
+        document.getElementById('top-1r-budget').textContent = fmtCurrency(metrics.budget10Pct);
+        document.getElementById('top-heat-pill').textContent = fmtPct(metrics.openRiskPct);
+        document.getElementById('badge-holdings-count').textContent = state.holdings.length;
+        document.getElementById('badge-log-count').textContent = state.tradeLog.length;
+
+        renderOverview(metrics);
+        renderHoldings(metrics);
+        renderTradeLog(metrics);
+        if (activeTab === 'analytics') renderAnalytics(metrics);
+        if (activeTab === 'entry') updatePositionCalculator();
+      }
+
+      // -------------------- EOD MARKET DATA ENGINE ($0 COGS) --------------------
+      function formatYahooSymbol(raw) {
+        const clean = (raw || '').trim().toUpperCase();
+        if (/^\d{1,5}$/.test(clean)) return clean.padStart(4, '0') + '.HK';
+        if (/^\d{1,5}\.HK$/.test(clean)) {
+          const num = clean.split('.')[0].padStart(4, '0');
+          return num + '.HK';
+        }
+        return clean;
+      }
+
+      function formatGoogleFinanceSymbol(raw) {
+        const clean = (raw || '').trim().toUpperCase();
+        if (/^\d{1,5}(\.HK)?$/.test(clean)) {
+          const num = parseInt(clean.replace('.HK', ''), 10);
+          return `HKG:${num}`;
+        }
+        return clean;
+      }
+
+      function formatStooqSymbol(raw) {
+        const clean = (raw || '').trim().toLowerCase();
+        if (/^\d{1,5}(\.hk)?$/.test(clean)) {
+          const num = clean.replace('.hk', '').padStart(4, '0');
+          return `${num}.hk`;
+        }
+        if (clean.includes('.')) return clean;
+        return `${clean}.us`;
+      }
+
+      function fetchWithTimeout(url, options = {}, ms = 7500) {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), ms);
+        return fetch(url, { ...options, signal: ctrl.signal }).finally(() => clearTimeout(timer));
+      }
+
+      function fetchJsonp(url, ms = 7500) {
+        return new Promise((resolve, reject) => {
+          const cbName = 'vcp_cb_' + Math.random().toString(36).slice(2, 10);
+          const script = document.createElement('script');
+          const timer = setTimeout(() => {
+            cleanup();
+            reject(new Error('JSONP timeout'));
+          }, ms);
+
+          function cleanup() {
+            clearTimeout(timer);
+            delete window[cbName];
+            if (script.parentNode) script.parentNode.removeChild(script);
+          }
+
+          window[cbName] = (data) => {
+            cleanup();
+            resolve(data);
+          };
+
+          script.onerror = () => {
+            cleanup();
+            reject(new Error('JSONP script blocked'));
+          };
+
+          const sep = url.includes('?') ? '&' : '?';
+          script.src = `${url}${sep}callback=${cbName}`;
+          document.head.appendChild(script);
+        });
+      }
+
+      async function loadGithubEodPrices(forceRefresh = false) {
+        const now = Date.now();
+        if (!forceRefresh && githubEodCache.prices && (now - githubEodCache.ts < 5 * 60 * 1000)) {
+          return githubEodCache;
+        }
+        const customUrl = (feedConfig.githubEodUrl || DEFAULT_GITHUB_EOD_URL).trim();
+        const targets = [];
+        if (window.location.hostname.endsWith('github.io') || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+          targets.push('./prices_eod.json?t=' + now);
+        }
+        const sep = customUrl.includes('?') ? '&' : '?';
+        targets.push(customUrl + sep + 't=' + now);
+
+        let lastErr = '無法連線至 GitHub 報價庫';
+        for (let i = 0; i < targets.length; i++) {
+          try {
+            const res = await fetchWithTimeout(targets[i], { cache: 'no-store' }, 9000);
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            const data = await res.json();
+            if (data && data.prices && typeof data.prices === 'object') {
+              githubEodCache = { ts: now, updatedAt: data.updatedAt || '', prices: data.prices };
+              return githubEodCache;
+            }
+          } catch (e) {
+            lastErr = e.name === 'AbortError' ? 'timeout' : e.message;
+          }
+        }
+        throw new Error(lastErr);
+      }
+
+      async function fetchEODPriceDetailed(rawTicker, forceRefresh = false) {
+        const sym = formatYahooSymbol(rawTicker);
+        const cleanUs = (rawTicker || '').trim().toUpperCase().replace(/\./g, '-');
+        const mode = feedConfig.provider || 'github_eod';
+        const errors = [];
+
+        // 1. Primary Permanent $0 COGS Source: GitHub Cloud EOD (7,100+ US Stocks & ETFs, Native CORS)
+        if (mode === 'github_eod') {
+          try {
+            const cache = await loadGithubEodPrices(forceRefresh);
+            const px = cache.prices[sym] || cache.prices[cleanUs] || cache.prices[(rawTicker || '').trim().toUpperCase()];
+            if (px > 0) return { price: Number(px), source: `GitHub EOD (${cache.updatedAt || 'Latest'})` };
+            errors.push(`GitHub EOD 未收錄 ${sym}（如屬港股請於 Data Feed 選用 Twelve Data）`);
+          } catch (e) {
+            errors.push(`GitHub EOD: ${e.message}`);
+          }
+        }
+
+        // 2. Finnhub Direct CORS (Live Intraday US)
+        if (mode === 'finnhub_byok') {
+          const key = (feedConfig.apiKey || '').trim();
+          if (!key) errors.push('未填 Finnhub API Key');
+          else {
+            try {
+              const res = await fetchWithTimeout(`https://finnhub.io/api/v1/quote?symbol=${encodeURIComponent(sym)}&token=${encodeURIComponent(key)}`);
+              const data = await res.json();
+              const px = Number(data.c) || Number(data.pc);
+              if (px > 0) return { price: px, source: 'Finnhub Live' };
+              errors.push(data.error || 'Finnhub 無報價');
+            } catch (e) {
+              errors.push(`Finnhub: ${e.message}`);
+            }
+          }
+        }
+
+        // 3. Twelve Data Direct CORS (US + HK)
+        if (mode === 'twelvedata_byok') {
+          const key = (feedConfig.apiKey || '').trim();
+          if (!key) errors.push('未填 Twelve Data API Key');
+          else {
+            try {
+              const res = await fetchWithTimeout(`https://api.twelvedata.com/price?symbol=${encodeURIComponent(sym)}&apikey=${encodeURIComponent(key)}`);
+              const data = await res.json();
+              if (Number(data.price) > 0) return { price: Number(data.price), source: 'Twelve Data Live' };
+              errors.push(data.message || 'Twelve Data 無報價');
+            } catch (e) {
+              errors.push(`Twelve Data: ${e.message}`);
+            }
+          }
+        }
+
+        // 4. Polygon.io EOD Prev Close
+        if (mode === 'polygon_byok') {
+          const key = (feedConfig.apiKey || '').trim();
+          if (!key) errors.push('未填 Polygon API Key');
+          else {
+            try {
+              const res = await fetchWithTimeout(`https://api.polygon.io/v2/aggs/ticker/${encodeURIComponent(sym)}/prev?adjusted=true&apiKey=${encodeURIComponent(key)}`);
+              const data = await res.json();
+              const px = data?.results?.[0]?.c;
+              if (px > 0) return { price: Number(px), source: 'Polygon EOD' };
+              errors.push(data.error || 'Polygon 無報價');
+            } catch (e) {
+              errors.push(`Polygon: ${e.message}`);
+            }
+          }
+        }
+
+        // 5. Custom Cloudflare Worker Proxy
+        if (mode === 'cf_worker') {
+          const base = (feedConfig.workerUrl || '').trim();
+          if (!base) errors.push('未填 Cloudflare Worker 網址');
+          else {
+            try {
+              const u = `${base}${base.includes('?') ? '&' : '?'}symbol=${encodeURIComponent(sym)}`;
+              const res = await fetchWithTimeout(u, {}, 7500);
+              if (!res.ok) throw new Error(`HTTP ${res.status}`);
+              const data = await res.json();
+              if (data && data.price > 0) return { price: Number(data.price), source: 'CF Worker Live' };
+              errors.push('CF Worker 無效回傳');
+            } catch (e) {
+              errors.push(`CF Worker: ${e.message}`);
+            }
+          }
+        }
+
+        // 6. Custom Google Apps Script Proxy
+        if (mode === 'gas_proxy') {
+          const base = (feedConfig.gasUrl || '').trim();
+          if (!base) errors.push('未填 GAS 網址');
+          else {
+            const targetUrl = `${base}${base.includes('?') ? '&' : '?'}symbol=${encodeURIComponent(sym)}`;
+            try {
+              const res = await fetchWithTimeout(targetUrl, { credentials: 'omit' }, 8000);
+              if (!res.ok) throw new Error(`HTTP ${res.status}`);
+              const data = await res.json();
+              if (data && data.price > 0) return { price: Number(data.price), source: 'GAS Proxy' };
+            } catch (e) {
+              errors.push(`GAS: ${e.name === 'AbortError' ? 'timeout' : e.message}`);
+            }
+            try {
+              const data = await fetchJsonp(targetUrl, 8000);
+              if (data && data.price > 0) return { price: Number(data.price), source: 'GAS JSONP' };
+            } catch (e) {
+              errors.push(`GAS JSONP: ${e.message}`);
+            }
+          }
+        }
+
+        // Universal Reliable Fallback -> GitHub Cloud EOD (never fails with CORS!)
+        if (mode !== 'github_eod') {
+          try {
+            const cache = await loadGithubEodPrices(false);
+            const px = cache.prices[sym] || cache.prices[cleanUs] || cache.prices[(rawTicker || '').trim().toUpperCase()];
+            if (px > 0) return { price: Number(px), source: 'GitHub EOD Fallback' };
+          } catch (e) {
+            errors.push(`GitHub Fallback: ${e.message}`);
+          }
+        }
+
+        throw new Error(errors.join(' | ') || '無法取得報價');
+      }
+
+      async function syncSingleHoldingPrice(tradeId) {
+        const h = state.holdings.find(item => item.tradeId === tradeId);
+        if (!h) return;
+        const statusEl = document.getElementById('gf-sync-status');
+        statusEl.textContent = `Syncing ${h.ticker}...`;
+        try {
+          const result = await fetchEODPriceDetailed(h.ticker, i === 0);
+          h.currentPrice = result.price;
+          saveState();
+          refreshAll();
+          document.getElementById('gf-cors-notice').classList.add('hidden');
+          statusEl.textContent = `${h.ticker} = ${fmtCurrency(result.price)} (${result.source})`;
+          showToast(`已同步 ${h.ticker} 收市價：${fmtCurrency(result.price)}`);
+        } catch (err) {
+          document.getElementById('gf-cors-notice').classList.remove('hidden');
+          statusEl.textContent = `${h.ticker} 同步受限`;
+          showToast(`${h.ticker} 同步失敗：${err.message}`, 'warning');
+        }
+      }
+
+      async function syncAllHoldingsPrices() {
+        if (state.holdings.length === 0) {
+          showToast('目前無持倉需要同步報價', 'warning');
+          return;
+        }
+        const statusEl = document.getElementById('gf-sync-status');
+        const btn = document.getElementById('btn-sync-gf-all');
+        btn.disabled = true;
+        btn.classList.add('opacity-60');
+
+        let okCount = 0;
+        let failCount = 0;
+
+        for (let i = 0; i < state.holdings.length; i++) {
+          const h = state.holdings[i];
+          statusEl.textContent = `Syncing ${i + 1}/${state.holdings.length}: ${h.ticker}...`;
+          try {
+            const result = await fetchEODPriceDetailed(h.ticker, i === 0);
+            h.currentPrice = result.price;
+            okCount++;
+          } catch (e) {
+            failCount++;
+          }
+          if (feedConfig.provider !== 'github_eod' && i < state.holdings.length - 1) {
+            await new Promise(r => setTimeout(r, 350));
+          }
+        }
+
+        btn.disabled = false;
+        btn.classList.remove('opacity-60');
+        saveState();
+        refreshAll();
+
+        const nowStr = new Date().toLocaleTimeString('en-US', { hour12: false, hour: '2-digit', minute: '2-digit' });
+        if (okCount > 0 && failCount === 0) {
+          document.getElementById('gf-cors-notice').classList.add('hidden');
+          statusEl.textContent = `Synced ${okCount}/${state.holdings.length} @ ${nowStr}`;
+          showToast(`成功同步全部 ${okCount} 隻持倉 EOD 收市價`);
+        } else if (okCount > 0) {
+          document.getElementById('gf-cors-notice').classList.remove('hidden');
+          statusEl.textContent = `Partial: ${okCount} OK, ${failCount} Failed @ ${nowStr}`;
+          showToast(`已同步 ${okCount} 隻，另有 ${failCount} 隻受限`, 'warning');
+        } else {
+          document.getElementById('gf-cors-notice').classList.remove('hidden');
+          statusEl.textContent = `Sync Blocked @ ${nowStr}`;
+          showToast('外部報價連線受限（請確認非處於沙盒視窗，或使用 Batch Paste）', 'error');
+        }
+      }
+
+      // -------------------- TRIM / PARTIAL EXIT MODAL --------------------
+      function openTrimModal(tradeId) {
+        const h = state.holdings.find(item => item.tradeId === tradeId);
+        if (!h) return;
+        activeTrimTradeId = tradeId;
+        const isShort = h.side === 'SHORT';
+
+        document.getElementById('modal-trim-title').textContent = isShort
+          ? `Cover Short Position (買回平倉 • ${h.ticker})`
+          : `Scale-Out / Close Position (分批止賺 / 平倉 • ${h.ticker})`;
+        document.getElementById('modal-trade-subtitle').textContent =
+          `${h.tradeId} • Open: ${fmtShares(h.shares)} shs @ ${fmtCurrency(h.entryPrice)} • SL: ${fmtCurrency(h.stopLoss)}`;
+        document.getElementById('lbl-trim-shares').textContent = isShort ? 'Cover Shares (買回股數) *' : 'Sell Shares (賣出股數) *';
+        document.getElementById('lbl-trim-price').textContent = isShort ? 'Cover Price (買回價 $) *' : 'Exit Price (賣出價 $) *';
+
+        document.getElementById('trim-date').value = todayISO();
+        document.getElementById('trim-shares').value = h.shares;
+        document.getElementById('trim-price').value = h.currentPrice || h.entryPrice;
+        document.getElementById('trim-fees').value = '0';
+        document.getElementById('trim-margin-rate').value = '0';
+        document.getElementById('trim-margin-principal').value = '0';
+        document.getElementById('trim-use-full-margin').checked = false;
+        document.getElementById('trim-move-be').checked = false;
+        document.getElementById('trim-notes').value = '';
+
+        updateTrimPreview();
+        const modal = document.getElementById('trim-modal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeTrimModal() {
+        activeTrimTradeId = null;
+        const modal = document.getElementById('trim-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      function updateTrimPreview() {
+        const h = state.holdings.find(item => item.tradeId === activeTrimTradeId);
+        if (!h) return;
+        const isShort = h.side === 'SHORT';
+        const exitDate = document.getElementById('trim-date').value || todayISO();
+        const exitShares = Math.min(Number(h.shares) || 0, Math.max(0, parseFloat(document.getElementById('trim-shares').value) || 0));
+        const exitPrice = parseFloat(document.getElementById('trim-price').value) || 0;
+        const fees = parseFloat(document.getElementById('trim-fees').value) || 0;
+        const apr = parseFloat(document.getElementById('trim-margin-rate').value) || 0;
+
+        if (document.getElementById('trim-use-full-margin').checked) {
+          document.getElementById('trim-margin-principal').value = (exitShares * h.entryPrice).toFixed(2);
+        }
+        const principal = parseFloat(document.getElementById('trim-margin-principal').value) || 0;
+
+        const days = calcHoldingDays(h.entryDate, exitDate);
+        const interest = principal * (apr / 100) * (days / 365);
+        const grossPnL = isShort
+          ? (h.entryPrice - exitPrice) * exitShares
+          : (exitPrice - h.entryPrice) * exitShares;
+        const netPnL = grossPnL - fees - interest;
+        const initRiskTotal = (Number(h.initialRiskPerShare) || Math.max(0.0001, Math.abs(h.entryPrice - h.stopLoss))) * exitShares;
+        const realizedR = initRiskTotal > 0 ? netPnL / initRiskTotal : 0;
+
+        const isPartial = exitShares < (Number(h.shares) || 0) - 0.00001;
+        document.getElementById('wrap-move-be').classList.toggle('hidden', !isPartial);
+
+        document.getElementById('prev-holding-days').textContent = `${days}d`;
+        document.getElementById('prev-margin-interest').textContent = fmtCurrency(interest);
+        document.getElementById('prev-gross-pnl').textContent = fmtSignedCurrency(grossPnL);
+        const rEl = document.getElementById('prev-r-mult');
+        rEl.textContent = fmtR(realizedR);
+        rEl.className = `font-bold tabular-nums ${realizedR >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500 dark:text-rose-400'}`;
+
+        const netEl = document.getElementById('prev-net-pnl');
+        netEl.textContent = fmtSignedCurrency(netPnL);
+        netEl.className = `text-base font-extrabold tabular-nums ${netPnL >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500 dark:text-rose-400'}`;
+      }
+
+      // -------------------- SAMPLE DEMO DATA LOADER --------------------
+      function loadSampleDemo() {
+        state = {
+          initialCapital: 100000,
+          nextTradeSeq: 5,
+          holdings: [
+            {
+              tradeId: 'T-003',
+              side: 'LONG',
+              sizingOption: 'FP',
+              ticker: 'NVDA',
+              setupTag: 'VCP Pivot',
+              entryDate: '2026-11-24',
+              entryPrice: 138.00,
+              stopLoss: 131.50,
+              initialStopLoss: 131.50,
+              initialRiskPerShare: 6.50,
+              shares: 155,
+              currentPrice: 152.40,
+              notes: '3T VCP contraction on dry volume, institutional breakout'
+            },
+            {
+              tradeId: 'T-004',
+              side: 'SHORT',
+              sizingOption: 'HP',
+              ticker: 'TSLA',
+              setupTag: 'Short Breakdown',
+              entryDate: '2026-12-04',
+              entryPrice: 362.00,
+              stopLoss: 378.00,
+              initialStopLoss: 378.00,
+              initialRiskPerShare: 16.00,
+              shares: 32,
+              currentPrice: 344.50,
+              notes: 'Failed rally into declining 50DMA, half-size short'
+            }
+          ],
+          tradeLog: [
+            {
+              id: 'log_1', tradeId: 'T-001', date: '2026-10-08', side: 'LONG', action: 'OPEN',
+              ticker: 'PLTR', setupTag: 'High Tight Flag', shares: 250, price: 40.00,
+              stopLoss: 36.00, initialStopLoss: 36.00, initialRiskPerShare: 4.00,
+              holdingDays: 0, fees: 0, marginInterest: 0, netPnL: 0, realizedR: 0,
+              notes: 'HTF breakout above $40 pivot (FP 1.0%)'
+            },
+            {
+              id: 'log_2', tradeId: 'T-001', date: '2026-10-25', side: 'LONG', action: 'PARTIAL',
+              ticker: 'PLTR', setupTag: 'High Tight Flag', shares: 125, price: 52.00,
+              stopLoss: 40.00, initialStopLoss: 36.00, initialRiskPerShare: 4.00,
+              holdingDays: 17, fees: 4.50, marginInterest: 15.80, netPnL: 1479.70, realizedR: 2.96,
+              notes: 'Sold 1/2 at +3R into strength, moved stop to BE'
+            },
+            {
+              id: 'log_3', tradeId: 'T-001', date: '2026-11-14', side: 'LONG', action: 'CLOSE',
+              ticker: 'PLTR', setupTag: 'High Tight Flag', shares: 125, price: 58.40,
+              stopLoss: 40.00, initialStopLoss: 36.00, initialRiskPerShare: 4.00,
+              holdingDays: 37, fees: 4.50, marginInterest: 34.40, netPnL: 2261.10, realizedR: 4.52,
+              notes: 'Trailed 20EMA exit for +4.5R net gain'
+            },
+            {
+              id: 'log_4', tradeId: 'T-002', date: '2026-11-18', side: 'LONG', action: 'OPEN',
+              ticker: 'CRWD', setupTag: 'Cheat / Low Cheat', shares: 80, price: 350.00,
+              stopLoss: 337.00, initialStopLoss: 337.00, initialRiskPerShare: 13.00,
+              holdingDays: 0, fees: 0, marginInterest: 0, netPnL: 0, realizedR: 0,
+              notes: 'Low cheat entry inside handle'
+            },
+            {
+              id: 'log_5', tradeId: 'T-002', date: '2026-11-21', side: 'LONG', action: 'CLOSE',
+              ticker: 'CRWD', setupTag: 'Cheat / Low Cheat', shares: 80, price: 336.80,
+              stopLoss: 337.00, initialStopLoss: 337.00, initialRiskPerShare: 13.00,
+              holdingDays: 3, fees: 4.00, marginInterest: 0, netPnL: -1060.00, realizedR: -1.02,
+              notes: 'Stopped out cleanly at -1R, strict discipline'
+            },
+            {
+              id: 'log_6', tradeId: 'T-003', date: '2026-11-24', side: 'LONG', action: 'OPEN',
+              ticker: 'NVDA', setupTag: 'VCP Pivot', shares: 155, price: 138.00,
+              stopLoss: 131.50, initialStopLoss: 131.50, initialRiskPerShare: 6.50,
+              holdingDays: 0, fees: 0, marginInterest: 0, netPnL: 0, realizedR: 0,
+              notes: '3T VCP contraction on dry volume, institutional breakout'
+            },
+            {
+              id: 'log_7', tradeId: 'T-004', date: '2026-12-04', side: 'SHORT', action: 'OPEN',
+              ticker: 'TSLA', setupTag: 'Short Breakdown', shares: 32, price: 362.00,
+              stopLoss: 378.00, initialStopLoss: 378.00, initialRiskPerShare: 16.00,
+              holdingDays: 0, fees: 0, marginInterest: 0, netPnL: 0, realizedR: 0,
+              notes: 'Failed rally into declining 50DMA, half-size short'
+            }
+          ]
+        };
+        document.getElementById('initial-capital-input').value = state.initialCapital;
+        saveState();
+        refreshAll();
+        showToast('已載入示範交易組合（可隨時按 Reset 回復空白）');
+      }
+
+      // -------------------- EVENT WIRING --------------------
+      function bindEvents() {
+        // Theme toggles
+        document.getElementById('btn-theme-desktop').addEventListener('click', toggleTheme);
+        document.getElementById('btn-theme-mobile').addEventListener('click', toggleTheme);
+
+        // Tabs
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+        document.getElementById('btn-goto-entry').addEventListener('click', () => switchTab('entry'));
+        document.getElementById('btn-banner-entry').addEventListener('click', () => switchTab('entry'));
+        document.getElementById('btn-load-demo').addEventListener('click', loadSampleDemo);
+        document.getElementById('btn-banner-demo').addEventListener('click', loadSampleDemo);
+
+        // Initial Capital input
+        const capInput = document.getElementById('initial-capital-input');
+        capInput.value = state.initialCapital > 0 ? state.initialCapital : '';
+        capInput.addEventListener('input', () => {
+          state.initialCapital = Math.max(0, parseFloat(capInput.value) || 0);
+          saveState();
+          refreshAll();
+        });
+
+        // Chart Toggle
+        document.getElementById('btn-chart-equity').addEventListener('click', () => {
+          chartViewMode = 'equity';
+          document.getElementById('btn-chart-equity').className = 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-500 text-slate-950 cursor-pointer';
+          document.getElementById('btn-chart-dd').className = 'px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer';
+          renderOverview();
+        });
+        document.getElementById('btn-chart-dd').addEventListener('click', () => {
+          chartViewMode = 'dd';
+          document.getElementById('btn-chart-dd').className = 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-rose-500 text-white cursor-pointer';
+          document.getElementById('btn-chart-equity').className = 'px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer';
+          renderOverview();
+        });
+
+        // Order Ticket Live Calculation
+        document.getElementById('in-date').value = todayISO();
+        document.querySelectorAll('input[name="trade-side"], input[name="sizing-option"], .vcp-check').forEach(el => {
+          el.addEventListener('change', updatePositionCalculator);
+        });
+        ['in-buy-price', 'in-stop-loss', 'in-shares'].forEach(id => {
+          document.getElementById(id).addEventListener('input', updatePositionCalculator);
+        });
+
+        document.getElementById('btn-apply-max-shares').addEventListener('click', () => {
+          const metrics = computePortfolioMetrics();
+          const side = getSelectedSide();
+          const option = getSelectedOption();
+          const isShort = side === 'SHORT';
+          const riskBudget = Math.max(0, metrics.totalCapital * (option === 'HP' ? 0.005 : 0.01));
+          const entry = parseFloat(document.getElementById('in-buy-price').value) || 0;
+          const sl = parseFloat(document.getElementById('in-stop-loss').value) || 0;
+          const validStop = entry > 0 && sl > 0 && (isShort ? sl > entry : sl < entry);
+          if (!validStop) {
+            showToast(isShort ? '做空時止蝕價必須高於沽空價' : '做多時止蝕價必須低於買入價', 'error');
+            return;
+          }
+          const maxShs = Math.floor(riskBudget / Math.abs(entry - sl));
+          document.getElementById('in-shares').value = maxShs > 0 ? maxShs : '';
+          updatePositionCalculator();
+        });
+
+        // Submit New Order
+        document.getElementById('trade-entry-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const side = getSelectedSide();
+          const isShort = side === 'SHORT';
+          const sizingOption = getSelectedOption();
+          const ticker = (document.getElementById('in-ticker').value || '').trim().toUpperCase();
+          const entryDate = document.getElementById('in-date').value || todayISO();
+          const setupTag = document.getElementById('in-setup-tag').value;
+          const entryPrice = parseFloat(document.getElementById('in-buy-price').value) || 0;
+          const stopLoss = parseFloat(document.getElementById('in-stop-loss').value) || 0;
+          const shares = parseFloat(document.getElementById('in-shares').value) || 0;
+          const notes = (document.getElementById('in-notes').value || '').trim();
+
+          if (!ticker || entryPrice <= 0 || shares <= 0) {
+            showToast('請填寫完整股票代號、價格及股數', 'error');
+            return;
+          }
+          if (isShort && stopLoss <= entryPrice) {
+            showToast('SHORT (做空) 止蝕價必須高於開倉價', 'error');
+            return;
+          }
+          if (!isShort && stopLoss >= entryPrice) {
+            showToast('LONG (做多) 止蝕價必須低於開倉價', 'error');
+            return;
+          }
+
+          const tradeId = 'T-' + String(state.nextTradeSeq++).padStart(3, '0');
+          const riskPerShare = Math.abs(entryPrice - stopLoss);
+
+          state.holdings.push({
+            tradeId,
+            side,
+            sizingOption,
+            ticker,
+            setupTag,
+            entryDate,
+            entryPrice,
+            stopLoss,
+            initialStopLoss: stopLoss,
+            initialRiskPerShare: riskPerShare,
+            shares,
+            currentPrice: entryPrice,
+            notes
+          });
+
+          state.tradeLog.push({
+            id: 'log_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            tradeId,
+            date: entryDate,
+            side,
+            sizingOption,
+            action: 'OPEN',
+            ticker,
+            setupTag,
+            shares,
+            price: entryPrice,
+            stopLoss,
+            initialStopLoss: stopLoss,
+            initialRiskPerShare: riskPerShare,
+            holdingDays: 0,
+            fees: 0,
+            marginInterest: 0,
+            netPnL: 0,
+            realizedR: 0,
+            notes: notes || `${side} ${sizingOption} Entry`
+          });
+
+          saveState();
+          refreshAll();
+
+          document.getElementById('in-ticker').value = '';
+          document.getElementById('in-buy-price').value = '';
+          document.getElementById('in-stop-loss').value = '';
+          document.getElementById('in-shares').value = '';
+          document.getElementById('in-notes').value = '';
+          document.querySelectorAll('.vcp-check').forEach(c => { c.checked = false; });
+
+          showToast(`已成功執行並記錄 ${tradeId} (${side} ${ticker} ${fmtShares(shares)} 股)`);
+          switchTab('holdings');
+        });
+
+        // Active Holdings Table Delegated Events
+        const holdingsTbody = document.getElementById('holdings-tbody');
+        holdingsTbody.addEventListener('change', (e) => {
+          const id = e.target.dataset.id;
+          if (!id) return;
+          const h = state.holdings.find(item => item.tradeId === id);
+          if (!h) return;
+
+          if (e.target.classList.contains('holding-cur-input')) {
+            const val = parseFloat(e.target.value);
+            if (val > 0) {
+              h.currentPrice = val;
+              saveState();
+              refreshAll();
+            }
+          } else if (e.target.classList.contains('holding-sl-input')) {
+            const val = parseFloat(e.target.value);
+            if (val >= 0) {
+              h.stopLoss = val;
+              saveState();
+              refreshAll();
+            }
+          }
+        });
+
+        holdingsTbody.addEventListener('click', (e) => {
+          const btnTrim = e.target.closest('.btn-open-trim');
+          if (btnTrim) {
+            openTrimModal(btnTrim.dataset.id);
+            return;
+          }
+          const btnSync = e.target.closest('.btn-sync-one');
+          if (btnSync) {
+            syncSingleHoldingPrice(btnSync.dataset.id);
+            return;
+          }
+          const btnBe = e.target.closest('.btn-move-be');
+          if (btnBe) {
+            const h = state.holdings.find(item => item.tradeId === btnBe.dataset.id);
+            if (h) {
+              h.stopLoss = h.entryPrice;
+              saveState();
+              refreshAll();
+              showToast(`${h.ticker} 止蝕已推至保本價 ${fmtCurrency(h.entryPrice)}`);
+            }
+          }
+        });
+
+        document.getElementById('btn-sync-gf-all').addEventListener('click', syncAllHoldingsPrices);
+
+        // Trim Modal Events
+        document.getElementById('btn-close-trim-modal').addEventListener('click', closeTrimModal);
+        document.getElementById('btn-cancel-trim').addEventListener('click', closeTrimModal);
+        ['trim-date', 'trim-shares', 'trim-price', 'trim-fees', 'trim-margin-rate', 'trim-margin-principal'].forEach(id => {
+          document.getElementById(id).addEventListener('input', updateTrimPreview);
+        });
+        document.getElementById('trim-use-full-margin').addEventListener('change', updateTrimPreview);
+
+        document.querySelectorAll('.btn-trim-pct').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const h = state.holdings.find(item => item.tradeId === activeTrimTradeId);
+            if (!h) return;
+            const pct = parseFloat(btn.dataset.pct) || 1;
+            const shs = pct === 1 ? h.shares : Math.max(1, Math.round(h.shares * pct));
+            document.getElementById('trim-shares').value = Math.min(h.shares, shs);
+            updateTrimPreview();
+          });
+        });
+
+        document.getElementById('trim-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const h = state.holdings.find(item => item.tradeId === activeTrimTradeId);
+          if (!h) return;
+
+          const isShort = h.side === 'SHORT';
+          const exitDate = document.getElementById('trim-date').value || todayISO();
+          const exitShares = parseFloat(document.getElementById('trim-shares').value) || 0;
+          const exitPrice = parseFloat(document.getElementById('trim-price').value) || 0;
+          const fees = parseFloat(document.getElementById('trim-fees').value) || 0;
+          const apr = parseFloat(document.getElementById('trim-margin-rate').value) || 0;
+          const principal = parseFloat(document.getElementById('trim-margin-principal').value) || 0;
+          const moveToBe = document.getElementById('trim-move-be').checked;
+          const notes = (document.getElementById('trim-notes').value || '').trim();
+
+          if (exitShares <= 0 || exitShares > h.shares + 0.00001) {
+            showToast('平倉股數必須大於 0 且不可超過目前持倉', 'error');
+            return;
+          }
+
+          const days = calcHoldingDays(h.entryDate, exitDate);
+          const interest = principal * (apr / 100) * (days / 365);
+          const grossPnL = isShort
+            ? (h.entryPrice - exitPrice) * exitShares
+            : (exitPrice - h.entryPrice) * exitShares;
+          const netPnL = grossPnL - fees - interest;
+          const initR = Number(h.initialRiskPerShare) || Math.max(0.0001, Math.abs(h.entryPrice - h.stopLoss));
+          const realizedR = (initR * exitShares) > 0 ? netPnL / (initR * exitShares) : 0;
+
+          const remaining = h.shares - exitShares;
+          const isFullClose = remaining <= 0.00001;
+
+          state.tradeLog.push({
+            id: 'log_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            tradeId: h.tradeId,
+            date: exitDate,
+            side: h.side,
+            action: isFullClose ? 'CLOSE' : 'PARTIAL',
+            ticker: h.ticker,
+            setupTag: h.setupTag,
+            shares: exitShares,
+            price: exitPrice,
+            stopLoss: h.stopLoss,
+            initialStopLoss: h.initialStopLoss,
+            initialRiskPerShare: initR,
+            holdingDays: days,
+            fees,
+            marginInterest: interest,
+            netPnL,
+            realizedR,
+            notes: notes || (isFullClose ? 'Full Exit' : 'Scale-Out Tranche')
+          });
+
+          if (isFullClose) {
+            state.holdings = state.holdings.filter(item => item.tradeId !== h.tradeId);
+          } else {
+            h.shares = remaining;
+            if (moveToBe) h.stopLoss = h.entryPrice;
+          }
+
+          saveState();
+          closeTrimModal();
+          refreshAll();
+          showToast(`${h.ticker} ${isFullClose ? '已全部平倉' : '分批止賺已入帳'}：淨盈虧 ${fmtSignedCurrency(netPnL)} (${fmtR(realizedR)})`);
+        });
+
+        // Trade Ledger Filters, Inline Notes & Delete
+        ['filter-ticker', 'filter-side', 'filter-action'].forEach(id => {
+          document.getElementById(id).addEventListener('input', () => renderTradeLog());
+          document.getElementById(id).addEventListener('change', () => renderTradeLog());
+        });
+
+        const logTbody = document.getElementById('tradelog-tbody');
+        logTbody.addEventListener('change', (e) => {
+          if (e.target.classList.contains('log-note-input')) {
+            const logItem = state.tradeLog.find(r => r.id === e.target.dataset.logId);
+            if (logItem) {
+              logItem.notes = e.target.value.trim();
+              saveState();
+              showToast('覆盤筆記已儲存');
+            }
+          }
+        });
+
+        logTbody.addEventListener('click', (e) => {
+          const delBtn = e.target.closest('.btn-delete-log');
+          if (!delBtn) return;
+          const idx = state.tradeLog.findIndex(r => r.id === delBtn.dataset.logId);
+          if (idx === -1) return;
+          const target = state.tradeLog[idx];
+
+          if (target.action === 'OPEN') {
+            state.holdings = state.holdings.filter(h => h.tradeId !== target.tradeId);
+            state.tradeLog = state.tradeLog.filter(r => r.tradeId !== target.tradeId);
+            showToast(`已刪除 ${target.tradeId} 及其關聯記錄`, 'warning');
+          } else {
+            const existing = state.holdings.find(h => h.tradeId === target.tradeId);
+            if (existing) {
+              existing.shares += Number(target.shares) || 0;
+            } else {
+              const openRow = state.tradeLog.find(r => r.tradeId === target.tradeId && r.action === 'OPEN');
+              if (openRow) {
+                state.holdings.push({
+                  tradeId: openRow.tradeId,
+                  side: openRow.side,
+                  sizingOption: openRow.sizingOption || 'FP',
+                  ticker: openRow.ticker,
+                  setupTag: openRow.setupTag,
+                  entryDate: openRow.date,
+                  entryPrice: openRow.price,
+                  stopLoss: openRow.initialStopLoss || openRow.stopLoss,
+                  initialStopLoss: openRow.initialStopLoss || openRow.stopLoss,
+                  initialRiskPerShare: openRow.initialRiskPerShare || Math.abs(openRow.price - openRow.stopLoss),
+                  shares: Number(target.shares) || 0,
+                  currentPrice: target.price,
+                  notes: openRow.notes || ''
+                });
+              }
+            }
+            state.tradeLog.splice(idx, 1);
+            showToast(`已還原 ${target.ticker} 該筆平倉記錄`, 'warning');
+          }
+          saveState();
+          refreshAll();
+        });
+
+        // CSV Export
+        document.getElementById('btn-export-csv').addEventListener('click', () => {
+          if (state.tradeLog.length === 0) {
+            showToast('暫無交易記錄可匯出', 'warning');
+            return;
+          }
+          const headers = ['TradeID', 'Date', 'Side', 'Action', 'Ticker', 'Setup', 'Shares', 'Price', 'HoldingDays', 'Fees', 'FinancingCost', 'NetRealizedPnL', 'RealizedR', 'RunningEquity', 'Notes'];
+          const rows = state.tradeLog.map(r => [
+            r.tradeId, r.date, r.side, r.action, r.ticker, `"${(r.setupTag || '').replace(/"/g, '""')}"`,
+            r.shares, r.price, r.holdingDays || 0, r.fees || 0, (r.marginInterest || 0).toFixed(2),
+            (r.netPnL || 0).toFixed(2), (r.realizedR || 0).toFixed(2), (r._runningEquity || 0).toFixed(2),
+            `"${(r.notes || '').replace(/"/g, '""')}"`
+          ]);
+          const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+          const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `VCP_Trade_Ledger_${todayISO()}.csv`;
+          a.click();
+          URL.revokeObjectURL(url);
+        });
+
+        // JSON Backup & Restore
+        document.getElementById('btn-export-backup').addEventListener('click', () => {
+          const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `VCP_Terminal_Backup_${todayISO()}.json`;
+          a.click();
+          URL.revokeObjectURL(url);
+          showToast('已匯出 JSON 完整備份檔');
+        });
+
+        document.getElementById('backup-file-input').addEventListener('change', (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            try {
+              const parsed = JSON.parse(ev.target.result);
+              if (typeof parsed !== 'object' || !Array.isArray(parsed.holdings)) throw new Error('格式無效');
+              state = {
+                initialCapital: Number(parsed.initialCapital) || 0,
+                nextTradeSeq: Number(parsed.nextTradeSeq) || 1,
+                holdings: parsed.holdings,
+                tradeLog: Array.isArray(parsed.tradeLog) ? parsed.tradeLog : []
+              };
+              document.getElementById('initial-capital-input').value = state.initialCapital || '';
+              saveState();
+              refreshAll();
+              showToast('成功還原備份數據');
+            } catch (err) {
+              showToast('還原失敗：備份檔案格式無效', 'error');
+            }
+          };
+          reader.readAsText(file);
+          e.target.value = '';
+        });
+
+        // Reset Modal
+        const resetModal = document.getElementById('reset-modal');
+        document.getElementById('btn-open-reset').addEventListener('click', () => {
+          resetModal.classList.remove('hidden');
+          resetModal.classList.add('flex');
+        });
+        document.getElementById('btn-cancel-reset').addEventListener('click', () => {
+          resetModal.classList.add('hidden');
+          resetModal.classList.remove('flex');
+        });
+        document.getElementById('btn-confirm-reset').addEventListener('click', () => {
+          state = getDefaultState();
+          document.getElementById('initial-capital-input').value = '';
+          saveState();
+          refreshAll();
+          resetModal.classList.add('hidden');
+          resetModal.classList.remove('flex');
+          showToast('已重設為全新空白帳戶');
+        });
+
+        // Data Feed Modal
+        const feedModal = document.getElementById('feed-modal');
+        const providerSelect = document.getElementById('feed-provider-select');
+        const syncFeedFieldsVisibility = () => {
+          const val = providerSelect.value;
+          const isByok = val === 'finnhub_byok' || val === 'polygon_byok' || val === 'twelvedata_byok';
+          const ghWrap = document.getElementById('feed-github-wrap');
+          if (ghWrap) ghWrap.classList.toggle('hidden', val !== 'github_eod');
+          document.getElementById('feed-apikey-wrap').classList.toggle('hidden', !isByok);
+          document.getElementById('feed-gas-wrap').classList.toggle('hidden', val !== 'gas_proxy');
+          document.getElementById('feed-worker-wrap').classList.toggle('hidden', val !== 'cf_worker');
+
+          const hints = {
+            finnhub_byok: '前往 finnhub.io 免費註冊即可取得 API Key（每分鐘 60 次請求，支援瀏覽器原生 CORS 直連）。',
+            polygon_byok: '前往 polygon.io 免費註冊取得 API Key（專拉美股上日 EOD 收市價，支援瀏覽器原生直連）。',
+            twelvedata_byok: '前往 twelvedata.com 免費註冊取得 API Key（每日 800 次請求，同時支援美股與港股 .HK）。'
+          };
+          document.getElementById('feed-apikey-hint').textContent = hints[val] || '';
+        };
+
+        const openFeedModal = () => {
+          providerSelect.value = feedConfig.provider;
+          document.getElementById('feed-apikey-input').value = feedConfig.apiKey || '';
+          document.getElementById('feed-gas-url').value = feedConfig.gasUrl || '';
+          document.getElementById('feed-worker-url').value = feedConfig.workerUrl || '';
+          const ghIn = document.getElementById('feed-github-url');
+          if (ghIn) ghIn.value = feedConfig.githubEodUrl || DEFAULT_GITHUB_EOD_URL;
+          syncFeedFieldsVisibility();
+          feedModal.classList.remove('hidden');
+          feedModal.classList.add('flex');
+        };
+        const closeFeedModal = () => {
+          feedModal.classList.add('hidden');
+          feedModal.classList.remove('flex');
+        };
+
+        document.getElementById('btn-open-feed-modal').addEventListener('click', openFeedModal);
+        document.getElementById('btn-notice-open-feed').addEventListener('click', openFeedModal);
+        document.getElementById('btn-close-feed-modal').addEventListener('click', closeFeedModal);
+        document.getElementById('btn-cancel-feed').addEventListener('click', closeFeedModal);
+        providerSelect.addEventListener('change', syncFeedFieldsVisibility);
+
+        document.getElementById('btn-open-gas-check').addEventListener('click', () => {
+          const u = (document.getElementById('feed-gas-url').value || '').trim();
+          if (!u) {
+            showToast('請先輸入 GAS Web App 網址', 'warning');
+            return;
+          }
+          window.open(`${u}${u.includes('?') ? '&' : '?'}symbol=NVDA`, '_blank', 'noopener,noreferrer');
+        });
+
+        document.getElementById('btn-copy-gas').addEventListener('click', () => {
+          const code = document.getElementById('gas-proxy-code').textContent;
+          const ta = document.createElement('textarea');
+          ta.value = code;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+          showToast('已複製 Google Apps Script 代碼');
+        });
+
+        document.getElementById('btn-copy-worker').addEventListener('click', () => {
+          const code = document.getElementById('cf-worker-code').textContent;
+          const ta = document.createElement('textarea');
+          ta.value = code;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+          showToast('已複製 Cloudflare Worker 代碼');
+        });
+
+        document.getElementById('btn-save-feed').addEventListener('click', () => {
+          feedConfig = {
+            provider: providerSelect.value,
+            apiKey: document.getElementById('feed-apikey-input').value.trim(),
+            gasUrl: document.getElementById('feed-gas-url').value.trim(),
+            workerUrl: document.getElementById('feed-worker-url').value.trim(),
+            githubEodUrl: (document.getElementById('feed-github-url')?.value || '').trim() || DEFAULT_GITHUB_EOD_URL
+          };
+          saveFeedConfig();
+          closeFeedModal();
+          showToast('報價源設定已儲存');
+        });
+
+        document.getElementById('btn-test-feed').addEventListener('click', async () => {
+          const out = document.getElementById('feed-test-output');
+          const prevConfig = { ...feedConfig };
+          feedConfig = {
+            provider: providerSelect.value,
+            apiKey: document.getElementById('feed-apikey-input').value.trim(),
+            gasUrl: document.getElementById('feed-gas-url').value.trim(),
+            workerUrl: document.getElementById('feed-worker-url').value.trim(),
+            githubEodUrl: (document.getElementById('feed-github-url')?.value || '').trim() || DEFAULT_GITHUB_EOD_URL
+          };
+          out.textContent = 'Testing NVDA connection...';
+          out.className = 'text-[11px] font-mono text-sky-500 break-all';
+          try {
+            const res = await fetchEODPriceDetailed('NVDA', true);
+            out.textContent = `✅ SUCCESS: NVDA = ${fmtCurrency(res.price)} (Source: ${res.source})`;
+            out.className = 'text-[11px] font-mono text-emerald-500 font-bold break-all';
+          } catch (err) {
+            out.textContent = `❌ FAILED: ${err.message}`;
+            out.className = 'text-[11px] font-mono text-rose-500 break-all';
+          } finally {
+            feedConfig = prevConfig;
+          }
+        });
+
+        // Batch Paste Modal
+        const batchModal = document.getElementById('batch-price-modal');
+        document.getElementById('btn-open-batch-price').addEventListener('click', () => {
+          batchModal.classList.remove('hidden');
+          batchModal.classList.add('flex');
+        });
+        const closeBatchModal = () => {
+          batchModal.classList.add('hidden');
+          batchModal.classList.remove('flex');
+        };
+        document.getElementById('btn-close-batch-modal').addEventListener('click', closeBatchModal);
+        document.getElementById('btn-cancel-batch').addEventListener('click', closeBatchModal);
+
+        document.getElementById('btn-apply-batch').addEventListener('click', () => {
+          const raw = document.getElementById('batch-price-textarea').value || '';
+          const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+          let updated = 0;
+
+          lines.forEach(line => {
+            const parts = line.split(/[\s,\t]+/).filter(Boolean);
+            if (parts.length >= 2) {
+              const sym = parts[0].toUpperCase();
+              const px = parseFloat(parts[1].replace(/[$,]/g, ''));
+              if (px > 0) {
+                state.holdings.forEach(h => {
+                  if (h.ticker.toUpperCase() === sym) {
+                    h.currentPrice = px;
+                    updated++;
+                  }
+                });
+              }
+            }
+          });
+
+          if (updated > 0) {
+            saveState();
+            refreshAll();
+            closeBatchModal();
+            showToast(`已成功批量更新 ${updated} 隻持倉現價`);
+          } else {
+            showToast('未配對到任何有效持倉代號與價格，請檢查格式', 'warning');
+          }
+        });
+      }
+
+      // -------------------- BOOTSTRAP --------------------
+      function applyUrlHandoff() {
+        try {
+          const sp = new URLSearchParams(window.location.search);
+          const tk = (sp.get('ticker') || '').trim().toUpperCase();
+          if (!tk) return;
+          const side = (sp.get('side') || 'LONG').toUpperCase() === 'SHORT' ? 'SHORT' : 'LONG';
+          const entry = parseFloat(sp.get('entry') || sp.get('pivot') || '');
+          const stop = parseFloat(sp.get('stop') || '');
+          const setup = (sp.get('setup') || '').trim();
+          const notes = (sp.get('notes') || '').trim();
+
+          const sideEl = document.querySelector(`input[name="trade-side"][value="${side}"]`);
+          if (sideEl) sideEl.checked = true;
+          document.getElementById('in-ticker').value = tk;
+          if (entry > 0) document.getElementById('in-buy-price').value = entry;
+          if (stop > 0) document.getElementById('in-stop-loss').value = stop;
+          if (setup) {
+            const sel = document.getElementById('in-setup-tag');
+            const matchOpt = Array.from(sel.options).find(o => o.value.toLowerCase().includes(setup.toLowerCase()) || setup.toLowerCase().includes(o.value.toLowerCase()));
+            if (matchOpt) sel.value = matchOpt.value;
+          }
+          if (notes) document.getElementById('in-notes').value = notes;
+          switchTab('entry');
+          updatePositionCalculator();
+          showToast(`已從 Screener 載入 ${side} ${tk} 落盤參數，請按「Apply Max Sizing」確認股數`);
+        } catch (e) {}
+      }
+
+      window.addEventListener('DOMContentLoaded', () => {
+        initTheme();
+        updateFeedBadge();
+        bindEvents();
+        switchTab('overview');
+        refreshAll();
+        applyUrlHandoff();
+      });
+    })();
+  </script>
+
+</body></html>

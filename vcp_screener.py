@@ -1119,6 +1119,8 @@ def evaluate_stock_and_collect_breadth(df, sym, sp500_set, ndx100_set, spy_ret_3
     r12 = (cur_close / float(close.iloc[-250])) - 1.0 if len(close) >= 251 else r9
     ibd_rs_raw = 0.40 * r3 + 0.20 * r6 + 0.20 * r9 + 0.20 * r12
     universe_rs_raw[sym] = ibd_rs_raw
+    if "latestPrices" in b_acc and cur_close > 0:
+        b_acc["latestPrices"][sym] = round(cur_close, 2)
 
     # 50-Day Up/Down Volume Ratio (for Universe A/D Proxy & Pure Alpha)
     c_tail = close.tail(50)
@@ -1981,6 +1983,7 @@ def run_screener():
         "validTotal": 0, "uniNewHighs": 0, "uniNewLows": 0,
         "spxTotal": 0, "spx20": 0, "spx50": 0, "spx200": 0,
         "ndxTotal": 0, "ndx20": 0, "ndx50": 0, "ndx200": 0,
+        "latestPrices": {},
         "histIndex": hist_index,
         "spxTotalArr": np.zeros(h_len, dtype=np.int32),
         "spx50Arr": np.zeros(h_len, dtype=np.int32),
@@ -2284,7 +2287,38 @@ def run_screener():
     with open("vcp_signals.json", "w", encoding="utf-8") as f:
         json.dump(output, f, ensure_ascii=False, indent=2, default=str)
 
-    print(f"完成！已輸出 {len(enriched)} 隻做多候選股 + {len(short_candidates)} 隻熊市沽空候選股至 {os.path.abspath('vcp_signals.json')}")
+    # ==================== EXPORT PERMANENT ZERO-COGS EOD PRICE FEED (prices_eod.json) ====================
+    etf_price_syms = [
+        "SPY", "QQQ", "TQQQ", "SQQQ", "QLD", "SOXX", "SOXL", "SOXS", "SMH", "IWM", "TNA", "DIA",
+        "VOO", "VTI", "ARKK", "CIBR", "IGV", "AIQ", "XLK", "XLC", "XLY", "XLP", "XLE", "XLF",
+        "XLV", "XLI", "XLB", "XLRE", "XLU", "XBI", "ITA", "URA", "TAN", "GLD", "SLV", "IBIT",
+        "TLT", "SGOV", "BIL", "SHY", "HYG", "IEF", "RSP", "SPHB", "SPLV", "KWEB", "FFTY",
+        "NVDL", "NVDU", "TSLL", "CONL", "MSTU", "PLTU", "BRK-B"
+    ]
+    latest_prices = dict(b_acc.get("latestPrices", {}))
+    try:
+        etf_df = yf.download(etf_price_syms, period="5d", interval="1d", group_by="ticker", progress=False, auto_adjust=True, threads=True)
+        for esym in etf_price_syms:
+            try:
+                es = extract_series(extract_ticker_df(etf_df, esym, False), "Close")
+                if len(es) > 0:
+                    val = safe_float(es.iloc[-1])
+                    if val and val > 0:
+                        latest_prices[esym] = round(val, 2)
+            except Exception:
+                continue
+    except Exception as e:
+        print(f"[WARN] ETF EOD 報價匯出略過: {e}")
+
+    prices_out = {
+        "updatedAt": output["updatedAt"],
+        "count": len(latest_prices),
+        "prices": latest_prices
+    }
+    with open("prices_eod.json", "w", encoding="utf-8") as pf:
+        json.dump(prices_out, pf, separators=(",", ":"))
+
+    print(f"完成！已輸出 {len(enriched)} 隻做多候選股 + {len(short_candidates)} 隻熊市沽空候選股，並更新 {len(latest_prices)} 隻收市價至 prices_eod.json")
 
 
 if __name__ == "__main__":
