@@ -288,12 +288,26 @@
             <button type="button" data-preset="META_RS" title="J. Law M.E.T.A. 強勢股 10/20EMA 回調或放量收復" class="preset-btn px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 font-bold cursor-pointer">💎 強勢回調 (<span id="cnt-meta">0</span>)</button>
             <button type="button" data-preset="PURE_ALPHA" title="最低回撤 (-18%) & 最高勝率 (39%) 框架" class="preset-btn px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-fuchsia-300 font-bold cursor-pointer">🛡️ 低回撤防禦 (<span id="cnt-pa">0</span>)</button>
             <button type="button" data-preset="ALL" class="preset-btn px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold cursor-pointer">📋 全部</button>
+            <button id="btn-rs90-only" type="button" title="一鍵只顯示 RS > 90（RS 91–99）頂尖領袖股，可配合任何上方分類疊加" class="px-2.5 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/45 font-extrabold cursor-pointer">🔥 僅 RS &gt; 90 (<span id="cnt-rs90">0</span>)</button>
           </div>
         </div>
 
         <div id="long-search-wrap" class="flex flex-wrap items-center gap-2">
+          <select id="f-rs" title="按最低 RS 評分過濾強勢龍頭" class="px-2.5 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-amber-300 font-bold focus:border-amber-400 focus:outline-none">
+            <option value="0" selected>RS：全部</option>
+            <option value="85">RS ≥ 85</option>
+            <option value="91">RS &gt; 90 (領袖)</option>
+            <option value="95">RS ≥ 95 (Top 5%)</option>
+            <option value="98">RS ≥ 98 (極致龍頭)</option>
+          </select>
+          <select id="f-sort" title="股票列表排序方式" class="px-2.5 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-sky-300 font-bold focus:border-sky-400 focus:outline-none">
+            <option value="RS_DESC" selected>排序：RS 高→低 ↓</option>
+            <option value="CHAMPION">排序：放量 + 共振框架</option>
+            <option value="RS_3M">排序：3M 相對強度</option>
+            <option value="SCORE">排序：綜合評分</option>
+          </select>
           <input id="f-search" type="text" placeholder="搜尋代號或板塊..."
-            class="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-white w-36 sm:w-44 focus:border-emerald-500 focus:outline-none" />
+            class="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-white w-32 sm:w-40 focus:border-emerald-500 focus:outline-none" />
           <button id="btn-toggle-adv-filters" type="button"
             class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold cursor-pointer">
             ⚙ 進階篩選 <span id="adv-filter-badge" class="hidden ml-1 px-1.5 rounded-full bg-emerald-500 text-slate-950 text-[10px] font-extrabold">0</span> ▾
@@ -928,7 +942,18 @@
         const minAdr = parseFloat(document.getElementById('f-adr').value) || 0;
         const maxStop = parseFloat(document.getElementById('f-stop').value);
         const safeOnly = document.getElementById('f-safe-earnings').checked;
+        const minRs = parseInt(document.getElementById('f-rs').value, 10) || 0;
+        const sortBy = document.getElementById('f-sort').value || 'RS_DESC';
         const q = (document.getElementById('f-search').value || '').trim().toUpperCase();
+
+        // Sync one-click 🔥 僅 RS > 90 button highlight state
+        const rs90Btn = document.getElementById('btn-rs90-only');
+        if (rs90Btn) {
+          const isRs90Active = minRs >= 91;
+          rs90Btn.className = isRs90Active
+            ? 'px-2.5 py-1.5 rounded-lg bg-amber-400 text-slate-950 border border-amber-300 font-extrabold cursor-pointer shadow-sm'
+            : 'px-2.5 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/45 font-extrabold cursor-pointer';
+        }
 
         const advCnt = (verdictFilter !== 'ALL' ? 1 : 0) + (minMatches > 1 ? 1 : 0) + (reqFw !== 'ALL' ? 1 : 0) +
           (secFilter !== 'ALL' ? 1 : 0) + (patFilter !== 'ALL' ? 1 : 0) + (minAdr > 0 ? 1 : 0) + (maxStop < 100 ? 1 : 0) + (safeOnly ? 1 : 0);
@@ -948,6 +973,7 @@
           const cnt = item.matchCount || (item.frameworks ? item.frameworks.length : 1);
           if (activePreset === 'CHAMPION' && !isChampion(item)) return false;
           if (cnt < minMatches) return false;
+          if ((item.rsRating || 0) < minRs) return false;
           if (reqFw === 'QTS-FACTOR' && !item.passQtsFactor) return false;
           if (reqFw === 'DAILY-THEME' && !item.passDailyTheme) return false;
           if (reqFw === 'QTS-RS' && !item.passQtsRs) return false;
@@ -966,23 +992,42 @@
           return true;
         });
 
-        if (activePreset === 'CHAMPION') {
-          list.sort((a, b) => {
-            const ebo = (b.eodVolBreakout ? 1 : 0) - (a.eodVolBreakout ? 1 : 0);
-            if (ebo !== 0) return ebo;
+        list.sort((a, b) => {
+          if (sortBy === 'RS_DESC') {
+            const rsDiff = (b.rsRating || 0) - (a.rsRating || 0);
+            if (rsDiff !== 0) return rsDiff;
             const mc = (b.matchCount || 0) - (a.matchCount || 0);
             if (mc !== 0) return mc;
+            const ebo = (b.eodVolBreakout ? 1 : 0) - (a.eodVolBreakout ? 1 : 0);
+            if (ebo !== 0) return ebo;
+            return (b.rsVsSpx3m || 0) - (a.rsVsSpx3m || 0);
+          }
+          if (sortBy === 'RS_3M') {
+            return (b.rsVsSpx3m || -999) - (a.rsVsSpx3m || -999);
+          }
+          if (sortBy === 'SCORE') {
+            const sc = ((b.committee && b.committee.compositeScore) || 0) - ((a.committee && a.committee.compositeScore) || 0);
+            if (sc !== 0) return sc;
             return (b.rsRating || 0) - (a.rsRating || 0);
-          });
-        }
+          }
+          // CHAMPION default tie-break
+          const ebo = (b.eodVolBreakout ? 1 : 0) - (a.eodVolBreakout ? 1 : 0);
+          if (ebo !== 0) return ebo;
+          const mc = (b.matchCount || 0) - (a.matchCount || 0);
+          if (mc !== 0) return mc;
+          return (b.rsRating || 0) - (a.rsRating || 0);
+        });
 
         const champCnt = allCandidates.filter(isChampion).length;
         const metaCnt = allCandidates.filter(c => c.passMetaRs).length;
         const paCnt = allCandidates.filter(c => c.passPureAlpha).length;
+        const rs90Cnt = allCandidates.filter(c => (c.rsRating || 0) > 90).length;
         document.getElementById('cnt-all').textContent = allCandidates.length;
         document.getElementById('cnt-champ').textContent = champCnt;
         document.getElementById('cnt-meta').textContent = metaCnt;
         document.getElementById('cnt-pa').textContent = paCnt;
+        const cntRs90El = document.getElementById('cnt-rs90');
+        if (cntRs90El) cntRs90El.textContent = rs90Cnt;
         document.getElementById('wf-s3-pill').textContent = champCnt + ' 冠軍';
         document.getElementById('wf-s3-main').textContent = '顯示 ' + list.length + ' / ' + allCandidates.length + ' 隻';
         if (showEl) showEl.textContent = '顯示 ' + list.length + ' 隻（按 ▸ 詳情展開完整分析）';
@@ -1111,6 +1156,9 @@
         document.getElementById('long-presets-wrap').classList.toggle('hidden', activeMode !== 'LONG');
         document.getElementById('long-presets-sep').classList.toggle('hidden', activeMode !== 'LONG');
         document.getElementById('long-search-wrap').classList.toggle('hidden', activeMode === 'VALIDATOR');
+        document.getElementById('f-rs').classList.toggle('hidden', activeMode !== 'LONG');
+        document.getElementById('f-sort').classList.toggle('hidden', activeMode !== 'LONG');
+        document.getElementById('btn-toggle-adv-filters').classList.toggle('hidden', activeMode !== 'LONG');
         document.getElementById('validator-section').classList.toggle('hidden', activeMode !== 'VALIDATOR');
         document.getElementById('short-table-section').classList.toggle('hidden', activeMode !== 'SHORT');
 
@@ -1441,6 +1489,14 @@
         document.getElementById('btn-mode-validator').addEventListener('click', () => { setActiveModeUI('VALIDATOR'); renderAll(); document.getElementById('val-ticker-input').focus(); });
         document.getElementById('btn-mode-short').addEventListener('click', () => { setActiveModeUI('SHORT'); renderAll(); });
         document.querySelectorAll('.preset-btn').forEach(btn => btn.addEventListener('click', () => applyPreset(btn.dataset.preset)));
+        document.getElementById('btn-rs90-only').addEventListener('click', () => {
+          const rsSel = document.getElementById('f-rs');
+          const cur = parseInt(rsSel.value, 10) || 0;
+          rsSel.value = cur >= 91 ? '0' : '91';
+          setActiveModeUI('LONG');
+          renderAll();
+          showToast(rsSel.value === '91' ? '已鎖定僅顯示 RS > 90 頂尖領袖股' : '已取消 RS > 90 限制');
+        });
 
         document.getElementById('btn-toggle-adv-filters').addEventListener('click', () => {
           advFiltersOpen = !advFiltersOpen;
@@ -1449,14 +1505,16 @@
         document.getElementById('btn-reset-filters').addEventListener('click', () => {
           activeEtfFilter = null;
           document.getElementById('f-sector').value = 'ALL';
+          document.getElementById('f-rs').value = '0';
+          document.getElementById('f-sort').value = 'RS_DESC';
           document.getElementById('f-safe-earnings').checked = false;
           document.getElementById('f-search').value = '';
           expandedRows.clear();
           applyPreset('CHAMPION');
-          showToast('已重設為「🏆 冠軍精選」');
+          showToast('已重設為「🏆 冠軍精選（RS 高→低）」');
         });
 
-        ['f-verdict', 'f-matches', 'f-framework', 'f-sector', 'f-pattern', 'f-adr', 'f-stop', 'f-safe-earnings', 'f-search'].forEach(id => {
+        ['f-verdict', 'f-matches', 'f-framework', 'f-sector', 'f-pattern', 'f-adr', 'f-stop', 'f-safe-earnings', 'f-rs', 'f-sort', 'f-search'].forEach(id => {
           document.getElementById(id).addEventListener('change', renderAll);
           document.getElementById(id).addEventListener('input', renderAll);
         });
