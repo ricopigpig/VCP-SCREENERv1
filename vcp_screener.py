@@ -360,14 +360,22 @@ def fetch_cnn_fear_and_greed_history(max_points=60):
 
 
 def analyze_index_distribution_and_ftd(idx_df):
-    """QTS Ch 12: Distribution Days (15d/25d) + Churning + Follow-Through Day (FTD) State Machine"""
+    """QTS Ch 12 & O'Neil: Distribution Days (15d/25d + exact dates & roll-off) + Churning + Follow-Through Day (FTD) State Machine"""
     res = {
+        "lastClose": None,
+        "lastRetPct": 0.0,
+        "ema21": None,
+        "sma50": None,
+        "sma200": None,
+        "above21": False,
         "above50": False,
         "sma50Up": False,
         "above200": False,
         "dd15": 0,
         "dd25": 0,
         "churn25": 0,
+        "ddRiskLevel": "LOW",
+        "ddList": [],
         "drawdownFromPeakPct": 0.0,
         "ftdStatus": "NO_CORRECTION",
         "ftdLabel": "未進入回調",
@@ -375,6 +383,8 @@ def analyze_index_distribution_and_ftd(idx_df):
         "ftdDate": None,
         "ftdGainPct": None,
         "ftdLow": None,
+        "distToFtdLowPct": None,
+        "postFtdDd3": 0,
         "postFtdDd": 0
     }
     if idx_df is None or idx_df.empty:
@@ -388,21 +398,30 @@ def analyze_index_distribution_and_ftd(idx_df):
         if len(al) < 60:
             return res
 
+        al["ema21"] = al["c"].ewm(span=21, adjust=False).mean()
         al["sma50"] = al["c"].rolling(50).mean()
         al["sma200"] = al["c"].rolling(200).mean()
         al["vol50"] = al["v"].rolling(50).mean()
         al["ret"] = al["c"].pct_change()
         al["h20"] = al["h"].rolling(20).max()
 
-        res["above50"] = bool(al["c"].iloc[-1] > al["sma50"].iloc[-1])
+        last_c = float(al["c"].iloc[-1])
+        res["lastClose"] = round(last_c, 2)
+        res["lastRetPct"] = round(safe_float(al["ret"].iloc[-1], 0.0) * 100.0, 2)
+        res["ema21"] = round(float(al["ema21"].iloc[-1]), 2)
+        res["sma50"] = round(float(al["sma50"].iloc[-1]), 2)
+        res["above21"] = bool(last_c > al["ema21"].iloc[-1])
+        res["above50"] = bool(last_c > al["sma50"].iloc[-1])
         res["sma50Up"] = bool(al["sma50"].iloc[-1] > al["sma50"].iloc[-6])
         if pd.notna(al["sma200"].iloc[-1]):
-            res["above200"] = bool(al["c"].iloc[-1] > al["sma200"].iloc[-1])
+            res["sma200"] = round(float(al["sma200"].iloc[-1]), 2)
+            res["above200"] = bool(last_c > al["sma200"].iloc[-1])
 
-        # Rolling Distribution Days (close <= -0.2% & vol > prev_vol, expire if index rallies +5% above DD close)
+        # Rolling Distribution Days (close <= -0.2% & vol > prev_vol, expire after 25 trading days or +5% rally above DD close)
         n = len(al)
         dd_indices = []
         churn_indices = []
+        dd_records = []
         for i in range(max(1, n - 25), n):
             ret_i = safe_float(al["ret"].iloc[i], 0.0)
             vol_i = safe_float(al["v"].iloc[i], 0.0)
@@ -418,15 +437,25 @@ def analyze_index_distribution_and_ftd(idx_df):
 
             is_dd = (ret_i <= -0.002) and (vol_i > vol_prev)
             is_churn = (v50_i > 0 and vol_i > v50_i * 1.20) and (abs(ret_i) < 0.0025) and (h_i >= h20_i * 0.99)
-            if is_dd:
+            if is_dd or is_churn:
                 dd_indices.append(i)
-            elif is_churn:
-                dd_indices.append(i)
-                churn_indices.append(i)
+                if is_churn and not is_dd:
+                    churn_indices.append(i)
+                dt_str = pd.to_datetime(al.index[i]).strftime("%m/%d")
+                days_ago = (n - 1) - i
+                days_left = max(1, 25 - days_ago)
+                dd_records.append({
+                    "date": dt_str,
+                    "retPct": round(ret_i * 100.0, 2),
+                    "isChurn": bool(is_churn and not is_dd),
+                    "daysLeft": int(days_left)
+                })
 
         res["dd25"] = len(dd_indices)
         res["dd15"] = sum(1 for idx in dd_indices if idx >= n - 15)
         res["churn25"] = len(churn_indices)
+        res["ddList"] = list(reversed(dd_records))  # newest first
+        res["ddRiskLevel"] = "HIGH" if (res["dd25"] >= 6 or res["dd15"] >= 5) else ("ELEVATED" if (res["dd25"] >= 4 or res["dd15"] >= 3) else "LOW")
 
         # Follow-Through Day (FTD) State Machine over last 90 trading days
         win = al.tail(90).reset_index()
@@ -483,23 +512,28 @@ def analyze_index_distribution_and_ftd(idx_df):
                     ftd_gain = round(safe_float(win["ret"].iloc[ftd_pos], 0.0) * 100.0, 2)
                     post_ftd = win.iloc[ftd_pos + 1:]
                     broke_ftd_low = any(float(x) < ftd_low for x in post_ftd["c"])
+                    post_dd3 = 0
                     post_dd = 0
                     for m_i in range(ftd_pos + 1, min(len(win), ftd_pos + 11)):
                         if safe_float(win["ret"].iloc[m_i], 0.0) <= -0.002 and safe_float(win["v"].iloc[m_i], 0.0) > safe_float(win["v"].iloc[m_i - 1], 0.0):
                             post_dd += 1
+                            if m_i <= ftd_pos + 3:
+                                post_dd3 += 1
                     res["ftdDate"] = ftd_dt
                     res["ftdGainPct"] = ftd_gain
                     res["ftdLow"] = round(ftd_low, 2)
+                    res["distToFtdLowPct"] = round(((cur_close / ftd_low) - 1.0) * 100.0, 2) if ftd_low > 0 else None
+                    res["postFtdDd3"] = post_dd3
                     res["postFtdDd"] = post_dd
                     if broke_ftd_low:
                         res["ftdStatus"] = "FTD_FAILED"
-                        res["ftdLabel"] = f"🔴 FTD 失效 (跌穿 {ftd_dt} 低點 {round(ftd_low, 2)})"
-                    elif post_dd >= 2:
+                        res["ftdLabel"] = f"🔴 FTD 失效 (跌穿 {ftd_dt} 低點 ${round(ftd_low, 2)})"
+                    elif post_dd3 >= 1 or post_dd >= 2:
                         res["ftdStatus"] = "FTD_VULNERABLE"
-                        res["ftdLabel"] = f"🟡 FTD 脆弱 ({ftd_dt} +{ftd_gain}%，後出現 {post_dd} 出貨日)"
+                        res["ftdLabel"] = f"🟡 FTD 脆弱 ({ftd_dt} +{ftd_gain}%，FTD 後出現 {post_dd} 出貨日)"
                     else:
                         res["ftdStatus"] = "FTD_CONFIRMED"
-                        res["ftdLabel"] = f"🟢 FTD 確認 ({ftd_dt} +{ftd_gain}% | 守位 {round(ftd_low, 2)})"
+                        res["ftdLabel"] = f"🟢 FTD 確認 ({ftd_dt} +{ftd_gain}% | 守位 ${round(ftd_low, 2)})"
                 elif rally_day > 0:
                     res["ftdStatus"] = "RALLY_ATTEMPT"
                     res["ftdLabel"] = f"🟡 反彈嘗試 Day {rally_day} (待 Day 4+ 放量 ≥+1.25% FTD)"
@@ -508,7 +542,7 @@ def analyze_index_distribution_and_ftd(idx_df):
                     res["ftdLabel"] = f"🔴 調整尋底中 ({round(cur_dd_pct, 1)}%)"
         else:
             res["ftdStatus"] = "NO_CORRECTION"
-            res["ftdLabel"] = f"🟢 非回調期 (距高位 {round(cur_dd_pct, 1)}%)"
+            res["ftdLabel"] = f"🟢 上升趨勢非回調期 (距90日高 {round(cur_dd_pct, 1)}%)"
     except Exception:
         pass
     return res
@@ -885,6 +919,70 @@ def build_macro_and_breadth_report(breadth_stats, etf_rotation, env_stats=None):
 
     health_score = int(round(max(5, min(100, score))))
 
+    # ==================== DUAL-BENCHMARK (SP500 & NDX100) FTD + DISTRIBUTION DAY EXPOSURE ENGINE ====================
+    spx_st = spx_idx_info["ftdStatus"]
+    qqq_st = qqq_idx_info["ftdStatus"]
+    spx_dd25, spx_dd15 = spx_idx_info["dd25"], spx_idx_info["dd15"]
+    qqq_dd25, qqq_dd15 = qqq_idx_info["dd25"], qqq_idx_info["dd15"]
+    dd_heavy = (spx_dd25 >= 6 or qqq_dd25 >= 6 or spx_dd15 >= 5 or qqq_dd15 >= 5)
+    dd_elevated = (spx_dd25 >= 4 or qqq_dd25 >= 4 or spx_dd15 >= 3 or qqq_dd15 >= 3)
+    both_ftd_ok = (spx_st in ("FTD_CONFIRMED", "NO_CORRECTION") and qqq_st in ("FTD_CONFIRMED", "NO_CORRECTION"))
+    any_ftd_confirmed = (spx_st == "FTD_CONFIRMED" or qqq_st == "FTD_CONFIRMED")
+    both_bear_no_ftd = (spx_st in ("IN_CORRECTION", "RALLY_ATTEMPT", "FTD_FAILED") and qqq_st in ("IN_CORRECTION", "RALLY_ATTEMPT", "FTD_FAILED"))
+    any_ftd_failed = (spx_st == "FTD_FAILED" or qqq_st == "FTD_FAILED")
+
+    if both_bear_no_ftd or any_ftd_failed:
+        ftd_code = "CASH_WAIT_FTD"
+        ftd_color = "red"
+        ftd_badge = "🛑 觀望防守（未見有效 FTD / FTD 失效）"
+        ftd_band = "0%–20%（其餘現金泊 SGOV）"
+        ftd_cap = 20
+        ftd_summary = f"S&P 500 ({spx_idx_info['ftdLabel']}) • NASDAQ 100 ({qqq_idx_info['ftdLabel']})。雙指數未確立有效 FTD 或已跌穿 FTD 低點，嚴禁重倉進場，耐心等 Day 4+ 放量 ≥+1.25% FTD！"
+    elif both_ftd_ok and not dd_elevated and spx_idx_info["above50"] and qqq_idx_info["above50"]:
+        ftd_code = "SCALE_UP"
+        ftd_color = "green"
+        ftd_badge = "🚀 進場 / 積極加倉（雙指數 FTD/多頭 + 低派貨日）"
+        ftd_band = "75%–100%（FP 1.0% 進攻）"
+        ftd_cap = 100
+        ftd_summary = f"S&P 500 (DD {spx_dd25}日) 與 NASDAQ 100 (DD {qqq_dd25}日) 雙雙站穩 50SMA 且派貨日健康（≤3日），屬於最理想嘅進場與金字塔加碼窗口！"
+    elif any_ftd_confirmed and dd_heavy:
+        ftd_code = "ENTER_FTD_CAUTIOUS"
+        ftd_color = "yellow"
+        ftd_badge = "⚡ FTD 試水溫進場，但派貨日超標（暫緩重倉加碼）"
+        ftd_band = "30%–45%（HP 0.5% 試倉，待 DD 回落再加碼）"
+        ftd_cap = 45
+        ftd_summary = f"雙指數已見 FTD（SPY 守位 ${spx_idx_info['ftdLow'] or '—'} / QQQ 守位 ${qqq_idx_info['ftdLow'] or '—'}）可分批試探龍頭，但 25D 派貨日偏高（SPX {spx_dd25} 日 / QQQ {qqq_dd25} 日），必須壓住倉位 ≤45% 等舊派貨日滾動過期先加倉！"
+    elif dd_heavy:
+        ftd_code = "REDUCE_DD"
+        ftd_color = "orange"
+        ftd_badge = "🟠 派貨日超標警戒（減倉 / 收緊止蝕）"
+        ftd_band = "20%–35%（停止追高，鎖定利潤）"
+        ftd_cap = 35
+        ftd_summary = f"機構派貨日達高危水平（25D: SPX {spx_dd25} 日 / QQQ {qqq_dd25} 日；15D: SPX {spx_dd15} / QQQ {qqq_dd15}），建議主動減倉弱勢股、推高止蝕至保本，切忌在此階段擴大敞口。"
+    elif any_ftd_confirmed:
+        ftd_code = "ENTER_FTD"
+        ftd_color = "green"
+        ftd_badge = "🟢 FTD 確認進場訊號（啟動分批建倉 / 加倉）"
+        ftd_band = "50%–75%（見盈利即逐步加碼）"
+        ftd_cap = 75
+        ftd_summary = f"S&P 500 / NASDAQ 100 已觸發有效 FTD 且派貨日受控（SPX {spx_dd25} 日 / QQQ {qqq_dd25} 日），可開始進場佈局 Pass 2 冠軍領袖，並以 FTD 當日低點作大市底線防守！"
+    else:
+        ftd_code = "HOLD_CAUTIOUS"
+        ftd_color = "yellow"
+        ftd_badge = "🟡 謹慎輪動（留意派貨日變化）"
+        ftd_band = "40%–65%（HP 0.5% 精選）"
+        ftd_cap = 60
+        ftd_summary = f"S&P 500 (DD {spx_dd25}日) / NASDAQ 100 (DD {qqq_dd25}日) 處於中性輪動期，以個股突破表現決定加倉節奏，若任一指數 DD 升至 6 日即減倉防守。"
+
+    ftd_exposure_signal = {
+        "actionCode": ftd_code,
+        "actionColor": ftd_color,
+        "actionBadge": ftd_badge,
+        "suggestedExposureBand": ftd_band,
+        "suggestedExposurePct": ftd_cap,
+        "summary": ftd_summary
+    }
+
     if health_score >= 78 and qt_light == "GREEN":
         regime, regime_label, exp_cap, sizing = "STRONG_BULL", "🟢 強勢牛市 (Risk-On Expansion)", 100, "FP (1.0%) • SDD 上限 -3%至-5%"
         directive = f"✅【PM 強勢進攻】Macro Health {health_score}/100 | QT 燈號 {qt_total}/12 ({qt_label})，市寬與信用健康，可積極佈局 Leading 賽道與 RS-Before-Price 龍頭。"
@@ -893,10 +991,21 @@ def build_macro_and_breadth_report(breadth_stats, etf_rotation, env_stats=None):
         directive = f"⚡【PM 精選輪動】Macro Health {health_score}/100 | QT 燈號 {qt_total}/12 ({qt_label})，利潤支持利潤，優先揀選 Leading 賽道 + Group Move 龍頭。"
     elif health_score >= 42 or qt_light == "YELLOW":
         regime, regime_label, exp_cap, sizing = "CHOPPY_DIVERGENCE", "🟠 震盪背離市況 (Choppy / Divergence)", 40, "HP (0.5%) 強制半倉 • SDD 上限 -2%"
-        directive = f"⚠️【PM 震盪控倉】Macro Health {health_score}/100 | QT 燈號 {qt_total}/12 ({qt_label})，嚴守 Initial SL ≤ 6–8%，見利潤先 De-Risk，切忌追高！"
+        directive = f"⚠️【PM 震盪控倉】Macro Health {health_score}/100 | QT 燈號 {qt_total}/12 ({qt_label})，嚴守 Initial SL / 1.8×ADR 止蝕，見利潤先 De-Risk！"
     else:
         regime, regime_label, exp_cap, sizing = "BEARISH_STRESS", "🔴 熊市調整 / 信用收緊 (Bearish Defense)", 15, "現金 50–100% • SDD 上限 -1%至-2%"
-        directive = f"🚨【PM 熊市防守】Macro Health {health_score}/100 | QT 燈號 {qt_total}/12 ({qt_label})，保持高現金並監察 FTD 轉勢訊號；嚴格用 QP/HP 試水溫或轉看「熊市沽空雷達」。"
+        directive = f"🚨【PM 熊市防守】Macro Health {health_score}/100 | QT 燈號 {qt_total}/12 ({qt_label})，保持高現金並監察 FTD 轉勢訊號；嚴格用 QP/HP 試水溫或泊 SGOV。"
+
+    # Bind FTD & Distribution Day Signal directly into final PM Exposure Cap!
+    if ftd_code in ("CASH_WAIT_FTD", "REDUCE_DD"):
+        exp_cap = min(exp_cap, ftd_cap)
+    elif ftd_code == "ENTER_FTD_CAUTIOUS":
+        exp_cap = min(max(exp_cap, 35), ftd_cap)
+    elif ftd_code == "ENTER_FTD":
+        exp_cap = max(exp_cap, 55)
+    elif ftd_code == "SCALE_UP":
+        exp_cap = max(exp_cap, 85)
+    directive = f"{ftd_badge} — {ftd_summary}"
 
     return {
         "healthScore": health_score,
@@ -905,6 +1014,7 @@ def build_macro_and_breadth_report(breadth_stats, etf_rotation, env_stats=None):
         "recommendedExposurePct": exp_cap,
         "recommendedSizing": sizing,
         "pmPortfolioDirective": directive,
+        "ftdExposureSignal": ftd_exposure_signal,
         "spyAbove50": spy50,
         "spyAbove200": spy200,
         "qqqAbove50": qqq50,

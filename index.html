@@ -136,6 +136,9 @@
         </div>
       </div>
 
+      <!-- Dual-Benchmark FTD & Distribution Day Signal Board (S&P 500 & NASDAQ 100) -->
+      <div id="ftd-dd-benchmark-board" class="mt-3 pt-3 border-t border-slate-800/80 space-y-2.5"></div>
+
       <div id="macro-detail-drawer" class="hidden mt-3.5 pt-3.5 border-t border-slate-800/90 space-y-3 text-xs">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex flex-wrap items-center gap-2 text-[11px] text-slate-400">
@@ -790,10 +793,110 @@
           qtStrip.innerHTML =
             '<span class="px-2 py-0.5 rounded border font-extrabold ' + qCls + '">QT燈號 ' + ql.totalScore + '/12 • ' + ql.label + '</span>' +
             '<span class="px-2 py-0.5 rounded bg-slate-950 border border-slate-800 text-slate-300 font-bold">SDD上限: ' + (ql.sddCapRange || '—') + ' | ' + (ql.cashRange || '') + '</span>' +
-            '<span class="px-2 py-0.5 rounded bg-slate-950 border border-slate-800 text-slate-300 tabular-nums">出貨日(25D): SPX ' + (ql.spxDd25 || 0) + ' • QQQ ' + (ql.qqqDd25 || 0) + '</span>' +
-            '<span class="px-2 py-0.5 rounded bg-slate-950 border border-slate-800 text-sky-300 font-semibold">SPX FTD: ' + spxFtdTxt + '</span>' +
-            '<span class="px-2 py-0.5 rounded bg-slate-950 border border-slate-800 text-indigo-300 font-semibold">QQQ FTD: ' + qqqFtdTxt + '</span>' +
             defWarn;
+        }
+
+        // Render dedicated S&P 500 (SPY) & NASDAQ 100 (QQQ) FTD + Distribution Day Signal Board
+        const ftdBoard = document.getElementById('ftd-dd-benchmark-board');
+        if (ftdBoard && m.qtLight) {
+          const ql = m.qtLight;
+          const sig = m.ftdExposureSignal || null;
+          const spx = ql.spxFtd || {};
+          const qqq = ql.qqqFtd || {};
+
+          const colorMap = {
+            green: 'border-emerald-500/50 bg-emerald-950/30 text-emerald-200',
+            yellow: 'border-amber-500/50 bg-amber-950/30 text-amber-200',
+            orange: 'border-orange-500/55 bg-orange-950/30 text-orange-200',
+            red: 'border-rose-500/55 bg-rose-950/30 text-rose-200'
+          };
+
+          const renderIdxCard = (title, sym, info) => {
+            const dd25 = info.dd25 || 0;
+            const dd15 = info.dd15 || 0;
+            const ch25 = info.churn25 || 0;
+            const ddCls = (dd25 >= 6 || dd15 >= 5)
+              ? 'bg-rose-500/20 text-rose-300 border-rose-500/45'
+              : (dd25 >= 4 || dd15 >= 3)
+                ? 'bg-amber-500/20 text-amber-300 border-amber-500/45'
+                : 'bg-emerald-500/20 text-emerald-300 border-emerald-500/45';
+            const ddTag = (dd25 >= 6 || dd15 >= 5) ? '🔴 過載減倉警戒' : ((dd25 >= 4 || dd15 >= 3) ? '🟡 偏高留意' : '🟢 健康安全');
+
+            const ftdSt = info.ftdStatus || 'NO_CORRECTION';
+            const ftdCls = (ftdSt === 'FTD_CONFIRMED' || ftdSt === 'NO_CORRECTION')
+              ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40'
+              : (ftdSt === 'RALLY_ATTEMPT' || ftdSt === 'FTD_VULNERABLE')
+                ? 'bg-amber-500/15 text-amber-300 border-amber-500/40'
+                : 'bg-rose-500/15 text-rose-300 border-rose-500/40';
+
+            const pxTxt = info.lastClose ? ('$' + Number(info.lastClose).toFixed(2) + ' (' + ((info.lastRetPct || 0) >= 0 ? '+' : '') + Number(info.lastRetPct || 0).toFixed(2) + '%)') : '';
+            const maPills =
+              '<span class="px-1.5 py-0.5 rounded text-[9px] font-bold ' + (info.above21 ? 'bg-emerald-500/15 text-emerald-300' : 'bg-rose-500/15 text-rose-300') + '">21E ' + (info.above21 ? '✓' : '✕') + '</span>' +
+              '<span class="px-1.5 py-0.5 rounded text-[9px] font-bold ' + (info.above50 ? 'bg-emerald-500/15 text-emerald-300' : 'bg-rose-500/15 text-rose-300') + '">50S ' + (info.above50 ? '✓' : '✕') + '</span>' +
+              '<span class="px-1.5 py-0.5 rounded text-[9px] font-bold ' + (info.above200 ? 'bg-emerald-500/15 text-emerald-300' : 'bg-rose-500/15 text-rose-300') + '">200S ' + (info.above200 ? '✓' : '✕') + '</span>';
+
+            const floorLine = info.ftdLow
+              ? '<div class="text-[10px] text-slate-300 tabular-nums mt-1">FTD 守位底線：<strong class="text-sky-300">$' + info.ftdLow + '</strong>' +
+                (info.distToFtdLowPct !== null && info.distToFtdLowPct !== undefined ? (' • 緩衝 <strong class="' + (info.distToFtdLowPct >= 0 ? 'text-emerald-300' : 'text-rose-400') + '">' + (info.distToFtdLowPct >= 0 ? '+' : '') + info.distToFtdLowPct + '%</strong>') : '') +
+                (info.postFtdDd3 ? ' • <span class="text-rose-300 font-bold">⚠️ FTD後3日內出貨 ' + info.postFtdDd3 + '次</span>' : '') +
+                '</div>'
+              : '<div class="text-[10px] text-slate-400 mt-1">距 90 日高位回撤：' + (info.drawdownFromPeakPct !== undefined ? info.drawdownFromPeakPct + '%' : '—') + ' • 規則：回調≥5%後 Day 4+ 放量 ≥+1.25% 觸發 FTD</div>';
+
+            const ddList = Array.isArray(info.ddList) ? info.ddList : [];
+            const ddPillsHtml = ddList.length > 0
+              ? ddList.map(d =>
+                  '<span class="px-1.5 py-0.5 rounded border text-[9px] font-mono tabular-nums ' + (d.isChurn ? 'bg-amber-950/60 border-amber-500/40 text-amber-200' : 'bg-rose-950/60 border-rose-500/35 text-rose-200') + '" title="' + (d.isChurn ? '放量滯漲 Churning' : '放量下跌派貨日') + ' • 仲有 ' + d.daysLeft + ' 個交易日自然過期">' +
+                    d.date + ' ' + (d.isChurn ? 'Churn' : (d.retPct + '%')) + ' <span class="text-slate-400">(' + d.daysLeft + 'd)</span>' +
+                  '</span>'
+                ).join('')
+              : '<span class="text-[10px] text-emerald-400">近 25 個交易日零有效派貨日</span>';
+
+            return (
+              '<div class="rounded-xl bg-slate-950/80 border border-slate-800/90 p-3 space-y-2">' +
+                '<div class="flex flex-wrap items-center justify-between gap-1.5">' +
+                  '<div class="flex items-center gap-2">' +
+                    '<span class="text-xs font-extrabold text-white">' + title + '</span>' +
+                    '<span class="text-[10px] font-mono text-sky-300 font-bold">' + sym + ' ' + pxTxt + '</span>' +
+                  '</div>' +
+                  '<div class="flex items-center gap-1">' + maPills + '</div>' +
+                '</div>' +
+                '<div class="p-2 rounded-lg border text-[11px] ' + ftdCls + '">' +
+                  '<div class="flex flex-wrap items-center justify-between gap-1">' +
+                    '<span class="font-extrabold">FTD 跟進日：' + (info.ftdLabel || '—') + '</span>' +
+                    (info.rallyDay ? '<span class="text-[10px] font-mono opacity-85">Rally Day ' + info.rallyDay + '</span>' : '') +
+                  '</div>' +
+                  floorLine +
+                '</div>' +
+                '<div class="space-y-1.5">' +
+                  '<div class="flex flex-wrap items-center justify-between gap-1 text-[11px]">' +
+                    '<span class="text-slate-300 font-bold">Distribution Days (派貨日)：' +
+                      '<strong class="text-white tabular-nums">25D ' + dd25 + ' 日</strong>' +
+                      ' <span class="text-slate-400 tabular-nums">(15D ' + dd15 + ' 日' + (ch25 ? ' • 滯漲 ' + ch25 : '') + ')</span>' +
+                    '</span>' +
+                    '<span class="px-1.5 py-0.5 rounded border text-[9px] font-extrabold ' + ddCls + '">' + ddTag + '</span>' +
+                  '</div>' +
+                  '<div class="flex flex-wrap gap-1 items-center">' + ddPillsHtml + '</div>' +
+                '</div>' +
+              '</div>'
+            );
+          };
+
+          const sigBanner = sig
+            ? '<div class="rounded-xl border px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs ' + (colorMap[sig.actionColor] || colorMap.yellow) + '">' +
+                '<div class="flex flex-wrap items-center gap-2">' +
+                  '<span class="px-2 py-0.5 rounded bg-slate-950/70 text-[10px] font-extrabold tracking-wide text-white">FTD / DD 進出開關</span>' +
+                  '<span class="font-extrabold">' + sig.actionBadge + '</span>' +
+                '</div>' +
+                '<div class="text-[11px] font-extrabold tabular-nums">建議總敞口：' + sig.suggestedExposureBand + '</div>' +
+              '</div>'
+            : '';
+
+          ftdBoard.innerHTML =
+            sigBanner +
+            '<div class="grid grid-cols-1 lg:grid-cols-2 gap-2.5">' +
+              renderIdxCard('S&P 500 基準指數', 'SPY', spx) +
+              renderIdxCard('NASDAQ 100 基準指數', 'QQQ', qqq) +
+            '</div>';
         }
 
         const b = m.breadth || {};

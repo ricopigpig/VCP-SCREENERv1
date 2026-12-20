@@ -199,6 +199,9 @@
 
     <!-- ==================== TAB 1: OVERVIEW & EQUITY CURVE ==================== -->
     <section id="tab-overview" class="tab-panel panel-animate space-y-6">
+      <!-- Live S&P 500 & NASDAQ 100 FTD / Distribution Day Exposure Signal Bar -->
+      <div id="benchmark-timing-bar" class="hidden glass-card rounded-2xl p-3.5 sm:px-5 border-sky-500/35 text-xs space-y-2"></div>
+
       <!-- Onboarding Empty Banner -->
       <div id="empty-onboarding-banner" class="hidden glass-card rounded-2xl p-5 border-emerald-500/40 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div class="space-y-1">
@@ -390,7 +393,9 @@
     </section>
 
     <!-- ==================== TAB 2: 1% VCP 落盤 ==================== -->
-    <section id="tab-entry" class="tab-panel hidden panel-animate">
+    <section id="tab-entry" class="tab-panel hidden panel-animate space-y-4">
+      <!-- Live Benchmark FTD / DD Pre-Trade Gate -->
+      <div id="ticket-benchmark-bar" class="hidden glass-card rounded-2xl p-3.5 sm:px-5 border-sky-500/35 text-xs"></div>
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <!-- Left 7 cols: Pro Order Ticket -->
         <div class="lg:col-span-7 glass-card rounded-2xl p-5 sm:p-6 space-y-5">
@@ -1100,6 +1105,7 @@ TSLA, 345.80
       });
 
       const DEFAULT_GITHUB_EOD_URL = 'https://raw.githubusercontent.com/ricopigpig/VCP-SCREENERv1/main/prices_eod.json';
+      const DEFAULT_SIGNALS_URL = 'https://raw.githubusercontent.com/ricopigpig/VCP-SCREENERv1/main/vcp_signals.json';
       const DEAD_DEFAULT_GAS = 'AKfycbz00mdn_3Z6EEKxnXpQztXkD1q10v5MuzQXY4b3t4GJQp9Tr4WRr_N1qjmBig2_VPkD';
       const getDefaultFeedConfig = () => ({
         provider: 'github_eod',
@@ -1109,6 +1115,7 @@ TSLA, 345.80
         githubEodUrl: DEFAULT_GITHUB_EOD_URL
       });
       let githubEodCache = { ts: 0, updatedAt: '', count: 0, prices: null };
+      let benchmarkMacroCache = null;
       let lastSyncMeta = (() => {
         try { return JSON.parse(localStorage.getItem(SYNC_META_KEY) || 'null'); } catch (e) { return null; }
       })();
@@ -1311,6 +1318,84 @@ TSLA, 345.80
           await loadGithubEodPrices(force);
         } catch (e) {}
         updateFreshnessBar();
+      }
+
+      function renderBenchmarkTimingBars(metrics = computePortfolioMetrics()) {
+        const ovBar = document.getElementById('benchmark-timing-bar');
+        const tkBar = document.getElementById('ticket-benchmark-bar');
+        if (!ovBar && !tkBar) return;
+        const m = benchmarkMacroCache;
+        if (!m || !m.qtLight) {
+          if (ovBar) ovBar.classList.add('hidden');
+          if (tkBar) tkBar.classList.add('hidden');
+          return;
+        }
+        const ql = m.qtLight;
+        const sig = m.ftdExposureSignal || {
+          actionColor: ql.light === 'GREEN' ? 'green' : (ql.light === 'RED' ? 'red' : 'yellow'),
+          actionBadge: ql.label || '大市監察',
+          suggestedExposureBand: (m.recommendedExposurePct || 40) + '% 上限',
+          suggestedExposurePct: m.recommendedExposurePct || 40,
+          summary: m.pmPortfolioDirective || ''
+        };
+        const spx = ql.spxFtd || {};
+        const qqq = ql.qqqFtd || {};
+        const curExpPct = metrics.grossExposurePct * 100;
+        const overCap = metrics.totalCapital > 0 && curExpPct > (sig.suggestedExposurePct + 5);
+        const clsMap = {
+          green: 'border-emerald-500/45 bg-emerald-500/10',
+          yellow: 'border-amber-500/45 bg-amber-500/10',
+          orange: 'border-orange-500/50 bg-orange-500/10',
+          red: 'border-rose-500/50 bg-rose-500/10'
+        };
+        const expAlert = overCap
+          ? `<span class="px-2 py-0.5 rounded-md bg-rose-500/20 text-rose-500 dark:text-rose-300 border border-rose-500/40 font-extrabold">⚠️ 你目前總敞口 ${curExpPct.toFixed(1)}% 高於大市建議上限 ${sig.suggestedExposurePct}%</span>`
+          : (metrics.totalCapital > 0 ? `<span class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-bold">✓ 目前敞口 ${curExpPct.toFixed(1)}% 合規 (建議 ${escHtml(sig.suggestedExposureBand)})</span>` : `<span class="font-bold text-slate-600 dark:text-slate-300">建議敞口：${escHtml(sig.suggestedExposureBand)}</span>`);
+
+        const html = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2 py-0.5 rounded-md bg-slate-900 text-sky-300 text-[10px] font-extrabold tracking-wide">SP500 &amp; NDX100 FTD / 派貨日開關</span>
+              <span class="font-extrabold text-slate-900 dark:text-white">${escHtml(sig.actionBadge)}</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 text-[11px] tabular-nums">${expAlert}</div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2 pt-1 text-[11px]">
+            <div class="px-3 py-2 rounded-xl bg-white/70 dark:bg-slate-950/75 border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+              <span><strong class="text-slate-900 dark:text-white">S&amp;P 500 (SPY)</strong> • ${escHtml(spx.ftdLabel || '—')}</span>
+              <span class="font-bold tabular-nums ${(ql.spxDd25 || 0) >= 6 ? 'text-rose-500 dark:text-rose-400' : (ql.spxDd25 || 0) >= 4 ? 'text-amber-600 dark:text-amber-300' : 'text-emerald-600 dark:text-emerald-400'}">派貨日 25D: ${ql.spxDd25 || 0} (15D: ${ql.spxDd15 || 0})</span>
+            </div>
+            <div class="px-3 py-2 rounded-xl bg-white/70 dark:bg-slate-950/75 border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+              <span><strong class="text-slate-900 dark:text-white">NASDAQ 100 (QQQ)</strong> • ${escHtml(qqq.ftdLabel || '—')}</span>
+              <span class="font-bold tabular-nums ${(ql.qqqDd25 || 0) >= 6 ? 'text-rose-500 dark:text-rose-400' : (ql.qqqDd25 || 0) >= 4 ? 'text-amber-600 dark:text-amber-300' : 'text-emerald-600 dark:text-emerald-400'}">派貨日 25D: ${ql.qqqDd25 || 0} (15D: ${ql.qqqDd15 || 0})</span>
+            </div>
+          </div>
+        `;
+        [ovBar, tkBar].forEach(el => {
+          if (!el) return;
+          el.className = `glass-card rounded-2xl p-3.5 sm:px-5 text-xs space-y-2 border ${clsMap[sig.actionColor] || clsMap.yellow}`;
+          el.innerHTML = html;
+        });
+      }
+
+      async function probeBenchmarkSignals() {
+        const targets = [];
+        if (window.location.hostname.endsWith('github.io') || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+          targets.push('./vcp_signals.json?t=' + Date.now());
+        }
+        targets.push(DEFAULT_SIGNALS_URL + '?t=' + Date.now());
+        for (let i = 0; i < targets.length; i++) {
+          try {
+            const res = await fetchWithTimeout(targets[i], { cache: 'no-store' }, 8000);
+            if (!res.ok) continue;
+            const data = await res.json();
+            if (data && data.macro && data.macro.qtLight) {
+              benchmarkMacroCache = data.macro;
+              renderBenchmarkTimingBars();
+              return;
+            }
+          } catch (e) {}
+        }
       }
 
       function saveFeedConfig() {
@@ -2184,6 +2269,7 @@ TSLA, 345.80
         renderOverview(metrics);
         renderHoldings(metrics);
         renderTradeLog(metrics);
+        renderBenchmarkTimingBars(metrics);
         if (activeTab === 'analytics') renderAnalytics(metrics);
         if (activeTab === 'entry') updatePositionCalculator();
       }
@@ -3298,6 +3384,7 @@ TSLA, 345.80
         refreshAll();
         applyUrlHandoff();
         probeFeedFreshness(false);
+        probeBenchmarkSignals();
         setInterval(updateFreshnessBar, 60000);
       });
     })();
