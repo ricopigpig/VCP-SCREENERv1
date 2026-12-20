@@ -689,7 +689,12 @@
           const maPills =
             '<span class="px-1.5 py-0.5 rounded text-[9px] font-bold ' + (info.above21 ? 'bg-emerald-500/15 text-emerald-300' : 'bg-rose-500/15 text-rose-300') + '">21E ' + (info.above21 ? '✓' : '✕') + '</span>' +
             '<span class="px-1.5 py-0.5 rounded text-[9px] font-bold ' + (info.above50 ? 'bg-emerald-500/15 text-emerald-300' : 'bg-rose-500/15 text-rose-300') + '">50S ' + (info.above50 ? '✓' : '✕') + '</span>' +
-            '<span class="px-1.5 py-0.5 rounded text-[9px] font-bold ' + (info.above200 ? 'bg-emerald-500/15 text-emerald-300' : 'bg-rose-500/15 text-rose-300') + '">200S ' + (info.above200 ? '✓' : '✕') + '</span>';
+            '<span class="px-1.5 py-0.5 rounded text-[9px] font-bold ' + (info.above200 ? 'bg-emerald-500/15 text-emerald-300' : 'bg-rose-500/15 text-rose-300') + '">200S ' + (info.above200 ? '✓' : '✕') + '</span>' +
+            (info.deathCross ? '<span class="px-1.5 py-0.5 rounded bg-rose-500/25 text-rose-200 border border-rose-500/50 text-[9px] font-extrabold">💀 死亡交叉</span>'
+              : info.imminentDeathCross ? '<span class="px-1.5 py-0.5 rounded bg-amber-500/25 text-amber-200 border border-amber-500/50 text-[9px] font-extrabold">⚠️ 瀕臨死叉</span>'
+              : info.goldenCrossRecent ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/25 text-emerald-200 border border-emerald-500/50 text-[9px] font-extrabold">✨ 黃金交叉</span>'
+              : (info.ma50Vs200Pct !== null && info.ma50Vs200Pct !== undefined ? '<span class="px-1.5 py-0.5 rounded bg-slate-800 text-emerald-300 text-[9px] font-bold">50>200 +' + info.ma50Vs200Pct + '%</span>' : '')) +
+            (info.ema10Below21 ? '<span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-200 border border-amber-500/40 text-[9px] font-extrabold">📉 10/21死叉</span>' : '');
 
           const ddList = Array.isArray(info.ddList) ? info.ddList : [];
           const ddPillsHtml = ddList.length > 0
@@ -714,13 +719,34 @@
         };
 
         const sigBanner = sig
-          ? '<div class="rounded-xl border px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs ' + (colorMap[sig.actionColor] || colorMap.yellow) + '">' +
-              '<div class="font-extrabold">' + esc(sig.actionBadge) + '</div>' +
-              '<div class="text-[11px] font-extrabold tabular-nums">建議敞口：' + esc(sig.suggestedExposureBand) + '</div>' +
+          ? '<div class="rounded-xl border px-3.5 py-2.5 space-y-1.5 text-xs ' + (colorMap[sig.actionColor] || colorMap.yellow) + '">' +
+              '<div class="flex flex-wrap items-center justify-between gap-2">' +
+                '<div class="font-extrabold">' + esc(sig.actionBadge) + '</div>' +
+                '<div class="text-[11px] font-extrabold tabular-nums">建議敞口：' + esc(sig.suggestedExposureBand) + '</div>' +
+              '</div>' +
+              (sig.summary ? '<div class="text-[11px] leading-relaxed font-semibold text-slate-100/95">⚠️ ' + esc(sig.summary) + '</div>' : '') +
             '</div>'
           : '';
 
-        ftdBoard.innerHTML = sigBanner +
+        const taAlerts = Array.isArray(m.taAlerts) ? m.taAlerts : [];
+        const taAlertsHtml = taAlerts.length > 0
+          ? '<div id="macro-ta-alerts" class="rounded-xl bg-slate-950/85 border border-slate-800 px-3 py-2 space-y-1.5">' +
+              '<div class="text-[10px] font-extrabold text-amber-300 tracking-wide">🚨 技術面與大市重點警戒（含死亡交叉 / 均線 / 市寬背離）</div>' +
+              '<div class="flex flex-col gap-1">' +
+                taAlerts.map(a => {
+                  const aCls = a.level === 'critical' ? 'bg-rose-950/60 border-rose-500/45 text-rose-200'
+                    : a.level === 'bull' ? 'bg-emerald-950/50 border-emerald-500/40 text-emerald-200'
+                    : 'bg-amber-950/45 border-amber-500/35 text-amber-100';
+                  return '<div class="px-2.5 py-1.5 rounded-lg border text-[11px] flex flex-wrap items-center gap-1.5 ' + aCls + '">' +
+                    '<span class="font-extrabold shrink-0">' + esc(a.tag) + '</span>' +
+                    '<span class="opacity-95">' + esc(a.text) + '</span>' +
+                  '</div>';
+                }).join('') +
+              '</div>' +
+            '</div>'
+          : '';
+
+        ftdBoard.innerHTML = sigBanner + taAlertsHtml +
           '<div class="grid grid-cols-1 lg:grid-cols-2 gap-2.5">' +
             renderIdxCard('S&P 500', 'SPY', spx) +
             renderIdxCard('NASDAQ 100', 'QQQ', qqq) +
@@ -866,8 +892,14 @@
         tbody.innerHTML = filtered.map(s => {
           const tvUrl = 'https://www.tradingview.com/chart/?symbol=' + encodeURIComponent(s.ticker);
           const dashHref = dashUrl + (dashUrl.includes('?') ? '&' : '?') + 'side=SHORT&ticker=' + encodeURIComponent(s.ticker) + '&entry=' + encodeURIComponent(s.shortEntry) + '&stop=' + encodeURIComponent(s.shortStop) + '&setup=Short%20Breakdown';
+          const vRecS = (validatorDb.stocks && validatorDb.stocks[s.ticker]) || null;
+          const sDeathCross = vRecS && vRecS.s50 && vRecS.s200 && vRecS.s50 < vRecS.s200;
+          const sShortCross = vRecS && vRecS.e10 && vRecS.e21 && vRecS.e10 < vRecS.e21;
           return '<tr class="hover:bg-rose-950/20 whitespace-nowrap">' +
-            '<td class="py-2.5 px-3"><a href="' + tvUrl + '" target="_blank" rel="noopener noreferrer" class="font-extrabold text-white hover:text-rose-400 text-sm">' + esc(s.ticker) + '</a><div class="text-[10px] text-slate-400">' + esc(s.sector || '') + ' • Vol ' + s.avgVol50M + 'M</div></td>' +
+            '<td class="py-2.5 px-3"><div class="flex items-center gap-1.5"><a href="' + tvUrl + '" target="_blank" rel="noopener noreferrer" class="font-extrabold text-white hover:text-rose-400 text-sm">' + esc(s.ticker) + '</a>' +
+              (sDeathCross ? '<span class="px-1.5 py-0.2 rounded bg-rose-500/25 text-rose-200 border border-rose-500/45 text-[9px] font-extrabold" title="50SMA < 200SMA 空頭確認">💀 死亡交叉</span>' : '') +
+              (sShortCross ? '<span class="px-1 py-0.2 rounded bg-amber-500/20 text-amber-200 text-[9px] font-bold">📉10/21死叉</span>' : '') +
+            '</div><div class="text-[10px] text-slate-400">' + esc(s.sector || '') + ' • Vol ' + s.avgVol50M + 'M</div></td>' +
             '<td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 font-bold text-[10px]">' + esc(s.setupName) + '</span><div class="text-[10px] text-slate-400 mt-0.5">Score ' + s.shortScore + '/100</div></td>' +
             '<td class="py-2.5 px-3 text-right tabular-nums"><div class="text-white font-bold">$' + Number(s.shortEntry).toFixed(2) + '</div><div class="text-[10px] text-rose-400">SL $' + Number(s.shortStop).toFixed(2) + '</div></td>' +
             '<td class="py-2.5 px-3 text-right tabular-nums"><div class="text-amber-300 font-bold">+' + s.stopDistPct + '%</div><div class="text-[10px] text-emerald-300">' + s.rewardRisk + 'R</div></td>' +
@@ -979,6 +1011,12 @@
             ? (c.ticker + ' | RS ' + (c.rsRating || '-') + ' | B1 $' + pyr.b1Low + '-$' + pyr.b1High + ' | B2 $' + pyr.b2Low + '-$' + pyr.b2High + ' | B3 $' + pyr.b3Low + '-$' + pyr.b3High + ' | Stop $' + smartStop)
             : (c.ticker + ' | Pivot $' + c.pivotPrice + ' | Stop $' + smartStop);
 
+          const vRecL = (validatorDb.stocks && validatorDb.stocks[c.ticker]) || null;
+          const lDeathCross = vRecL && vRecL.s50 && vRecL.s200 && vRecL.s50 < vRecL.s200;
+          const lEmaCross = vRecL && vRecL.e10 && vRecL.e21 && vRecL.e10 < vRecL.e21;
+          const lExtended = Boolean(c.extendedFlag) || (c.distEma21Pct !== undefined && c.distEma21Pct >= 14) || ((c.ema10AdrMult || 0) >= 2.8);
+          const lDistHeavy = (c.distDays10d || 0) >= 3;
+
           const summaryRow =
             '<tr class="stock-main-row hover:bg-slate-900/65 transition cursor-pointer whitespace-nowrap" data-toggle-sym="' + esc(c.ticker) + '">' +
               '<td class="py-2.5 px-3">' +
@@ -986,6 +1024,10 @@
                   '<span class="font-extrabold text-white text-sm">' + esc(c.ticker) + '</span>' +
                   '<span class="px-1.5 py-0.2 rounded text-[9px] font-extrabold ' + ((c.rsRating || 0) >= 90 ? 'bg-amber-500/20 text-amber-300' : 'bg-emerald-500/15 text-emerald-300') + '">RS ' + (c.rsRating || '—') + '</span>' +
                   (c.eodVolBreakout ? '<span class="px-1 rounded bg-emerald-500/25 text-emerald-200 text-[9px] font-extrabold" title="已觸發尾市放量突破 Vol≥1.15x & CR≥50%">🔥放量</span>' : '') +
+                  (lDeathCross ? '<span class="px-1 rounded bg-rose-500/30 text-rose-200 text-[9px] font-extrabold" title="50SMA < 200SMA 死亡交叉">💀死叉</span>' : '') +
+                  (lEmaCross ? '<span class="px-1 rounded bg-amber-500/25 text-amber-200 text-[9px] font-bold" title="10EMA < 21EMA 短線死叉">📉10/21死叉</span>' : '') +
+                  (lExtended ? '<span class="px-1 rounded bg-amber-500/25 text-amber-200 text-[9px] font-bold" title="高於21EMA +' + (c.distEma21Pct || '') + '%，慎防追高">🔥乖離大</span>' : '') +
+                  (lDistHeavy ? '<span class="px-1 rounded bg-rose-500/20 text-rose-300 text-[9px] font-bold" title="近10日出現 ' + c.distDays10d + ' 個放量下跌日">⚠️派貨×' + c.distDays10d + '</span>' : '') +
                   (c.earningsSafe === false ? '<span class="px-1 rounded bg-rose-500/25 text-rose-300 text-[9px] font-bold" title="14日內業績">⚠️業績</span>' : '') +
                 '</div>' +
                 '<div class="text-[10px] text-slate-400 mt-0.5">' + quadDot + ' ' + esc(normalizeSectorName(c.sector)) + (c.marketCapB ? ' • $' + c.marketCapB + 'B' : '') + '</div>' +
@@ -1096,6 +1138,7 @@
             if (d && d.stocks && typeof d.stocks === 'object') {
               validatorDb = d;
               if (badge) badge.textContent = '已載入 ' + (d.count || Object.keys(d.stocks).length).toLocaleString() + ' 隻流動美股 • 截至 ' + (d.updatedAt || '');
+              if (screenerData) { renderLongTable(); renderShortTable(); }
               return true;
             }
           } catch (e) {}
@@ -1125,7 +1168,7 @@
         }
 
         const price = dbRec ? dbRec.p : (cand ? cand.price : shortCand.price);
-        const e20 = dbRec ? dbRec.e20 : null, s50 = dbRec ? dbRec.s50 : null, s200 = dbRec ? dbRec.s200 : null;
+        const e10 = dbRec ? dbRec.e10 : null, e20 = dbRec ? dbRec.e20 : null, e21 = dbRec ? dbRec.e21 : null, s50 = dbRec ? dbRec.s50 : null, s200 = dbRec ? dbRec.s200 : null;
         const h52 = dbRec ? dbRec.h52 : (cand ? cand.pctFromHigh : shortCand.pctFromHigh);
         const adr = dbRec ? dbRec.adr : (cand ? cand.adrPct : 0);
         const vm = dbRec ? dbRec.vm : (cand ? (cand.volMult50 || 0) : 0);
@@ -1195,6 +1238,58 @@
           { n: 'M.E.T.A. + RS', ok: Boolean(pMeta), w: pMeta ? '✅ 通過' : ('❌ 缺：' + [!above50 ? '<50S' : '', (rs < 85 && !(r3h && slp20 >= 3)) ? ('RS ' + rs + '<85') : '', !ra ? 'RS<20MA' : '', '未見回調/突破'].filter(Boolean).join('、')) }
         ];
 
+        // Build crisp Technical Analysis Alerts (Death Cross, Short EMA Dead Cross, MA Breaches, Extension, Distribution)
+        const stockTaAlerts = [];
+        if (s50 && s200) {
+          const maGap = ((s50 / s200) - 1) * 100;
+          if (s50 < s200) {
+            stockTaAlerts.push({ level: 'critical', tag: '💀 死亡交叉 (Death Cross)', text: '50SMA ($' + s50 + ') 低於 200SMA ($' + s200 + ')，中長線進入空頭結構，嚴禁抄底接飛刀！' });
+          } else if (maGap <= 2.5 && price < s50) {
+            stockTaAlerts.push({ level: 'warning', tag: '⚠️ 瀕臨死亡交叉', text: '50SMA ($' + s50 + ') 僅高於 200SMA ($' + s200 + ') +' + maGap.toFixed(1) + '% 且股價失守 50MA，隨時形成死亡交叉！' });
+          }
+        }
+        if (e10 && e21 && e10 < e21) {
+          stockTaAlerts.push({ level: 'warning', tag: '📉 10/21 EMA 短線死叉', text: '10EMA ($' + e10 + ') < 21EMA ($' + e21 + ')，短線動能轉弱，未見收復前忌急於加碼。' });
+        }
+        if (e20 && s50 && e20 < s50) {
+          stockTaAlerts.push({ level: 'warning', tag: '📉 20E < 50S 中期死叉', text: '20EMA ($' + e20 + ') 跌穿 50SMA ($' + s50 + ')，上方 50MA 轉為主要阻力位。' });
+        }
+        if (s200 && price < s200) {
+          stockTaAlerts.push({ level: 'critical', tag: '🚨 跌穿 200MA 牛熊線', text: '現價 $' + price + ' 處於 200SMA ($' + s200 + ') 下方，屬機構減持區間。' });
+        } else if (s50 && price < s50) {
+          stockTaAlerts.push({ level: 'warning', tag: '⚠️ 跌穿 50MA 生命線', text: '現價 $' + price + ' 低於 50SMA ($' + s50 + ')，待重新放量站上 50MA 再作考慮。' });
+        }
+        if (e20 && price > e20) {
+          const ext20 = ((price / e20) - 1) * 100;
+          const extLimit = Math.max(12, (adr || 3) * 2.5);
+          if (ext20 > extLimit) {
+            stockTaAlerts.push({ level: 'warning', tag: '🔥 超買乖離過大 (+' + ext20.toFixed(1) + '%)', text: '現價高於 20EMA ($' + e20 + ') 達 +' + ext20.toFixed(1) + '%，切忌高位追入，等回調 10/20EMA 再分批買入！' });
+          }
+        }
+        if (ud && ud < 0.8) {
+          stockTaAlerts.push({ level: 'warning', tag: '📉 機構派貨跡象 (U/D ' + ud + 'x)', text: '近 50 日下跌成交量明顯高於上升日，顯示主力資金正在派發。' });
+        }
+        if (slp > 8.0) {
+          stockTaAlerts.push({ level: 'warning', tag: '⚠️ 結構止蝕偏闊 (-' + slp + '%)', text: '結構止蝕超過 8% 警線，建議改用 1.8×ADR 止蝕 $' + asl + ' (-' + aslp + '%) 並按 1% 風險等比縮倉。' });
+        }
+        if (e10 && e21 && s50 && s200 && price > e10 && e10 > e21 && e21 > s50 && s50 > s200) {
+          stockTaAlerts.push({ level: 'bull', tag: '✅ 多頭均線完美排列', text: '股價 > 10E ($' + e10 + ') > 21E ($' + e21 + ') > 50S ($' + s50 + ') > 200S ($' + s200 + ')，技術趨勢健康！' });
+        }
+
+        const stockTaHtml = stockTaAlerts.length > 0
+          ? '<div class="rounded-2xl p-3 bg-slate-950/85 border border-slate-800 space-y-1.5">' +
+              '<div class="text-[10px] font-extrabold text-amber-300 tracking-wide">⚡ 技術分析警報（死亡交叉 / 均線結構 / 乖離 / 派貨）</div>' +
+              '<div class="space-y-1">' +
+                stockTaAlerts.map(a => {
+                  const cls = a.level === 'critical' ? 'bg-rose-950/65 border-rose-500/45 text-rose-200'
+                    : a.level === 'bull' ? 'bg-emerald-950/50 border-emerald-500/40 text-emerald-200'
+                    : 'bg-amber-950/45 border-amber-500/35 text-amber-100';
+                  return '<div class="px-2.5 py-1.5 rounded-lg border text-[11px] flex flex-wrap items-center gap-1.5 ' + cls + '"><strong class="shrink-0">' + esc(a.tag) + '</strong><span>' + esc(a.text) + '</span></div>';
+                }).join('') +
+              '</div>' +
+            '</div>'
+          : '';
+
         const dashUrl = getDashUrl();
         const adrHref = dashUrl + (dashUrl.includes('?') ? '&' : '?') + 'side=LONG&ticker=' + encodeURIComponent(sym) + '&entry=' + encodeURIComponent(piv) + '&stop=' + encodeURIComponent(smartStop) + '&setup=' + encodeURIComponent((cand && cand.patternName) || 'M.E.T.A. Pullback');
         const tvHref = 'https://www.tradingview.com/chart/?symbol=' + encodeURIComponent(sym);
@@ -1212,6 +1307,7 @@
                 '<a href="' + tvHref + '" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-300 font-bold text-xs">📈 TV ↗</a>' +
               '</div>' +
             '</div>' +
+            stockTaHtml +
             '<div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">' +
               '<div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800"><div class="text-[10px] text-slate-400">現價 / 均線</div><div class="font-extrabold text-white mt-0.5">$' + price + ' <span class="text-[10px] text-slate-400">(距高 ' + h52 + '%)</span></div><div class="text-[10px] text-slate-400 mt-0.5">20E $' + (e20 || '—') + ' • 50S $' + (s50 || '—') + ' • 200S $' + (s200 || '—') + '</div></div>' +
               '<div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800"><div class="text-[10px] text-slate-400">相對強度 RS</div><div class="font-extrabold text-amber-300 mt-0.5">RS ' + rs + ' <span class="text-[10px] ' + (slp20 >= 0 ? 'text-emerald-400' : 'text-rose-400') + '">(20D ' + (slp20 >= 0 ? '+' : '') + slp20 + '%)</span></div><div class="text-[10px] text-sky-300 mt-0.5">3M vsSPX ' + (vsS >= 0 ? '+' : '') + vsS + '% • SOXX ' + (vsX >= 0 ? '+' : '') + vsX + '%</div></div>' +

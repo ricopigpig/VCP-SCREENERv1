@@ -307,10 +307,10 @@ def fetch_fred_series(series_id, max_points=60):
         "Referer": "https://fred.stlouisfed.org/"
     }
     cosd = (datetime.now(timezone.utc) - timedelta(days=200)).strftime("%Y-%m-%d")
-    for attempt in range(3):
+    for attempt in range(2):
         try:
             url = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series_id}&cosd={cosd}"
-            raw = http_get_text(url, headers=headers, timeout=18)
+            raw = http_get_text(url, headers=headers, timeout=16)
             lines = [ln.strip() for ln in raw.splitlines() if "," in ln and not ln.startswith("DATE") and not ln.startswith("observation_date")]
             valid = []
             for ln in lines[-(max_points * 2):]:
@@ -386,7 +386,16 @@ def analyze_index_distribution_and_ftd(idx_df):
         "ftdLow": None,
         "distToFtdLowPct": None,
         "postFtdDd3": 0,
-        "postFtdDd": 0
+        "postFtdDd": 0,
+        "ema10": None,
+        "ema10Below21": False,
+        "deathCross": False,
+        "imminentDeathCross": False,
+        "goldenCrossRecent": False,
+        "maCrossDate": None,
+        "ma50Vs200Pct": None,
+        "extAbove50Pct": None,
+        "taSignals": []
     }
     if idx_df is None or idx_df.empty:
         return res
@@ -399,6 +408,7 @@ def analyze_index_distribution_and_ftd(idx_df):
         if len(al) < 60:
             return res
 
+        al["ema10"] = al["c"].ewm(span=10, adjust=False).mean()
         al["ema21"] = al["c"].ewm(span=21, adjust=False).mean()
         al["sma50"] = al["c"].rolling(50).mean()
         al["sma200"] = al["c"].rolling(200).mean()
@@ -409,14 +419,57 @@ def analyze_index_distribution_and_ftd(idx_df):
         last_c = float(al["c"].iloc[-1])
         res["lastClose"] = round(last_c, 2)
         res["lastRetPct"] = round(safe_float(al["ret"].iloc[-1], 0.0) * 100.0, 2)
+        res["ema10"] = round(float(al["ema10"].iloc[-1]), 2)
         res["ema21"] = round(float(al["ema21"].iloc[-1]), 2)
         res["sma50"] = round(float(al["sma50"].iloc[-1]), 2)
         res["above21"] = bool(last_c > al["ema21"].iloc[-1])
         res["above50"] = bool(last_c > al["sma50"].iloc[-1])
         res["sma50Up"] = bool(al["sma50"].iloc[-1] > al["sma50"].iloc[-6])
+        res["ema10Below21"] = bool(al["ema10"].iloc[-1] < al["ema21"].iloc[-1])
+        res["extAbove50Pct"] = round(((last_c / float(al["sma50"].iloc[-1])) - 1.0) * 100.0, 2) if float(al["sma50"].iloc[-1]) > 0 else None
+
+        ta_sigs = []
         if pd.notna(al["sma200"].iloc[-1]):
-            res["sma200"] = round(float(al["sma200"].iloc[-1]), 2)
-            res["above200"] = bool(last_c > al["sma200"].iloc[-1])
+            s50_now = float(al["sma50"].iloc[-1])
+            s200_now = float(al["sma200"].iloc[-1])
+            res["sma200"] = round(s200_now, 2)
+            res["above200"] = bool(last_c > s200_now)
+            ma_gap_pct = round(((s50_now / s200_now) - 1.0) * 100.0, 2) if s200_now > 0 else 0.0
+            res["ma50Vs200Pct"] = ma_gap_pct
+            res["deathCross"] = bool(s50_now < s200_now)
+            res["imminentDeathCross"] = bool((not res["deathCross"]) and (ma_gap_pct <= 2.0) and (not res["sma50Up"]))
+
+            # Detect exact recent Death Cross / Golden Cross date in last 40 trading days
+            valid_ma = al[["sma50", "sma200"]].dropna().tail(45)
+            for k in range(len(valid_ma) - 1, 0, -1):
+                p50, p200 = float(valid_ma["sma50"].iloc[k - 1]), float(valid_ma["sma200"].iloc[k - 1])
+                c50, c200 = float(valid_ma["sma50"].iloc[k]), float(valid_ma["sma200"].iloc[k])
+                if res["deathCross"] and p50 >= p200 and c50 < c200:
+                    res["maCrossDate"] = pd.to_datetime(valid_ma.index[k]).strftime("%Y-%m-%d")
+                    break
+                if (not res["deathCross"]) and p50 <= p200 and c50 > c200:
+                    res["maCrossDate"] = pd.to_datetime(valid_ma.index[k]).strftime("%Y-%m-%d")
+                    if (len(valid_ma) - 1 - k) <= 15:
+                        res["goldenCrossRecent"] = True
+                    break
+
+            if res["deathCross"]:
+                dt_note = f"（{res['maCrossDate']} 觸發）" if res["maCrossDate"] else ""
+                ta_sigs.append({"level": "critical", "tag": "💀 死亡交叉", "text": f"50MA (${res['sma50']}) < 200MA (${res['sma200']}){dt_note}，中長線進入空頭結構！"})
+            elif res["imminentDeathCross"]:
+                ta_sigs.append({"level": "warning", "tag": "⚠️ 瀕臨死亡交叉", "text": f"50MA 向下逼近 200MA（僅距 +{ma_gap_pct}%），一旦跌穿將形成死亡交叉！"})
+            elif res["goldenCrossRecent"]:
+                ta_sigs.append({"level": "bull", "tag": "✨ 黃金交叉", "text": f"50MA 於 {res['maCrossDate']} 上穿 200MA，中長線轉強確認！"})
+            if not res["above200"]:
+                ta_sigs.append({"level": "critical", "tag": "🚨 跌穿 200MA", "text": f"收盤 ${res['lastClose']} 低於 200MA (${res['sma200']}) 長期牛熊線！"})
+
+        if not res["above50"]:
+            ta_sigs.append({"level": "warning", "tag": "⚠️ 跌穿 50MA", "text": f"收盤 ${res['lastClose']} 低於 50MA (${res['sma50']}) 機構生命線"})
+        if res["ema10Below21"]:
+            ta_sigs.append({"level": "warning", "tag": "📉 10/21E 短線死叉", "text": f"10EMA (${res['ema10']}) < 21EMA (${res['ema21']})，短線動能轉弱"})
+        elif res["extAbove50Pct"] is not None and res["extAbove50Pct"] >= 7.0:
+            ta_sigs.append({"level": "warning", "tag": "🔥 乖離偏大", "text": f"現價高於 50MA +{res['extAbove50Pct']}%，短線慎防獲利回吐"})
+        res["taSignals"] = ta_sigs
 
         # Rolling Distribution Days (close <= -0.2% & vol > prev_vol, expire after 25 trading days or +5% rally above DD close)
         n = len(al)
@@ -1012,6 +1065,62 @@ def build_macro_and_breadth_report(breadth_stats, etf_rotation, env_stats=None):
         exp_cap = max(exp_cap, 85)
     directive = f"{ftd_badge} — {ftd_summary}"
 
+    # Curated Market-Wide Technical Analysis & Risk Alerts (consolidated: max 1 crisp line per index + key macro warnings!)
+    macro_ta_alerts = []
+    for short_lbl, idx_sym, idx_info in [("NASDAQ 100", "QQQ", qqq_idx_info), ("S&P 500", "SPY", spx_idx_info)]:
+        sigs = idx_info.get("taSignals", [])
+        if not sigs:
+            continue
+        top_level = "critical" if any(s["level"] == "critical" for s in sigs) else ("warning" if any(s["level"] == "warning" for s in sigs) else "bull")
+        primary_tag = f"{short_lbl} {sigs[0]['tag']}"
+        parts = []
+        if idx_info.get("deathCross"):
+            dt_note = f"（{idx_info['maCrossDate']} 觸發）" if idx_info.get("maCrossDate") else ""
+            parts.append(f"50MA (${idx_info['sma50']}) < 200MA (${idx_info['sma200']}){dt_note}")
+        elif idx_info.get("imminentDeathCross"):
+            parts.append(f"50MA 向下逼近 200MA（僅距 +{idx_info['ma50Vs200Pct']}%）")
+        elif idx_info.get("goldenCrossRecent"):
+            parts.append(f"50MA 於 {idx_info['maCrossDate']} 上穿 200MA")
+        if not idx_info.get("above200") and not idx_info.get("above50"):
+            parts.append(f"收盤 ${idx_info['lastClose']} 失守 50/200MA")
+        elif not idx_info.get("above200"):
+            parts.append(f"收盤失守 200MA (${idx_info['sma200']})")
+        elif not idx_info.get("above50"):
+            parts.append(f"收盤失守 50MA (${idx_info['sma50']})")
+        if idx_info.get("ema10Below21"):
+            parts.append("10/21E 短線死叉")
+        elif idx_info.get("extAbove50Pct") is not None and idx_info["extAbove50Pct"] >= 7.0:
+            parts.append(f"高於 50MA +{idx_info['extAbove50Pct']}% 乖離偏大")
+        macro_ta_alerts.append({
+            "level": top_level,
+            "tag": primary_tag,
+            "text": f"{idx_sym}：" + " • ".join(parts)
+        })
+    if (spx_idx_info.get("above50") or qqq_idx_info.get("above50")) and (spx50_cur < 50.0 or ndx50_cur < 50.0):
+        macro_ta_alerts.append({
+            "level": "warning",
+            "tag": "⚠️ 指數市寬背離",
+            "text": f"大市指數站上 50MA，但僅 {spx50_cur}% SPX / {ndx50_cur}% NDX 成分股高於 50MA，屬權重股拉升，切忌盲目滿倉！"
+        })
+    if len(defensive_leading) >= 2:
+        macro_ta_alerts.append({
+            "level": "warning",
+            "tag": "🛡️ 防禦板塊領跑",
+            "text": f"{' / '.join(defensive_leading)} 處於 Leading 強勢象限，資金有避險跡象，進攻股宜嚴守止蝕並逢高鎖利！"
+        })
+    if vix_term_ratio is not None and vix_term_ratio >= 1.0:
+        macro_ta_alerts.append({
+            "level": "critical",
+            "tag": "🚨 VIX 倒掛警戒",
+            "text": f"VIX / VIX3M = {vix_term_ratio}（≥1.0 逆價差），短期恐慌升溫，嚴禁追高！"
+        })
+    if ccc_oas is not None and ccc_oas > 8.0:
+        macro_ta_alerts.append({
+            "level": "warning",
+            "tag": "⚠️ 垃圾債信用偏緊",
+            "text": f"FRED CCC 違約息差達 {ccc_oas}%（>8.0% 警線），高槓桿/弱基本面股風險高，只揀強現金流龍頭！"
+        })
+
     return {
         "healthScore": health_score,
         "regime": regime,
@@ -1020,6 +1129,7 @@ def build_macro_and_breadth_report(breadth_stats, etf_rotation, env_stats=None):
         "recommendedSizing": sizing,
         "pmPortfolioDirective": directive,
         "ftdExposureSignal": ftd_exposure_signal,
+        "taAlerts": macro_ta_alerts,
         "spyAbove50": spy50,
         "spyAbove200": spy200,
         "qqqAbove50": qqq50,

@@ -15,20 +15,42 @@
       "suggestedExposurePct": 45,
       "summary": "雙指數已見 FTD（SPY 守位 $702.57 / QQQ 守位 $627.83）可分批試探龍頭，但 25D 派貨日偏高（SPX 7 日 / QQQ 4 日），必須壓住倉位 ≤45% 等舊派貨日滾動過期先加倉！"
     },
+    "taAlerts": [
+      {
+        "level": "critical",
+        "tag": "NASDAQ 100 💀 死亡交叉",
+        "text": "QQQ：50MA ($678.13) < 200MA ($686.35)（2026-12-15 觸發） • 收盤 $677.9 失守 50/200MA • 10/21E 短線死叉"
+      },
+      {
+        "level": "critical",
+        "tag": "S&P 500 ⚠️ 瀕臨死亡交叉",
+        "text": "SPY：50MA 向下逼近 200MA（僅距 +1.11%） • 收盤 $727.39 失守 50/200MA • 10/21E 短線死叉"
+      },
+      {
+        "level": "warning",
+        "tag": "🛡️ 防禦板塊領跑",
+        "text": "XLP / XLV / XLU 處於 Leading 強勢象限，資金有避險跡象，進攻股宜嚴守止蝕並逢高鎖利！"
+      },
+      {
+        "level": "warning",
+        "tag": "⚠️ 垃圾債信用偏緊",
+        "text": "FRED CCC 違約息差達 13.54%（>8.0% 警線），高槓桿/弱基本面股風險高，只揀強現金流龍頭！"
+      }
+    ],
     "spyAbove50": false,
     "spyAbove200": false,
     "qqqAbove50": false,
     "vix": 17.39,
     "vix3m": 20.29,
     "vixTermRatio": 0.857,
-    "hyOas": null,
-    "hyOasChange": null,
+    "hyOas": 3.71,
+    "hyOasChange": -0.05,
     "hygIefSpread20d": -0.42,
     "aaaOas": 0.48,
     "bbbOas": 1.25,
     "cccOas": 13.54,
     "cccAaaSpread": 13.06,
-    "fredDate": null,
+    "fredDate": "2026-12-17",
     "fearGreedScore": 40.4,
     "fearGreedRating": "Fear",
     "rspSpyRatio": 0.2956,
@@ -122,7 +144,37 @@
         "ftdLow": 702.57,
         "distToFtdLowPct": 3.53,
         "postFtdDd3": 0,
-        "postFtdDd": 0
+        "postFtdDd": 0,
+        "ema10": 711.56,
+        "ema10Below21": true,
+        "deathCross": false,
+        "imminentDeathCross": true,
+        "goldenCrossRecent": false,
+        "maCrossDate": null,
+        "ma50Vs200Pct": 1.11,
+        "extAbove50Pct": -1.66,
+        "taSignals": [
+          {
+            "level": "warning",
+            "tag": "⚠️ 瀕臨死亡交叉",
+            "text": "50MA 向下逼近 200MA（僅距 +1.11%），一旦跌穿將形成死亡交叉！"
+          },
+          {
+            "level": "critical",
+            "tag": "🚨 跌穿 200MA",
+            "text": "收盤 $727.39 低於 200MA ($731.55) 長期牛熊線！"
+          },
+          {
+            "level": "warning",
+            "tag": "⚠️ 跌穿 50MA",
+            "text": "收盤 $727.39 低於 50MA ($739.63) 機構生命線"
+          },
+          {
+            "level": "warning",
+            "tag": "📉 10/21E 短線死叉",
+            "text": "10EMA ($711.56) < 21EMA ($718.12)，短線動能轉弱"
+          }
+        ]
       },
       "qqqFtd": {
         "lastClose": 677.9,
@@ -173,7 +225,37 @@
         "ftdLow": 627.83,
         "distToFtdLowPct": 7.98,
         "postFtdDd3": 0,
-        "postFtdDd": 0
+        "postFtdDd": 0,
+        "ema10": 652.05,
+        "ema10Below21": true,
+        "deathCross": true,
+        "imminentDeathCross": false,
+        "goldenCrossRecent": false,
+        "maCrossDate": "2026-12-15",
+        "ma50Vs200Pct": -1.2,
+        "extAbove50Pct": -0.03,
+        "taSignals": [
+          {
+            "level": "critical",
+            "tag": "💀 死亡交叉",
+            "text": "50MA ($678.13) < 200MA ($686.35)（2026-12-15 觸發），中長線進入空頭結構！"
+          },
+          {
+            "level": "critical",
+            "tag": "🚨 跌穿 200MA",
+            "text": "收盤 $677.9 低於 200MA ($686.35) 長期牛熊線！"
+          },
+          {
+            "level": "warning",
+            "tag": "⚠️ 跌穿 50MA",
+            "text": "收盤 $677.9 低於 50MA ($678.13) 機構生命線"
+          },
+          {
+            "level": "warning",
+            "tag": "📉 10/21E 短線死叉",
+            "text": "10EMA ($652.05) < 21EMA ($654.66)，短線動能轉弱"
+          }
+        ]
       },
       "defensiveLeading": [
         "XLP",
@@ -186,21 +268,15 @@
       "marketDataDate": "2026-12-18",
       "fredDate": "2026-12-17",
       "fearGreedDate": "2026-12-18",
-      "allCoreAvailable": false,
-      "unavailableCount": 1,
-      "unavailableItems": [
-        {
-          "key": "hyOas",
-          "source": "FRED ICE BofA (T-1 官方發布)",
-          "reason": "FRED API 無法連線（絕不推算假數）"
-        }
-      ]
+      "allCoreAvailable": true,
+      "unavailableCount": 0,
+      "unavailableItems": []
     },
     "statusSummary": {
       "green": 2,
-      "yellow": 4,
+      "yellow": 5,
       "red": 3,
-      "unavailable": 1
+      "unavailable": 0
     },
     "indicators": {
       "spxBreadth": {
@@ -723,20 +799,142 @@
         "refLabel": "中性線 50"
       },
       "hyOas": {
-        "status": "unavailable",
-        "statusLabel": "⚠️ 無法取得",
-        "available": false,
-        "asOfDate": null,
+        "status": "yellow",
+        "statusLabel": "🟡 中性 (Fair)",
+        "available": true,
+        "asOfDate": "2026-12-17",
         "source": "FRED ICE BofA (T-1 官方發布)",
-        "unavailableReason": "FRED API 無法連線（絕不推算假數）",
-        "current": null,
+        "unavailableReason": null,
+        "current": 3.71,
         "unit": "%",
         "higherIsBetter": false,
-        "chg1W": null,
-        "chg1M": null,
+        "chg1W": -0.05,
+        "chg1M": 0.24,
         "chgUnit": "pp",
-        "dates": [],
-        "values": [],
+        "dates": [
+          "2026-09-25",
+          "2026-09-28",
+          "2026-09-29",
+          "2026-09-30",
+          "2026-10-01",
+          "2026-10-02",
+          "2026-10-05",
+          "2026-10-06",
+          "2026-10-07",
+          "2026-10-08",
+          "2026-10-09",
+          "2026-10-12",
+          "2026-10-13",
+          "2026-10-14",
+          "2026-10-15",
+          "2026-10-16",
+          "2026-10-19",
+          "2026-10-20",
+          "2026-10-21",
+          "2026-10-22",
+          "2026-10-23",
+          "2026-10-26",
+          "2026-10-27",
+          "2026-10-28",
+          "2026-10-29",
+          "2026-10-30",
+          "2026-11-02",
+          "2026-11-03",
+          "2026-11-04",
+          "2026-11-05",
+          "2026-11-06",
+          "2026-11-09",
+          "2026-11-10",
+          "2026-11-11",
+          "2026-11-12",
+          "2026-11-13",
+          "2026-11-16",
+          "2026-11-17",
+          "2026-11-18",
+          "2026-11-19",
+          "2026-11-20",
+          "2026-11-23",
+          "2026-11-24",
+          "2026-11-25",
+          "2026-11-26",
+          "2026-11-27",
+          "2026-11-30",
+          "2026-12-01",
+          "2026-12-02",
+          "2026-12-03",
+          "2026-12-04",
+          "2026-12-07",
+          "2026-12-08",
+          "2026-12-09",
+          "2026-12-10",
+          "2026-12-11",
+          "2026-12-14",
+          "2026-12-15",
+          "2026-12-16",
+          "2026-12-17"
+        ],
+        "values": [
+          2.93,
+          3.02,
+          3.08,
+          3.12,
+          3.24,
+          3.1,
+          3.12,
+          3.03,
+          3.09,
+          3.15,
+          3.11,
+          3.11,
+          3.16,
+          3.25,
+          3.23,
+          3.31,
+          3.29,
+          3.33,
+          3.27,
+          3.4,
+          3.38,
+          3.3,
+          3.18,
+          3.14,
+          3.26,
+          3.44,
+          3.43,
+          3.4,
+          3.32,
+          3.48,
+          3.42,
+          3.34,
+          3.3,
+          3.3,
+          3.2,
+          3.23,
+          3.34,
+          3.43,
+          3.47,
+          3.52,
+          3.76,
+          3.63,
+          3.72,
+          3.77,
+          3.77,
+          3.68,
+          3.6,
+          3.51,
+          3.48,
+          3.48,
+          3.55,
+          3.63,
+          3.6,
+          3.65,
+          3.76,
+          3.8,
+          3.85,
+          3.91,
+          3.89,
+          3.71
+        ],
         "refLine": 4.5,
         "refLabel": "緊縮線 4.5%"
       },
