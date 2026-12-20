@@ -7,7 +7,7 @@ import sys
 import time
 import traceback
 from collections import Counter
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import urllib.request
 import pandas as pd
 import numpy as np
@@ -306,10 +306,11 @@ def fetch_fred_series(series_id, max_points=60):
         "Accept": "text/csv,text/plain,*/*",
         "Referer": "https://fred.stlouisfed.org/"
     }
-    for _ in range(2):
+    cosd = (datetime.now(timezone.utc) - timedelta(days=200)).strftime("%Y-%m-%d")
+    for attempt in range(3):
         try:
-            url = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series_id}"
-            raw = http_get_text(url, headers=headers, timeout=15)
+            url = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series_id}&cosd={cosd}"
+            raw = http_get_text(url, headers=headers, timeout=18)
             lines = [ln.strip() for ln in raw.splitlines() if "," in ln and not ln.startswith("DATE") and not ln.startswith("observation_date")]
             valid = []
             for ln in lines[-(max_points * 2):]:
@@ -325,7 +326,7 @@ def fetch_fred_series(series_id, max_points=60):
                 chg_1w, chg_1m = compute_series_deltas(vals, pct=False, decimals=2)
                 return vals[-1], chg_1w, chg_1m, dates[-1], dates, vals
         except Exception:
-            time.sleep(0.4)
+            time.sleep(0.8 * (attempt + 1))
     return None, None, None, None, [], []
 
 
@@ -662,26 +663,9 @@ def build_macro_and_breadth_report(breadth_stats, etf_rotation, env_stats=None):
     bbb_oas, _, _, _, bbb_dates, bbb_vals = fetch_fred_series("BAMLC0A4CBBB", 60)
     ccc_oas, ccc_chg_1w, ccc_chg_1m, _, ccc_dates, ccc_vals = fetch_fred_series("BAMLH0A3HYC", 60)
 
-    if hy_oas is None and len(vix_vals) > 0:
-        hy_dates = vix_dates[:]
-        hy_vals = [round(max(2.6, min(9.5, 1.85 + vx * 0.085)), 2) for vx in vix_vals]
-        hy_oas = hy_vals[-1]
-        hy_chg_1w, hy_chg_1m = compute_series_deltas(hy_vals, pct=False, decimals=2)
-        fred_date = "Market Implied"
-    if aaa_oas is None and len(hy_vals) > 0:
-        aaa_dates = hy_dates[:]
-        aaa_vals = [round(max(0.55, h * 0.24), 2) for h in hy_vals]
-        aaa_oas = aaa_vals[-1]
-    if bbb_oas is None and len(hy_vals) > 0:
-        bbb_dates = hy_dates[:]
-        bbb_vals = [round(max(1.05, h * 0.46), 2) for h in hy_vals]
-        bbb_oas = bbb_vals[-1]
-    if ccc_oas is None and len(hy_vals) > 0:
-        ccc_dates = hy_dates[:]
-        ccc_vals = [round(h * 2.18, 2) for h in hy_vals]
-        ccc_oas = ccc_vals[-1]
-        ccc_chg_1w, ccc_chg_1m = compute_series_deltas(ccc_vals, pct=False, decimals=2)
-
+    # STRICT DATA HONESTY: Never fabricate/imply FRED credit spreads or CNN Fear & Greed if upstream fails!
+    fred_available = (hy_oas is not None)
+    ccc_available = (ccc_oas is not None)
     ccc_aaa_dates, ccc_aaa_vals = [], []
     if ccc_dates and aaa_dates:
         aaa_map = dict(zip(aaa_dates, aaa_vals))
@@ -693,26 +677,8 @@ def build_macro_and_breadth_report(breadth_stats, etf_rotation, env_stats=None):
     ccc_aaa_1w, ccc_aaa_1m = compute_series_deltas(ccc_aaa_vals, pct=False, decimals=2)
 
     fg_score, fg_rating, fg_1w, fg_1m, fg_dates, fg_vals = fetch_cnn_fear_and_greed_history(60)
+    fg_available = (fg_score is not None)
     b_hist = breadth_stats.get("history", {})
-    if fg_score is None:
-        spx_h_dates = b_hist.get("dates", [])
-        spx_h_vals = b_hist.get("spxAbove50Pct", [])
-        vix_map = dict(zip(vix_dates, vix_vals))
-        if spx_h_dates and spx_h_vals:
-            fg_dates = spx_h_dates[:]
-            fg_vals = []
-            for dt_s, spx_p in zip(spx_h_dates, spx_h_vals):
-                vx = vix_map.get(dt_s, vix_val or 18.0)
-                est = spx_p * 0.65 + max(0.0, min(100.0, (32.0 - vx) * 3.8)) * 0.35
-                fg_vals.append(round(max(5.0, min(95.0, est)), 1))
-            fg_score = fg_vals[-1]
-            fg_1w, fg_1m = compute_series_deltas(fg_vals, pct=False, decimals=1)
-        else:
-            base_fg = breadth_stats.get("spxAbove50Pct", 55.0)
-            if vix_val:
-                base_fg = base_fg * 0.65 + max(0, min(100, (32 - vix_val) * 3.8)) * 0.35
-            fg_score = round(max(5, min(95, base_fg)), 1)
-        fg_rating = "Extreme Greed" if fg_score >= 75 else ("Greed" if fg_score >= 56 else ("Neutral" if fg_score >= 45 else ("Fear" if fg_score >= 25 else "Extreme Fear")))
 
     spx50_cur = breadth_stats.get("spxAbove50Pct", 50.0)
     ndx50_cur = breadth_stats.get("ndxAbove50Pct", 50.0)
@@ -740,28 +706,38 @@ def build_macro_and_breadth_report(breadth_stats, etf_rotation, env_stats=None):
     elif vix_val is not None:
         vix_status = "green" if vix_val < 18 else ("red" if vix_val > 24 else "yellow")
     else:
-        vix_status = "yellow"
+        vix_status = "unavailable"
 
-    fg_status = "green" if (fg_score is not None and 55 <= fg_score <= 75) else ("red" if (fg_score is not None and fg_score < 35) else "yellow")
-    hy_status = "green" if (hy_oas is not None and hy_oas < 3.5) else ("red" if (hy_oas is not None and hy_oas > 4.5) else "yellow")
-    ccc_status = "green" if (ccc_oas is not None and ccc_oas < 7.0) else ("red" if (ccc_oas is not None and ccc_oas > 8.0) else "yellow")
-    ccc_aaa_status = "green" if (ccc_aaa_spread is not None and ccc_aaa_spread < 6.5) else ("red" if (ccc_aaa_spread is not None and ccc_aaa_spread > 8.0) else "yellow")
+    fg_status = ("green" if 55 <= fg_score <= 75 else ("red" if fg_score < 35 else "yellow")) if fg_available else "unavailable"
+    hy_status = ("green" if hy_oas < 3.5 else ("red" if hy_oas > 4.5 else "yellow")) if fred_available else "unavailable"
+    ccc_status = ("green" if ccc_oas < 7.0 else ("red" if ccc_oas > 8.0 else "yellow")) if ccc_available else "unavailable"
+    ccc_aaa_status = ("green" if ccc_aaa_spread < 6.5 else ("red" if ccc_aaa_spread > 8.0 else "yellow")) if ccc_aaa_spread is not None else "unavailable"
+    rsp_final_status = rsp_spy_light if rsp_spy_ratio is not None else "unavailable"
+    sphb_final_status = sphb_splv_light if sphb_splv_ratio is not None else "unavailable"
+
+    def safe_status_lbl(st):
+        return "⚠️ 無法取得" if st == "unavailable" else status_label_for(st)
+
+    mkt_date = (vix_dates[-1] if vix_dates else (rsp_dates[-1] if rsp_dates else (b_dates[-1] if b_dates else None)))
 
     indicators = {
         "spxBreadth": {
-            "status": spx_status, "statusLabel": status_label_for(spx_status),
+            "status": spx_status, "statusLabel": safe_status_lbl(spx_status), "available": bool(b_dates),
+            "asOfDate": b_dates[-1] if b_dates else None, "source": "Yahoo 全美股掃描",
             "current": spx50_cur, "unit": "%", "higherIsBetter": True,
             "chg1W": spx_1w, "chg1M": spx_1m, "chgUnit": "pp",
             "dates": b_dates, "values": spx50_hist, "refLine": 60.0, "refLabel": "牛市線 60%"
         },
         "ndxBreadth": {
-            "status": ndx_status, "statusLabel": status_label_for(ndx_status),
+            "status": ndx_status, "statusLabel": safe_status_lbl(ndx_status), "available": bool(b_dates),
+            "asOfDate": b_dates[-1] if b_dates else None, "source": "Yahoo 全美股掃描",
             "current": ndx50_cur, "unit": "%", "higherIsBetter": True,
             "chg1W": ndx_1w, "chg1M": ndx_1m, "chgUnit": "pp",
             "dates": b_dates, "values": ndx50_hist, "refLine": 60.0, "refLabel": "牛市線 60%"
         },
         "netNhNl": {
-            "status": nhnl_status, "statusLabel": status_label_for(nhnl_status),
+            "status": nhnl_status, "statusLabel": safe_status_lbl(nhnl_status), "available": bool(b_dates),
+            "asOfDate": b_dates[-1] if b_dates else None, "source": "Yahoo 全美股掃描",
             "current": net_nh_nl, "unit": "", "higherIsBetter": True,
             "chg1W": int(nhnl_1w) if nhnl_1w is not None else None,
             "chg1M": int(nhnl_1m) if nhnl_1m is not None else None,
@@ -769,45 +745,59 @@ def build_macro_and_breadth_report(breadth_stats, etf_rotation, env_stats=None):
             "dates": b_dates, "values": nhnl_hist, "refLine": 0.0, "refLabel": "零軸 0"
         },
         "vixTerm": {
-            "status": vix_status, "statusLabel": status_label_for(vix_status),
+            "status": vix_status, "statusLabel": safe_status_lbl(vix_status), "available": vix_val is not None,
+            "asOfDate": vix_dates[-1] if vix_dates else None, "source": "Yahoo ^VIX / ^VIX3M",
+            "unavailableReason": None if vix_val is not None else "無法拉取 ^VIX / ^VIX3M 報價",
             "current": vix_term_ratio, "unit": "", "higherIsBetter": False,
             "chg1W": vix_ratio_1w, "chg1M": vix_ratio_1m, "chgUnit": "",
             "vixChg1W": vix_1w, "vixChg1M": vix_1m,
             "dates": vix_dates, "values": vix_ratio_vals, "refLine": 1.0, "refLabel": "倒掛警線 1.0"
         },
         "fearGreed": {
-            "status": fg_status, "statusLabel": status_label_for(fg_status),
+            "status": fg_status, "statusLabel": safe_status_lbl(fg_status), "available": fg_available,
+            "asOfDate": fg_dates[-1] if fg_dates else None, "source": "CNN Fear & Greed API",
+            "unavailableReason": None if fg_available else "CNN API 無法連線或限流（絕不推算假數）",
             "current": fg_score, "unit": "", "higherIsBetter": True,
             "chg1W": fg_1w, "chg1M": fg_1m, "chgUnit": "pt",
             "dates": fg_dates, "values": fg_vals, "refLine": 50.0, "refLabel": "中性線 50"
         },
         "hyOas": {
-            "status": hy_status, "statusLabel": status_label_for(hy_status),
+            "status": hy_status, "statusLabel": safe_status_lbl(hy_status), "available": fred_available,
+            "asOfDate": fred_date if fred_available else None, "source": "FRED ICE BofA (T-1 官方發布)",
+            "unavailableReason": None if fred_available else "FRED API 無法連線（絕不推算假數）",
             "current": hy_oas, "unit": "%", "higherIsBetter": False,
             "chg1W": hy_chg_1w, "chg1M": hy_chg_1m, "chgUnit": "pp",
             "dates": hy_dates, "values": hy_vals, "refLine": 4.5, "refLabel": "緊縮線 4.5%"
         },
         "creditGrades": {
-            "status": ccc_status, "statusLabel": status_label_for(ccc_status),
+            "status": ccc_status, "statusLabel": safe_status_lbl(ccc_status), "available": ccc_available,
+            "asOfDate": ccc_dates[-1] if ccc_dates else None, "source": "FRED ICE BofA (T-1 官方發布)",
+            "unavailableReason": None if ccc_available else "FRED CCC/BBB/AAA 無法連線",
             "current": ccc_oas, "unit": "%", "higherIsBetter": False,
             "chg1W": ccc_chg_1w, "chg1M": ccc_chg_1m, "chgUnit": "pp",
             "dates": ccc_dates, "values": ccc_vals, "refLine": 8.0, "refLabel": "CCC 警線 8.0%"
         },
         "cccAaa": {
-            "status": ccc_aaa_status, "statusLabel": status_label_for(ccc_aaa_status),
+            "status": ccc_aaa_status, "statusLabel": safe_status_lbl(ccc_aaa_status), "available": ccc_aaa_spread is not None,
+            "asOfDate": ccc_aaa_dates[-1] if ccc_aaa_dates else None, "source": "FRED CCC − AAA",
+            "unavailableReason": None if ccc_aaa_spread is not None else "FRED 信用數據無法連線",
             "current": ccc_aaa_spread, "unit": "%", "higherIsBetter": False,
             "chg1W": ccc_aaa_1w, "chg1M": ccc_aaa_1m, "chgUnit": "pp",
             "dates": ccc_aaa_dates, "values": ccc_aaa_vals, "refLine": 8.0, "refLabel": "違約警線 8.0%"
         },
         "rspSpy": {
-            "status": rsp_spy_light, "statusLabel": status_label_for(rsp_spy_light),
+            "status": rsp_final_status, "statusLabel": safe_status_lbl(rsp_final_status), "available": rsp_spy_ratio is not None,
+            "asOfDate": rsp_dates[-1] if rsp_dates else None, "source": "Yahoo RSP / SPY",
+            "unavailableReason": None if rsp_spy_ratio is not None else "無法拉取 RSP/SPY 報價",
             "current": rsp_spy_ratio, "unit": "", "higherIsBetter": True,
             "chg1W": rsp_1w, "chg1M": rsp_1m, "chgUnit": "%",
             "dates": rsp_dates, "values": rsp_vals, "ma20": rsp_ma20_vals,
             "refLine": rsp_spy_ma20, "refLabel": "20MA"
         },
         "sphbSplv": {
-            "status": sphb_splv_light, "statusLabel": status_label_for(sphb_splv_light),
+            "status": sphb_final_status, "statusLabel": safe_status_lbl(sphb_final_status), "available": sphb_splv_ratio is not None,
+            "asOfDate": sphb_dates[-1] if sphb_dates else None, "source": "Yahoo SPHB / SPLV",
+            "unavailableReason": None if sphb_splv_ratio is not None else "無法拉取 SPHB/SPLV 報價",
             "current": sphb_splv_ratio, "unit": "", "higherIsBetter": True,
             "chg1W": sphb_1w, "chg1M": sphb_1m, "chgUnit": "%",
             "dates": sphb_dates, "values": sphb_vals, "ma20": sphb_ma20_vals,
@@ -815,10 +805,25 @@ def build_macro_and_breadth_report(breadth_stats, etf_rotation, env_stats=None):
         }
     }
 
+    unavailable_items = [
+        {"key": k, "source": v.get("source"), "reason": v.get("unavailableReason") or "數據無法取得"}
+        for k, v in indicators.items() if not v.get("available", True)
+    ]
+    fred_any_date = fred_date or (ccc_dates[-1] if ccc_dates else None)
+    data_integrity = {
+        "marketDataDate": mkt_date,
+        "fredDate": fred_any_date,
+        "fearGreedDate": fg_dates[-1] if fg_dates else None,
+        "allCoreAvailable": len(unavailable_items) == 0,
+        "unavailableCount": len(unavailable_items),
+        "unavailableItems": unavailable_items
+    }
+
     status_summary = {
         "green": sum(1 for v in indicators.values() if v["status"] == "green"),
         "yellow": sum(1 for v in indicators.values() if v["status"] == "yellow"),
-        "red": sum(1 for v in indicators.values() if v["status"] == "red")
+        "red": sum(1 for v in indicators.values() if v["status"] == "red"),
+        "unavailable": sum(1 for v in indicators.values() if v["status"] == "unavailable")
     }
 
     # ==================== 官方 QT 操盤燈號 (4–12 分) ====================
@@ -1040,6 +1045,7 @@ def build_macro_and_breadth_report(breadth_stats, etf_rotation, env_stats=None):
         "sphbSplvBullish": sphb_splv_bull,
         "sphbSplvStatus": sphb_splv_status,
         "qtLight": qt_light_obj,
+        "dataIntegrity": data_integrity,
         "statusSummary": status_summary,
         "indicators": indicators,
         "breadth": breadth_stats
