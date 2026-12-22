@@ -249,33 +249,41 @@
           </button>
           <button id="btn-toggle-etf-matrix" type="button"
             class="px-3 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-bold cursor-pointer">
-            25+ ETF 矩陣 ▾
+            🗺️ 25+ ETF 視覺熱力圖 ▾
           </button>
         </div>
       </div>
 
-      <div id="etf-matrix-drawer" class="hidden pt-2.5 border-t border-slate-800 overflow-x-auto">
-        <table class="w-full text-left border-collapse text-xs">
-          <thead>
-            <tr class="bg-slate-950/90 border-b border-slate-800 text-slate-400 whitespace-nowrap">
-              <th class="py-2 px-3">象限狀態</th>
-              <th class="py-2 px-3">ETF</th>
-              <th class="py-2 px-3">類別</th>
-              <th class="py-2 px-3 text-right">RS-Ratio</th>
-              <th class="py-2 px-3 text-right">RS-Mom</th>
-              <th class="py-2 px-3 text-right">1W</th>
-              <th class="py-2 px-3 text-right">1M</th>
-              <th class="py-2 px-3 text-right">3M</th>
-              <th class="py-2 px-3 text-center">操作</th>
-            </tr>
-          </thead>
-          <tbody id="etf-matrix-tbody" class="divide-y divide-slate-800/60"></tbody>
-        </table>
+      <div id="etf-matrix-drawer" class="hidden pt-3 border-t border-slate-800 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+          <div class="flex flex-wrap items-center gap-2 text-slate-400">
+            <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-bold">🟢 Leading 領先</span>
+            <span class="px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 font-bold">🔵 Improving 轉強</span>
+            <span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 font-bold">🟡 Weakening 轉弱</span>
+            <span class="px-2 py-0.5 rounded bg-rose-500/15 text-rose-300 font-bold">🔴 Lagging 落後</span>
+          </div>
+          <span class="text-[10px] text-slate-400">點擊任何 ETF 卡片即可一鍵篩選該板塊候選股（相對 SPY 1W / 1M / 3M Alpha）</span>
+        </div>
+        <div id="etf-rrg-chart" class="rounded-xl bg-slate-950/90 border border-slate-800 p-2.5 overflow-x-auto"></div>
+        <div id="etf-visual-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2"></div>
       </div>
     </section>
 
     <!-- ==================== STEP 3: FOCUSED SCREENER & SINGLE-STOCK VALIDATOR ==================== -->
     <section id="sec-step3" class="glass-card rounded-2xl p-4 space-y-3 text-xs">
+      <!-- Prominent Always-Visible Single-Stock Quick Check Bar -->
+      <div id="quick-stock-check-bar" class="rounded-xl bg-sky-950/35 border border-sky-500/40 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/40 text-[10px] font-extrabold">🔍 單股深度體檢</span>
+          <span class="text-[11px] text-slate-300">想查任何一隻美股（含死亡交叉 / 6大框架 / 1.8×ADR 止蝕）？</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <input id="quick-val-input" type="text" placeholder="輸入代號如 PANW / GOOG..."
+            class="px-2.5 py-1 rounded-lg bg-slate-950 border border-sky-500/45 text-white text-xs font-bold uppercase w-44 focus:border-sky-400 focus:outline-none" />
+          <button id="btn-quick-val-go" type="button"
+            class="px-3 py-1 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-xs cursor-pointer">立即體檢 ↗</button>
+        </div>
+      </div>
       <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-800/80">
         <div class="flex flex-wrap items-center gap-1.5">
           <span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/35 text-[10px] font-extrabold mr-1">STEP 3</span>
@@ -817,7 +825,8 @@
       function renderEtfSection() {
         const etfs = (screenerData && screenerData.etfRotation) || [];
         const capsules = document.getElementById('etf-top-capsules');
-        const tbody = document.getElementById('etf-matrix-tbody');
+        const rrgBox = document.getElementById('etf-rrg-chart');
+        const visualGrid = document.getElementById('etf-visual-grid');
         const clearBtn = document.getElementById('btn-clear-etf-filter');
         clearBtn.classList.toggle('hidden', !activeEtfFilter);
 
@@ -840,20 +849,91 @@
             }).join('')
           : '<span class="text-slate-500 text-xs">暫無 Leading/Improving ETF</span>';
 
-        tbody.innerHTML = etfs.map(e => {
-          const qCls = e.quadrant === 'Leading' ? 'text-emerald-400' : e.quadrant === 'Improving' ? 'text-sky-400' : e.quadrant === 'Weakening' ? 'text-amber-300' : 'text-rose-400';
-          return '<tr class="hover:bg-slate-900/50 whitespace-nowrap">' +
-            '<td class="py-2 px-3 font-bold ' + qCls + '">' + esc(e.quadrant) + '</td>' +
-            '<td class="py-2 px-3"><strong class="text-white">' + esc(e.ticker) + '</strong> <span class="text-slate-400">' + esc(e.name || '') + '</span></td>' +
-            '<td class="py-2 px-3 text-slate-400">' + esc(e.group || '') + '</td>' +
-            '<td class="py-2 px-3 text-right tabular-nums">' + (e.rsRatio ?? '—') + '</td>' +
-            '<td class="py-2 px-3 text-right tabular-nums">' + (e.rsMomentum ?? '—') + '</td>' +
-            '<td class="py-2 px-3 text-right tabular-nums ' + ((e.alpha1w || 0) >= 0 ? 'text-emerald-400' : 'text-rose-400') + '">' + (e.alpha1w !== undefined ? ((e.alpha1w >= 0 ? '+' : '') + e.alpha1w + '%') : '—') + '</td>' +
-            '<td class="py-2 px-3 text-right tabular-nums ' + ((e.alpha1m || 0) >= 0 ? 'text-emerald-400' : 'text-rose-400') + '">' + (e.alpha1m !== undefined ? ((e.alpha1m >= 0 ? '+' : '') + e.alpha1m + '%') : '—') + '</td>' +
-            '<td class="py-2 px-3 text-right tabular-nums ' + ((e.alpha3m || 0) >= 0 ? 'text-emerald-400' : 'text-rose-400') + '">' + (e.alpha3m !== undefined ? ((e.alpha3m >= 0 ? '+' : '') + e.alpha3m + '%') : '—') + '</td>' +
-            '<td class="py-2 px-3 text-center"><button type="button" data-etf="' + esc(e.ticker) + '" class="etf-capsule-btn px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-sky-300 font-bold cursor-pointer">篩選</button></td>' +
-          '</tr>';
-        }).join('');
+        // 1. Visual 4-Quadrant RRG Scatter Plot SVG
+        if (rrgBox && etfs.length > 0) {
+          const W = 760, H = 220, padL = 42, padR = 18, padT = 18, padB = 24;
+          const xs = etfs.map(e => Number(e.rsRatio ?? 100));
+          const ys = etfs.map(e => Number(e.rsMomentum ?? 100));
+          const xSpan = Math.max(4, ...xs.map(v => Math.abs(v - 100))) * 1.15;
+          const ySpan = Math.max(3, ...ys.map(v => Math.abs(v - 100))) * 1.18;
+          const mapX = (v) => padL + ((v - (100 - xSpan)) / (2 * xSpan)) * (W - padL - padR);
+          const mapY = (v) => padT + (((100 + ySpan) - v) / (2 * ySpan)) * (H - padT - padB);
+          const cx = mapX(100), cy = mapY(100);
+          const qColor = (q) => q === 'Leading' ? '#34d399' : q === 'Improving' ? '#38bdf8' : q === 'Weakening' ? '#fbbf24' : '#fb7185';
+          const dots = etfs.map(e => {
+            const x = mapX(Number(e.rsRatio ?? 100)).toFixed(1);
+            const y = mapY(Number(e.rsMomentum ?? 100)).toFixed(1);
+            const col = qColor(e.quadrant);
+            const isSel = activeEtfFilter && activeEtfFilter.ticker === e.ticker;
+            const a1m = e.alpha1M ?? e.alpha1m;
+            return '<g class="etf-capsule-btn cursor-pointer" data-etf="' + esc(e.ticker) + '">' +
+              '<title>' + esc(e.ticker) + ' ' + esc(e.name || '') + ' | RS-R ' + e.rsRatio + ' / RS-M ' + e.rsMomentum + ' | 1M ' + (a1m !== undefined ? ((a1m >= 0 ? '+' : '') + a1m + '%') : 'N/A') + '</title>' +
+              '<circle cx="' + x + '" cy="' + y + '" r="' + (isSel ? 7 : 4.5) + '" fill="' + col + '" fill-opacity="' + (isSel ? '1' : '0.88') + '" stroke="' + (isSel ? '#ffffff' : '#020617') + '" stroke-width="' + (isSel ? 2 : 1) + '"/>' +
+              '<text x="' + (Number(x) + 6).toFixed(1) + '" y="' + (Number(y) + 3).toFixed(1) + '" fill="' + (isSel ? '#ffffff' : '#cbd5e1') + '" font-size="9.5" font-weight="700" font-family="ui-monospace,monospace">' + esc(e.ticker) + '</text>' +
+            '</g>';
+          }).join('');
+          rrgBox.innerHTML =
+            '<svg viewBox="0 0 ' + W + ' ' + H + '" class="w-full h-48 sm:h-52 select-none">' +
+              '<rect x="' + padL + '" y="' + padT + '" width="' + (cx - padL).toFixed(1) + '" height="' + (cy - padT).toFixed(1) + '" fill="#0284c7" fill-opacity="0.09"/>' +
+              '<rect x="' + cx.toFixed(1) + '" y="' + padT + '" width="' + (W - padR - cx).toFixed(1) + '" height="' + (cy - padT).toFixed(1) + '" fill="#10b981" fill-opacity="0.11"/>' +
+              '<rect x="' + padL + '" y="' + cy.toFixed(1) + '" width="' + (cx - padL).toFixed(1) + '" height="' + (H - padB - cy).toFixed(1) + '" fill="#f43f5e" fill-opacity="0.09"/>' +
+              '<rect x="' + cx.toFixed(1) + '" y="' + cy.toFixed(1) + '" width="' + (W - padR - cx).toFixed(1) + '" height="' + (H - padB - cy).toFixed(1) + '" fill="#f59e0b" fill-opacity="0.09"/>' +
+              '<line x1="' + cx.toFixed(1) + '" y1="' + padT + '" x2="' + cx.toFixed(1) + '" y2="' + (H - padB) + '" stroke="#475569" stroke-dasharray="3,3" stroke-width="1"/>' +
+              '<line x1="' + padL + '" y1="' + cy.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + cy.toFixed(1) + '" stroke="#475569" stroke-dasharray="3,3" stroke-width="1"/>' +
+              '<text x="' + (padL + 6) + '" y="' + (padT + 13) + '" fill="#38bdf8" font-size="10" font-weight="800">🔵 Improving 轉強</text>' +
+              '<text x="' + (W - padR - 6) + '" y="' + (padT + 13) + '" text-anchor="end" fill="#34d399" font-size="10" font-weight="800">🟢 Leading 領先</text>' +
+              '<text x="' + (padL + 6) + '" y="' + (H - padB - 6) + '" fill="#fb7185" font-size="10" font-weight="800">🔴 Lagging 落後</text>' +
+              '<text x="' + (W - padR - 6) + '" y="' + (H - padB - 6) + '" text-anchor="end" fill="#fbbf24" font-size="10" font-weight="800">🟡 Weakening 轉弱</text>' +
+              '<text x="' + (W / 2) + '" y="' + (H - 5) + '" text-anchor="middle" fill="#64748b" font-size="9">← 弱勢  RS-Ratio (相對強弱)  強勢 →</text>' +
+              dots +
+            '</svg>';
+        }
+
+        // 2. Visual Heatmap Cards with 1W / 1M / 3M Alpha Bars (Category removed!)
+        if (visualGrid) {
+          const fmtAlphaBar = (label, val, maxAbs) => {
+            if (val === undefined || val === null || isNaN(val)) {
+              return '<div class="flex items-center justify-between text-[10px] text-slate-500"><span>' + label + '</span><span>N/A</span></div>';
+            }
+            const num = Number(val);
+            const pctW = Math.min(100, Math.round((Math.abs(num) / maxAbs) * 100));
+            const barCls = num >= 0 ? 'bg-emerald-500' : 'bg-rose-500';
+            const txtCls = num >= 0 ? 'text-emerald-300' : 'text-rose-300';
+            return '<div class="flex items-center gap-1.5 text-[10px] tabular-nums">' +
+              '<span class="w-5 text-slate-400 shrink-0">' + label + '</span>' +
+              '<div class="flex-1 h-1.5 rounded-full bg-slate-800 overflow-hidden"><div class="h-full rounded-full ' + barCls + '" style="width:' + Math.max(4, pctW) + '%"></div></div>' +
+              '<span class="w-11 text-right font-bold ' + txtCls + '">' + (num >= 0 ? '+' : '') + num.toFixed(1) + '%</span>' +
+            '</div>';
+          };
+
+          visualGrid.innerHTML = etfs.map(e => {
+            const a1w = e.alpha1W ?? e.alpha1w;
+            const a1m = e.alpha1M ?? e.alpha1m;
+            const a3m = e.alpha3M ?? e.alpha3m;
+            const isSel = activeEtfFilter && activeEtfFilter.ticker === e.ticker;
+            const cardCls = isSel
+              ? 'border-emerald-400 bg-emerald-950/55 ring-1 ring-emerald-400'
+              : e.quadrant === 'Leading' ? 'border-emerald-500/40 bg-emerald-950/20 hover:border-emerald-400/70'
+              : e.quadrant === 'Improving' ? 'border-sky-500/40 bg-sky-950/20 hover:border-sky-400/70'
+              : e.quadrant === 'Weakening' ? 'border-amber-500/35 bg-amber-950/15 hover:border-amber-400/60'
+              : 'border-rose-500/35 bg-rose-950/15 hover:border-rose-400/60';
+            const dot = e.quadrant === 'Leading' ? '🟢' : e.quadrant === 'Improving' ? '🔵' : e.quadrant === 'Weakening' ? '🟡' : '🔴';
+            return '<button type="button" data-etf="' + esc(e.ticker) + '" class="etf-capsule-btn text-left rounded-xl p-2.5 border transition cursor-pointer space-y-1.5 ' + cardCls + '">' +
+              '<div class="flex items-center justify-between gap-1">' +
+                '<div class="truncate"><span class="text-xs font-extrabold text-white">' + dot + ' ' + esc(e.ticker) + '</span> <span class="text-[10px] text-slate-300">' + esc((e.name || '').slice(0, 10)) + '</span></div>' +
+              '</div>' +
+              '<div class="flex items-center justify-between text-[9px] text-slate-400 font-mono">' +
+                '<span>RS-R ' + (e.rsRatio ?? '—') + '</span>' +
+                '<span>Mom ' + (e.rsMomentum ?? '—') + '</span>' +
+              '</div>' +
+              '<div class="space-y-1 pt-0.5">' +
+                fmtAlphaBar('1W', a1w, 6) +
+                fmtAlphaBar('1M', a1m, 12) +
+                fmtAlphaBar('3M', a3m, 25) +
+              '</div>' +
+            '</button>';
+          }).join('');
+        }
       }
 
       function syncSectorDropdown(list) {
@@ -1049,7 +1129,10 @@
         if (showEl) showEl.textContent = '顯示 ' + list.length + ' 隻（按 ▸ 詳情展開完整分析）';
 
         if (list.length === 0) {
-          tbody.innerHTML = '<tr><td colspan="8" class="py-10 text-center text-slate-400">暫無符合條件的股票（可按「📋 全部」或「重設」）</td></tr>';
+          const valJumpBtn = q && /^[A-Z.-]{1,6}$/.test(q)
+            ? ' <button type="button" data-val-sym="' + esc(q) + '" class="btn-row-validate ml-2 px-3 py-1 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold cursor-pointer">🔍 喺 3,000+ 美股庫深度體檢「' + esc(q) + '」↗</button>'
+            : '';
+          tbody.innerHTML = '<tr><td colspan="8" class="py-10 text-center text-slate-400">暫無符合篩選條件的股票（可按「📋 全部」或「重設」）' + valJumpBtn + '</td></tr>';
           return;
         }
 
@@ -1567,7 +1650,17 @@
           }
         });
 
-        // Validator Controls
+        // Validator Controls (including always-visible Quick Stock Check Bar in Step 3!)
+        const triggerQuickValidate = (raw) => {
+          const sym = String(raw || '').trim().toUpperCase();
+          if (!sym) { setActiveModeUI('VALIDATOR'); renderAll(); document.getElementById('val-ticker-input').focus(); return; }
+          setActiveModeUI('VALIDATOR');
+          renderAll();
+          runSingleStockValidator(sym);
+          document.getElementById('sec-step3').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        };
+        document.getElementById('btn-quick-val-go').addEventListener('click', () => triggerQuickValidate(document.getElementById('quick-val-input').value));
+        document.getElementById('quick-val-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); triggerQuickValidate(e.target.value); } });
         document.getElementById('btn-run-validate').addEventListener('click', () => runSingleStockValidator(document.getElementById('val-ticker-input').value));
         document.getElementById('val-ticker-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); runSingleStockValidator(e.target.value); } });
         document.querySelectorAll('.btn-quick-val').forEach(btn => btn.addEventListener('click', () => runSingleStockValidator(btn.dataset.valSym)));
