@@ -23,6 +23,9 @@ try:
 except Exception:
     BeautifulSoup = None
 
+# Long-candidate universe floor (US$ billions). Override with env VCP_MIN_MCAP_B (e.g. "5" for ~Russell 1000).
+MIN_MARKET_CAP_B = float(os.environ.get("VCP_MIN_MCAP_B", "2.0"))
+
 if hasattr(sys.stdout, "reconfigure"):
     try:
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -2424,8 +2427,10 @@ def run_screener():
 
             merged = {**item, **fund}
             mc_b = merged["marketCapB"]
-            if mc_b is not None and mc_b < 0.1:
+            # Universe floor: skip small caps below MIN_MARKET_CAP_B (default $2B). Unknown market cap is kept and flagged honestly.
+            if mc_b is not None and mc_b < MIN_MARKET_CAP_B:
                 continue
+            merged["marketCapUnknown"] = bool(mc_b is None)
 
             eps_ok = (merged["epsGrowthYoY"] is None or merged["epsGrowthYoY"] > 0)
             rev_ok = (merged["revGrowthYoY"] is None or merged["revGrowthYoY"] > 0)

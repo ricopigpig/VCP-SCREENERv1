@@ -300,6 +300,12 @@
             <option value="95">RS ≥ 95 (Top 5%)</option>
             <option value="98">RS ≥ 98 (極致龍頭)</option>
           </select>
+          <select id="f-mcap" title="按市值收窄選股範圍" class="px-2.5 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-emerald-300 font-bold focus:border-emerald-400 focus:outline-none">
+            <option value="2" selected>市值 ≥ $2B</option>
+            <option value="5">市值 ≥ $5B (≈R1000)</option>
+            <option value="10">市值 ≥ $10B</option>
+            <option value="0">市值：全部</option>
+          </select>
           <select id="f-sort" title="股票列表排序方式" class="px-2.5 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-sky-300 font-bold focus:border-sky-400 focus:outline-none">
             <option value="RS_DESC" selected>排序：RS 高→低 ↓</option>
             <option value="CHAMPION">排序：放量 + 共振框架</option>
@@ -931,7 +937,9 @@
           tbody.innerHTML = '<tr><td colspan="8" class="py-10 text-center text-amber-300 font-semibold">⚠️ 正在載入最新掃描數據（若離線請按右上角「⚙ 設定」匯入本機 vcp_signals.json，系統絕不顯示假樣本）</td></tr>';
           return;
         }
-        const allCandidates = screenerData.candidates || [];
+        const minMcap = parseFloat(document.getElementById('f-mcap').value) || 0;
+        const passMcap = (c) => minMcap <= 0 || c.marketCapB === null || c.marketCapB === undefined || c.marketCapB >= minMcap;
+        const allCandidates = (screenerData.candidates || []).filter(passMcap);
         syncSectorDropdown(allCandidates);
 
         const verdictFilter = document.getElementById('f-verdict').value;
@@ -1158,6 +1166,7 @@
         document.getElementById('long-search-wrap').classList.toggle('hidden', activeMode === 'VALIDATOR');
         document.getElementById('f-rs').classList.toggle('hidden', activeMode !== 'LONG');
         document.getElementById('f-sort').classList.toggle('hidden', activeMode !== 'LONG');
+        document.getElementById('f-mcap').classList.toggle('hidden', activeMode !== 'LONG');
         document.getElementById('btn-toggle-adv-filters').classList.toggle('hidden', activeMode !== 'LONG');
         document.getElementById('validator-section').classList.toggle('hidden', activeMode !== 'VALIDATOR');
         document.getElementById('short-table-section').classList.toggle('hidden', activeMode !== 'SHORT');
@@ -1507,6 +1516,7 @@
           document.getElementById('f-sector').value = 'ALL';
           document.getElementById('f-rs').value = '0';
           document.getElementById('f-sort').value = 'RS_DESC';
+          document.getElementById('f-mcap').value = '2';
           document.getElementById('f-safe-earnings').checked = false;
           document.getElementById('f-search').value = '';
           expandedRows.clear();
@@ -1514,7 +1524,7 @@
           showToast('已重設為「🏆 冠軍精選（RS 高→低）」');
         });
 
-        ['f-verdict', 'f-matches', 'f-framework', 'f-sector', 'f-pattern', 'f-adr', 'f-stop', 'f-safe-earnings', 'f-rs', 'f-sort', 'f-search'].forEach(id => {
+        ['f-verdict', 'f-matches', 'f-framework', 'f-sector', 'f-pattern', 'f-adr', 'f-stop', 'f-safe-earnings', 'f-rs', 'f-sort', 'f-mcap', 'f-search'].forEach(id => {
           document.getElementById(id).addEventListener('change', renderAll);
           document.getElementById(id).addEventListener('input', renderAll);
         });
