@@ -225,17 +225,20 @@
 
       <!-- Primary KPI Grid -->
       <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
-        <!-- KPI 1: Total Capital Base -->
+        <!-- KPI 1: Total Current Value (MV + Cash) -->
         <div class="glass-card rounded-2xl p-4 sm:p-5">
           <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-1.5">
-            <span class="font-semibold">Total Capital Base (總資金基準)</span>
-            <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 text-[10px] font-bold">1R Sizing Anchor</span>
+            <span class="font-semibold">Total Current Value (總現值 = MV + Cash)</span>
+            <span class="px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-600 dark:text-sky-300 text-[10px] font-bold">Live NAV</span>
           </div>
-          <div id="kpi-total-capital" class="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums tracking-tight">$0.00</div>
-          <div class="mt-1 flex items-center justify-between text-[11px]"><span class="text-slate-500 dark:text-slate-400">Live Net Equity (實時 NAV 含浮盈)</span><span id="kpi-live-nav" class="font-extrabold tabular-nums text-sky-600 dark:text-sky-300">$0.00</span></div>
-          <div class="mt-3 pt-2.5 border-t border-slate-200 dark:border-slate-800/80 flex items-center justify-between text-xs">
-            <span class="text-slate-500 dark:text-slate-400">Cumulative Net Realized (已實現淨盈虧)</span>
-            <span id="kpi-realized-pnl" class="font-bold tabular-nums text-slate-600 dark:text-slate-300">$0.00</span>
+          <div id="kpi-live-nav" class="text-2xl font-extrabold text-sky-600 dark:text-sky-300 tabular-nums tracking-tight">$0.00</div>
+          <div class="mt-1.5 flex items-center justify-between text-[11px] tabular-nums">
+            <span class="text-slate-500 dark:text-slate-400">持倉市值 (MV) + 現金 (Cash)</span>
+            <span id="kpi-mv-cash-breakdown" class="font-bold text-slate-700 dark:text-slate-200">$0.00 + $0.00</span>
+          </div>
+          <div class="mt-2.5 pt-2 border-t border-slate-200 dark:border-slate-800/80 flex items-center justify-between text-[11px]">
+            <span class="text-slate-500 dark:text-slate-400">資金基準 (1R Anchor): <strong id="kpi-total-capital" class="text-emerald-600 dark:text-emerald-400 tabular-nums">$0.00</strong></span>
+            <span class="text-slate-500 dark:text-slate-400">已實現: <strong id="kpi-realized-pnl" class="tabular-nums text-slate-600 dark:text-slate-300">$0.00</strong></span>
           </div>
         </div>
 
@@ -682,7 +685,7 @@
                 <th class="py-3 px-3 font-semibold text-right">Unrealized PnL</th>
                 <th class="py-3 px-3 font-semibold text-right">Trailing SL (止蝕)</th>
                 <th class="py-3 px-3 font-semibold text-right">Risk to Stop</th>
-                <th class="py-3 px-3 font-semibold text-right" title="上行 Account 1%R（未實現盈虧 ÷ 帳戶 1R 單位）；下行 Trade R（按本倉初始止蝕距離計）">Open R (Acct / Trade)</th>
+                <th class="py-3 px-3 font-semibold text-right" title="Trade R = (現價 − 成本價) ÷ (成本價 − 當前止蝕價)，修改止蝕價即時重算">Open R (Trade)</th>
                 <th class="py-3 px-3 font-semibold text-center">Execution</th>
               </tr>
             </thead>
@@ -1528,6 +1531,8 @@ TSLA, 345.80
         const curDdPct = peakEquity > 0 ? curDdAmt / peakEquity : 0;
 
         let totalCostBasis = 0;
+        let longCostBasis = 0;
+        let shortCostBasis = 0;
         let grossMarketValue = 0;
         let longMarketValue = 0;
         let shortMarketValue = 0;
@@ -1549,6 +1554,8 @@ TSLA, 345.80
           const mddRisk = isShort ? Math.max(0, sl - cur) * shares : Math.max(0, cur - sl) * shares;
 
           totalCostBasis += cost;
+          if (isShort) shortCostBasis += cost;
+          else longCostBasis += cost;
           grossMarketValue += mv;
           if (isShort) shortMarketValue += mv;
           else longMarketValue += mv;
@@ -1559,6 +1566,7 @@ TSLA, 345.80
         });
 
         const liveNav = totalCapital + totalUnrealizedPnL;
+        const cashBalance = totalCapital - longCostBasis + shortCostBasis;
         const netMarketValue = longMarketValue - shortMarketValue;
         const grossExposurePct = totalCapital > 0 ? grossMarketValue / totalCapital : 0;
         const netExposurePct = totalCapital > 0 ? netMarketValue / totalCapital : 0;
@@ -1608,6 +1616,7 @@ TSLA, 345.80
           cumRealized,
           totalCapital,
           liveNav,
+          cashBalance,
           totalMddStopRisk,
           mddRiskPct,
           budget10Pct: Math.max(0, totalCapital * 0.01),
@@ -1672,6 +1681,12 @@ TSLA, 345.80
         document.getElementById('kpi-total-capital').textContent = fmtCurrency(metrics.totalCapital);
         const liveNavEl = document.getElementById('kpi-live-nav');
         if (liveNavEl) liveNavEl.textContent = fmtCurrency(metrics.liveNav);
+        const mvCashEl = document.getElementById('kpi-mv-cash-breakdown');
+        if (mvCashEl) {
+          const mvStr = fmtCurrency(metrics.netMarketValue);
+          const cashStr = metrics.cashBalance >= 0 ? ('+ ' + fmtCurrency(metrics.cashBalance)) : ('− ' + fmtCurrency(Math.abs(metrics.cashBalance)) + ' (孖展)');
+          mvCashEl.textContent = `${mvStr} ${cashStr}`;
+        }
         const realEl = document.getElementById('kpi-realized-pnl');
         realEl.textContent = fmtSignedCurrency(metrics.cumRealized);
         realEl.className = `font-bold tabular-nums ${metrics.cumRealized > 0 ? 'text-emerald-600 dark:text-emerald-400' : metrics.cumRealized < 0 ? 'text-rose-500 dark:text-rose-400' : 'text-slate-600 dark:text-slate-300'}`;
@@ -1956,8 +1971,10 @@ TSLA, 345.80
           const unrlPct = entry > 0 ? (isShort ? (entry - cur) / entry : (cur - entry) / entry) : 0;
           const sddToStop = isShort ? Math.max(0, sl - entry) * shares : Math.max(0, entry - sl) * shares;
           const mddToStop = isShort ? Math.max(0, sl - cur) * shares : Math.max(0, cur - sl) * shares;
-          const openR = initR > 0 ? (isShort ? (entry - cur) / initR : (cur - entry) / initR) : 0;
-          const acctOpenR = metrics.budget10Pct > 0 ? unrl / metrics.budget10Pct : null;
+          const curRiskPerShare = isShort ? (sl - entry) : (entry - sl);
+          const isBeOrProfitStop = curRiskPerShare <= 0.0001;
+          const activeRiskPerShare = !isBeOrProfitStop ? curRiskPerShare : (Number(h.initialRiskPerShare) || 0);
+          const openR = activeRiskPerShare > 0 ? (isShort ? (entry - cur) / activeRiskPerShare : (cur - entry) / activeRiskPerShare) : 0;
           const isInProfit = unrl > 0;
           const canMoveToBe = isInProfit && (isShort ? sl > entry + 0.00001 : sl < entry - 0.00001);
           const gfSym = formatGoogleFinanceSymbol(h.ticker);
@@ -2000,8 +2017,8 @@ TSLA, 345.80
               </td>
               <td class="py-3 px-3 text-right tabular-nums"><div class="font-semibold ${sddToStop === 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-300'}">${sddToStop === 0 ? '$0 (BE✓)' : fmtCurrency(sddToStop)}</div><div class="text-[9px] text-slate-400">MDD ${fmtCurrency(mddToStop)}</div></td>
               <td class="py-3 px-3 text-right tabular-nums">
-                <div title="Account 1%R (未實現盈虧 ÷ 帳戶 1R 單位)" class="font-extrabold ${(acctOpenR ?? openR) >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500 dark:text-rose-400'}">${acctOpenR !== null ? fmtR(acctOpenR) : '—'}</div>
-                <div title="Trade R (按本倉初始止蝕距離計)" class="text-[9px] text-slate-400">Trade ${fmtR(openR)}</div>
+                <div title="Trade R = (現價 − 成本價) ÷ (成本價 − 當前止蝕價)，1R = $${activeRiskPerShare.toFixed(2)}/股" class="font-extrabold ${openR >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500 dark:text-rose-400'}">${fmtR(openR)}</div>
+                <div class="text-[9px] text-slate-400">${isBeOrProfitStop ? 'BE✓ (原1R $' + activeRiskPerShare.toFixed(2) + ')' : '1R $' + activeRiskPerShare.toFixed(2) + '/股'}</div>
               </td>
               <td class="py-3 px-3 text-center">
                 <button type="button" data-id="${h.tradeId}"
@@ -2913,6 +2930,11 @@ TSLA, 345.80
             const val = parseFloat(e.target.value);
             if (!isNaN(val) && val >= 0) {
               h.stopLoss = val;
+              const entry = Number(h.entryPrice) || 0;
+              const newRisk = h.side === 'SHORT' ? (val - entry) : (entry - val);
+              if (newRisk > 0.0001) {
+                h.initialRiskPerShare = newRisk;
+              }
               saveState();
               refreshAll();
             } else {
