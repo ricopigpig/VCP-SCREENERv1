@@ -175,6 +175,7 @@
           <button data-tab="holdings" class="tab-btn px-3.5 py-2 rounded-xl border border-transparent text-xs sm:text-sm font-semibold transition cursor-pointer flex items-center gap-2 text-slate-500 dark:text-slate-400">
             <span>Active Holdings (持倉與風險)</span>
             <span id="badge-holdings-count" class="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 tabular-nums">0</span>
+            <span id="badge-profit-alerts" class="hidden px-1.5 py-0.5 text-[10px] font-extrabold rounded-full bg-emerald-500 text-slate-950 animate-pulse tabular-nums">🎯 0</span>
           </button>
           <button data-tab="tradelog" class="tab-btn px-3.5 py-2 rounded-xl border border-transparent text-xs sm:text-sm font-semibold transition cursor-pointer flex items-center gap-2 text-slate-500 dark:text-slate-400">
             <span>Trade Ledger (交易日誌)</span>
@@ -222,6 +223,9 @@
           </button>
         </div>
       </div>
+
+      <!-- VCP / QTS >= 2R Partial Profit Alert Banner (Overview) -->
+      <div id="overview-profit-banner" class="hidden rounded-2xl border border-emerald-500/50 bg-emerald-500/10 p-3.5 sm:p-4 space-y-2 text-xs"></div>
 
       <!-- Primary KPI Grid -->
       <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
@@ -662,6 +666,9 @@
           </button>
         </div>
       </div>
+
+      <!-- VCP / QTS >= 2R Partial Profit Alert Banner (Active Holdings) -->
+      <div id="holdings-profit-banner" class="hidden rounded-2xl border border-emerald-500/50 bg-emerald-500/10 p-3.5 space-y-2 text-xs"></div>
 
       <!-- Smart Feed Fallback Notice -->
       <div id="gf-cors-notice" class="hidden px-3.5 py-2.5 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-800 dark:text-amber-200 text-xs leading-relaxed flex flex-wrap items-center justify-between gap-2">
@@ -1954,10 +1961,15 @@ TSLA, 345.80
         const tbody = document.getElementById('holdings-tbody');
         if (state.holdings.length === 0) {
           tbody.innerHTML = `<tr><td colspan="13" class="py-10 text-center text-slate-400">No Active Holdings (目前無持倉) — 請前往「1% VCP 落盤」建立新倉位</td></tr>`;
+          ['overview-profit-banner', 'holdings-profit-banner', 'badge-profit-alerts'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.classList.add('hidden');
+          });
           return;
         }
 
-        tbody.innerHTML = state.holdings.map((h) => {
+        const alerts = [];
+        const rowsHtml = state.holdings.map((h) => {
           const isShort = h.side === 'SHORT';
           const shares = Number(h.shares) || 0;
           const entry = Number(h.entryPrice) || 0;
@@ -1979,8 +1991,33 @@ TSLA, 345.80
           const canMoveToBe = isInProfit && (isShort ? sl > entry + 0.00001 : sl < entry - 0.00001);
           const gfSym = formatGoogleFinanceSymbol(h.ticker);
 
+          // VCP / QTS Partial Profit Signals (De-Risk at >=2R, S1/5PSR at >=3R or +20%)
+          let profitTier = 'NONE';
+          let profitBadgeHtml = '';
+          if (openR >= 3.0 || unrlPct >= 0.20) {
+            profitTier = 'S1_3R';
+            profitBadgeHtml = '<div class="mt-0.5"><span class="px-1.5 py-0.5 rounded bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-500/50 text-[9px] font-extrabold" title="已達 ≥3R 或 +20%（VCP/QTS S1 減倉位：建議賣出 33%–50% 鎖利，餘倉轉 20EMA/50SMA 移動止賺）">🔥 ≥3R/+20% 鎖利</span></div>';
+            alerts.push({ tradeId: h.tradeId, ticker: h.ticker, openR, unrlPct, shares, trimPct: 0.33, tier: '3R', canMoveToBe });
+          } else if (openR >= 2.0) {
+            profitTier = 'DERISK_2R';
+            profitBadgeHtml = '<div class="mt-0.5"><span class="px-1.5 py-0.5 rounded bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 border border-emerald-500/50 text-[9px] font-extrabold" title="已達 ≥2R（VCP/QTS 紀律：建議先減倉 25%–33% 鎖定利潤並推止蝕至保本 BE！）">🎯 ≥2R 分批止賺</span></div>';
+            alerts.push({ tradeId: h.tradeId, ticker: h.ticker, openR, unrlPct, shares, trimPct: 0.33, tier: '2R', canMoveToBe });
+          } else if (openR >= 1.5) {
+            profitBadgeHtml = '<div class="mt-0.5"><span class="px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-600 dark:text-sky-300 text-[9px] font-bold" title="接近 +2R 減倉位，準備分批止賺">⚡ 近 2R 預備</span></div>';
+          }
+
+          const actionBtnHtml = profitTier !== 'NONE'
+            ? `<button type="button" data-id="${h.tradeId}" data-trim-ratio="0.33"
+                 class="btn-open-trim px-2.5 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-[11px] transition cursor-pointer shadow-sm">
+                 🎯 止賺 33%
+               </button>`
+            : `<button type="button" data-id="${h.tradeId}"
+                 class="btn-open-trim px-2.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-[11px] transition cursor-pointer">
+                 Scale-Out / Exit
+               </button>`;
+
           return `
-            <tr class="hover:bg-slate-100/70 dark:hover:bg-slate-900/50 transition whitespace-nowrap">
+            <tr class="hover:bg-slate-100/70 dark:hover:bg-slate-900/50 transition whitespace-nowrap ${profitTier !== 'NONE' ? 'bg-emerald-500/5' : ''}">
               <td class="py-3 px-3 font-mono font-bold text-slate-700 dark:text-slate-300">${escHtml(h.tradeId)}</td>
               <td class="py-3 px-3">
                 <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${isShort ? 'bg-rose-500/20 text-rose-500 dark:text-rose-300' : 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-300'}">${h.side}</span>
@@ -2019,16 +2056,49 @@ TSLA, 345.80
               <td class="py-3 px-3 text-right tabular-nums">
                 <div title="Trade R = (現價 − 成本價) ÷ (成本價 − 當前止蝕價)，1R = $${activeRiskPerShare.toFixed(2)}/股" class="font-extrabold ${openR >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500 dark:text-rose-400'}">${fmtR(openR)}</div>
                 <div class="text-[9px] text-slate-400">${isBeOrProfitStop ? 'BE✓ (原1R $' + activeRiskPerShare.toFixed(2) + ')' : '1R $' + activeRiskPerShare.toFixed(2) + '/股'}</div>
+                ${profitBadgeHtml}
               </td>
               <td class="py-3 px-3 text-center">
-                <button type="button" data-id="${h.tradeId}"
-                  class="btn-open-trim px-2.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-[11px] transition cursor-pointer">
-                  Scale-Out / Exit
-                </button>
+                ${actionBtnHtml}
               </td>
             </tr>
           `;
         }).join('');
+        tbody.innerHTML = rowsHtml;
+
+        // Render >=2R Partial-Profit Alert Banners (Overview + Active Holdings) & Tab Badge
+        const tabBadge = document.getElementById('badge-profit-alerts');
+        const ovBanner = document.getElementById('overview-profit-banner');
+        const hdBanner = document.getElementById('holdings-profit-banner');
+        if (tabBadge) {
+          tabBadge.classList.toggle('hidden', alerts.length === 0);
+          tabBadge.textContent = '🎯 ' + alerts.length;
+        }
+        const bannerHtml = alerts.length > 0 ? (
+          '<div class="flex flex-wrap items-center justify-between gap-2">' +
+            '<div class="font-extrabold text-emerald-700 dark:text-emerald-300 text-xs sm:text-sm">🎯 VCP / QTS 分批止賺訊號（' + alerts.length + ' 隻持倉已達 ≥ 2R 目標，建議減倉鎖利並推保本 BE！）</div>' +
+          '</div>' +
+          '<div class="flex flex-col gap-1.5">' +
+            alerts.map(a => {
+              const suggestSh = Math.max(1, Math.round(a.shares * a.trimPct));
+              const ruleTxt = a.tier === '3R'
+                ? '已達 ≥3R / +20%（S1 強勢減倉位）：建議先賣出 33%–50%（約 ' + suggestSh + ' 股）鎖定利潤，餘倉轉用 20EMA / 50SMA 移動止賺。'
+                : '已達 ≥2R（De-Risk 止賺位）：建議先分批減倉 25%–33%（約 ' + suggestSh + ' 股）鎖利' + (a.canMoveToBe ? '，並將餘倉止蝕推至保本價 (BE)！' : '（餘倉已保本 BE✓）。');
+              return '<div class="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-100/80 dark:bg-slate-950/75 border border-emerald-500/35 px-3 py-2">' +
+                '<div class="text-[11px] text-slate-800 dark:text-slate-200"><strong class="text-emerald-600 dark:text-emerald-300">' + escHtml(a.ticker) + ' (' + fmtR(a.openR) + ' / ' + fmtSignedPct(a.unrlPct) + ')</strong> — ' + ruleTxt + '</div>' +
+                '<div class="flex items-center gap-1.5 shrink-0">' +
+                  (a.canMoveToBe ? '<button type="button" data-id="' + escHtml(a.tradeId) + '" class="btn-banner-be px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40 text-[11px] font-bold cursor-pointer">推至保本 BE</button>' : '') +
+                  '<button type="button" data-id="' + escHtml(a.tradeId) + '" data-trim-ratio="0.33" class="btn-banner-trim px-2.5 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-[11px] font-extrabold cursor-pointer">立即減倉 33% (' + suggestSh + '股) →</button>' +
+                '</div>' +
+              '</div>';
+            }).join('') +
+          '</div>'
+        ) : '';
+        [ovBanner, hdBanner].forEach(el => {
+          if (!el) return;
+          el.classList.toggle('hidden', alerts.length === 0);
+          el.innerHTML = bannerHtml;
+        });
       }
 
       // -------------------- TAB 4: TRADE LEDGER (SCHEME B) --------------------
@@ -2586,7 +2656,7 @@ TSLA, 345.80
       }
 
       // -------------------- TRIM / PARTIAL EXIT MODAL --------------------
-      function openTrimModal(tradeId) {
+      function openTrimModal(tradeId, presetRatio) {
         const h = state.holdings.find(item => item.tradeId === tradeId);
         if (!h) return;
         activeTrimTradeId = tradeId;
@@ -2600,15 +2670,18 @@ TSLA, 345.80
         document.getElementById('lbl-trim-shares').textContent = isShort ? 'Cover Shares (買回股數) *' : 'Sell Shares (賣出股數) *';
         document.getElementById('lbl-trim-price').textContent = isShort ? 'Cover Price (買回價 $) *' : 'Exit Price (賣出價 $) *';
 
+        const ratioNum = Number(presetRatio);
+        const initShares = (ratioNum > 0 && ratioNum < 1) ? Math.max(1, Math.round(h.shares * ratioNum)) : h.shares;
+        const needBe = (ratioNum > 0 && ratioNum < 1) && (isShort ? h.stopLoss > h.entryPrice : h.stopLoss < h.entryPrice);
         document.getElementById('trim-date').value = todayISO();
-        document.getElementById('trim-shares').value = h.shares;
+        document.getElementById('trim-shares').value = initShares;
         document.getElementById('trim-price').value = h.currentPrice || h.entryPrice;
         document.getElementById('trim-fees').value = '0';
         document.getElementById('trim-margin-rate').value = '0';
         document.getElementById('trim-margin-principal').value = '0';
         document.getElementById('trim-use-full-margin').checked = false;
-        document.getElementById('trim-move-be').checked = false;
-        document.getElementById('trim-notes').value = '';
+        document.getElementById('trim-move-be').checked = needBe;
+        document.getElementById('trim-notes').value = (ratioNum > 0 && ratioNum < 1) ? 'VCP ≥2R 分批止賺鎖利 + 推保本 (De-Risk)' : '';
 
         updateTrimPreview();
         const modal = document.getElementById('trim-modal');
@@ -2947,7 +3020,7 @@ TSLA, 345.80
         holdingsTbody.addEventListener('click', (e) => {
           const btnTrim = e.target.closest('.btn-open-trim');
           if (btnTrim) {
-            openTrimModal(btnTrim.dataset.id);
+            openTrimModal(btnTrim.dataset.id, btnTrim.dataset.trimRatio);
             return;
           }
           const btnSync = e.target.closest('.btn-sync-one');
@@ -2979,6 +3052,28 @@ TSLA, 345.80
             }
           });
         }
+
+        ['overview-profit-banner', 'holdings-profit-banner'].forEach(bannerId => {
+          const bEl = document.getElementById(bannerId);
+          if (!bEl) return;
+          bEl.addEventListener('click', (e) => {
+            const btnTrim = e.target.closest('.btn-banner-trim');
+            if (btnTrim) {
+              openTrimModal(btnTrim.dataset.id, btnTrim.dataset.trimRatio || 0.33);
+              return;
+            }
+            const btnBe = e.target.closest('.btn-banner-be');
+            if (btnBe) {
+              const h = state.holdings.find(x => x.tradeId === btnBe.dataset.id);
+              if (h) {
+                h.stopLoss = Number(h.entryPrice);
+                saveState();
+                refreshAll();
+                showToast(`${h.ticker} 已推至保本價 ${fmtCurrency(h.entryPrice)} (BE✓)`);
+              }
+            }
+          });
+        });
 
         // Trim Modal Events
         document.getElementById('btn-close-trim-modal').addEventListener('click', closeTrimModal);
