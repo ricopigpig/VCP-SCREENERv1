@@ -308,6 +308,7 @@
           </select>
           <select id="f-sort" title="股票列表排序方式" class="px-2.5 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-sky-300 font-bold focus:border-sky-400 focus:outline-none">
             <option value="RS_DESC" selected>排序：RS 高→低 ↓</option>
+            <option value="NEAR_PIVOT">排序：最接近 Pivot ↑</option>
             <option value="CHAMPION">排序：放量 + 共振框架</option>
             <option value="RS_3M">排序：3M 相對強度</option>
             <option value="SCORE">排序：綜合評分</option>
@@ -1010,6 +1011,13 @@
             if (ebo !== 0) return ebo;
             return (b.rsVsSpx3m || 0) - (a.rsVsSpx3m || 0);
           }
+          if (sortBy === 'NEAR_PIVOT') {
+            const dpA = (a.price > 0 && a.pivotPrice > 0) ? ((a.pivotPrice / a.price) - 1) * 100 : 999;
+            const dpB = (b.price > 0 && b.pivotPrice > 0) ? ((b.pivotPrice / b.price) - 1) * 100 : 999;
+            const absDiff = Math.abs(dpA) - Math.abs(dpB);
+            if (Math.abs(absDiff) > 0.05) return absDiff;
+            return (b.rsRating || 0) - (a.rsRating || 0);
+          }
           if (sortBy === 'RS_3M') {
             return (b.rsVsSpx3m || -999) - (a.rsVsSpx3m || -999);
           }
@@ -1050,9 +1058,17 @@
           const com = c.committee || {};
           const isOpen = expandedRows.has(c.ticker);
           const tvUrl = 'https://www.tradingview.com/chart/?symbol=' + encodeURIComponent(c.ticker);
-          const smartStop = (c.stopDistPct > 8.0 && c.adrStopLoss) ? c.adrStopLoss : c.stopLoss;
+          const pivotAdrStop = (c.pivotPrice > 0 && c.adrStopPct) ? +(c.pivotPrice * (1 - c.adrStopPct / 100)).toFixed(2) : c.adrStopLoss;
+          const spotAdrStop = (c.price > 0 && c.adrStopPct) ? +(c.price * (1 - c.adrStopPct / 100)).toFixed(2) : c.adrStopLoss;
+          const smartStop = (c.stopDistPct > 8.0 && pivotAdrStop) ? pivotAdrStop : c.stopLoss;
           const smartStopPct = (c.stopDistPct > 8.0 && c.adrStopPct) ? c.adrStopPct : c.stopDistPct;
-          const useAdr = (c.stopDistPct > 8.0 && c.adrStopLoss);
+          const useAdr = (c.stopDistPct > 8.0 && pivotAdrStop);
+          const distPivPct = (c.price > 0 && c.pivotPrice > 0) ? +(((c.pivotPrice / c.price) - 1) * 100).toFixed(1) : null;
+          const pivBadge = distPivPct === null ? ''
+            : distPivPct <= 0.5 ? '<span class="ml-1 px-1 rounded bg-emerald-500/25 text-emerald-200 text-[9px] font-extrabold">🎯已觸及</span>'
+            : distPivPct <= 3.0 ? '<span class="ml-1 px-1 rounded bg-sky-500/25 text-sky-200 text-[9px] font-extrabold" title="距離 Pivot ≤ 3%，適合立即設價格 Alert">🔔+' + distPivPct + '%</span>'
+            : distPivPct <= 7.0 ? '<span class="ml-1 text-[9px] text-slate-400">(+' + distPivPct + '%)</span>'
+            : '<span class="ml-1 text-[9px] text-amber-400" title="現價距離 Pivot 較遠，未使急追">(+' + distPivPct + '% 偏遠)</span>';
           const dashHref = dashUrl + (dashUrl.includes('?') ? '&' : '?') + 'side=LONG&ticker=' + encodeURIComponent(c.ticker) + '&entry=' + encodeURIComponent(c.pivotPrice) + '&stop=' + encodeURIComponent(smartStop) + '&setup=' + encodeURIComponent(c.patternName || 'VCP Pivot');
 
           const epsTxt = (c.epsGrowthYoY !== null && c.epsGrowthYoY !== undefined) ? ((c.epsGrowthYoY > 0 ? '+' : '') + c.epsGrowthYoY + '%') : 'N/A';
@@ -1097,11 +1113,11 @@
               '</td>' +
               '<td class="py-2.5 px-3 text-right tabular-nums">' +
                 '<div class="font-bold text-white">$' + Number(c.price).toFixed(2) + '</div>' +
-                '<div class="text-[10px] text-emerald-400 font-bold">Pivot $' + Number(c.pivotPrice).toFixed(2) + '</div>' +
+                '<div class="text-[10px] text-emerald-400 font-bold">Pivot $' + Number(c.pivotPrice).toFixed(2) + pivBadge + '</div>' +
               '</td>' +
               '<td class="py-2.5 px-3 text-right tabular-nums">' +
-                '<div class="font-bold ' + (useAdr ? 'text-emerald-300' : 'text-amber-300') + '">' + (useAdr ? '★ ' : '') + '$' + Number(smartStop).toFixed(2) + ' <span class="text-[10px]">(-' + smartStopPct + '%)</span></div>' +
-                (useAdr ? '<div class="text-[9px] text-amber-400">結構 $' + Number(c.stopLoss).toFixed(2) + ' (-' + c.stopDistPct + '% ⚠️)</div>' : '<div class="text-[9px] text-slate-500">1.8×ADR -' + (c.adrStopPct || '—') + '%</div>') +
+                '<div class="font-bold ' + (useAdr ? 'text-emerald-300' : 'text-amber-300') + '" title="相對 Pivot $' + Number(c.pivotPrice).toFixed(2) + ' 計價（若現價買入 1.8×ADR 止蝕約 $' + Number(spotAdrStop || smartStop).toFixed(2) + '）">' + (useAdr ? '★ ' : '') + '$' + Number(smartStop).toFixed(2) + ' <span class="text-[10px]">(-' + smartStopPct + '% 距Pivot)</span></div>' +
+                (useAdr ? '<div class="text-[9px] text-amber-400">結構 $' + Number(c.stopLoss).toFixed(2) + ' (-' + c.stopDistPct + '% ⚠️)</div>' : '<div class="text-[9px] text-slate-500">Pivot 1.8×ADR -' + (c.adrStopPct || '—') + '%</div>') +
               '</td>' +
               '<td class="py-2.5 px-3 text-right tabular-nums">' +
                 '<div class="font-bold ' + ((c.rsVsSpx3m || 0) >= 0 ? 'text-sky-300' : 'text-rose-300') + '">' + (c.rsVsSpx3m !== undefined ? ((c.rsVsSpx3m >= 0 ? '+' : '') + c.rsVsSpx3m + '%') : '—') + '</div>' +
@@ -1236,8 +1252,9 @@
         const piv = cand ? cand.pivotPrice : (dbRec ? dbRec.piv : price);
         const sl = cand ? cand.stopLoss : (dbRec ? dbRec.sl : Math.round(price * 94) / 100);
         const slp = cand ? cand.stopDistPct : (dbRec ? dbRec.slp : 6.0);
-        const asl = cand ? (cand.adrStopLoss || sl) : (dbRec ? dbRec.asl : sl);
         const aslp = cand ? (cand.adrStopPct || slp) : (dbRec ? dbRec.aslp : slp);
+        const asl = (piv > 0 && aslp) ? +(piv * (1 - aslp / 100)).toFixed(2) : (cand ? (cand.adrStopLoss || sl) : (dbRec ? dbRec.asl : sl));
+        const distPivVal = (price > 0 && piv > 0) ? +(((piv / price) - 1) * 100).toFixed(1) : 0;
         const rs = cand ? (cand.rsRating || 50) : (dbRec ? dbRec.rs : (shortCand ? shortCand.rsRating : 50));
         const ad = cand ? (cand.adProxy || 'C') : (dbRec ? dbRec.ad : 'D');
         const slp20 = cand && cand.rsSpxSlope20d !== undefined ? cand.rsSpxSlope20d : (dbRec ? dbRec.slp20 : 0);
@@ -1369,7 +1386,7 @@
               '<div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800"><div class="text-[10px] text-slate-400">現價 / 均線</div><div class="font-extrabold text-white mt-0.5">$' + price + ' <span class="text-[10px] text-slate-400">(距高 ' + h52 + '%)</span></div><div class="text-[10px] text-slate-400 mt-0.5">20E $' + (e20 || '—') + ' • 50S $' + (s50 || '—') + ' • 200S $' + (s200 || '—') + '</div></div>' +
               '<div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800"><div class="text-[10px] text-slate-400">相對強度 RS</div><div class="font-extrabold text-amber-300 mt-0.5">RS ' + rs + ' <span class="text-[10px] ' + (slp20 >= 0 ? 'text-emerald-400' : 'text-rose-400') + '">(20D ' + (slp20 >= 0 ? '+' : '') + slp20 + '%)</span></div><div class="text-[10px] text-sky-300 mt-0.5">3M vsSPX ' + (vsS >= 0 ? '+' : '') + vsS + '% • SOXX ' + (vsX >= 0 ? '+' : '') + vsX + '%</div></div>' +
               '<div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800"><div class="text-[10px] text-slate-400">尾市放量確認</div><div class="font-extrabold mt-0.5 ' + (ebo ? 'text-emerald-400' : 'text-slate-300') + '">' + (ebo ? '🔥 已觸發 EOD 突破' : '⏸ 未觸發突破') + '</div><div class="text-[10px] text-slate-400 mt-0.5">量比 ' + vm + 'x • CR ' + cr + '% • U/D ' + ud + 'x</div></div>' +
-              '<div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800"><div class="text-[10px] text-slate-400">止蝕參考 (ADR ' + adr + '%)</div><div class="font-extrabold text-emerald-300 mt-0.5">1.8×ADR $' + asl + ' (-' + aslp + '%)</div><div class="text-[10px] text-slate-400 mt-0.5">結構 $' + sl + ' (-' + slp + '%) • Pivot $' + piv + '</div></div>' +
+              '<div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800"><div class="text-[10px] text-slate-400">止蝕參考 (相對 Pivot • ADR ' + adr + '%)</div><div class="font-extrabold text-emerald-300 mt-0.5">1.8×ADR $' + asl + ' (-' + aslp + '%)</div><div class="text-[10px] text-slate-400 mt-0.5">結構 $' + sl + ' (-' + slp + '%) • Pivot $' + piv + ' (' + (distPivVal >= 0 ? '+' : '') + distPivVal + '%)</div></div>' +
             '</div>' +
             '<div class="grid grid-cols-2 lg:grid-cols-3 gap-2 text-xs">' +
               fwCards.map(fc =>

@@ -1679,11 +1679,13 @@ def evaluate_stock_and_collect_breadth(df, sym, sp500_set, ndx100_set, spy_ret_3
     )
 
     pivot_price = round(safe_float(high.tail(10).max(), cur_close), 2)
+    dist_to_pivot_pct = round(((pivot_price / cur_close) - 1.0) * 100.0, 2) if cur_close > 0 else 0.0
     stop_loss = round(safe_float(low.tail(10).min(), cur_close * 0.94) * 0.995, 2)
     stop_dist_pct = round(((pivot_price - stop_loss) / pivot_price) * 100.0, 2) if pivot_price > 0 else 5.0
-    # Volatility-normalized 1.8x ADR stop reference (helpful for high-ADR leaders like PANW!)
+    # Volatility-normalized 1.8x ADR stop anchored to PIVOT (consistent with Pivot breakout entry & stop_dist_pct!)
     adr_stop_pct = round(min(14.0, max(5.0, adr_pct * 1.8)), 1)
-    adr_stop_loss = round(cur_close * (1.0 - adr_stop_pct / 100.0), 2)
+    adr_stop_loss = round(pivot_price * (1.0 - adr_stop_pct / 100.0), 2)
+    spot_adr_stop_loss = round(cur_close * (1.0 - adr_stop_pct / 100.0), 2)
     wide_stop_warning = bool(stop_dist_pct > 8.0)
 
     # Store compact diagnostic snapshot for Single-Stock Framework Validator (covers ALL liquid US stocks, including Stage 3/4!)
@@ -1813,9 +1815,11 @@ def evaluate_stock_and_collect_breadth(df, sym, sp500_set, ndx100_set, spy_ret_3
     long_cand = {
         "price": round(cur_close, 2),
         "pivotPrice": pivot_price,
+        "distToPivotPct": dist_to_pivot_pct,
         "stopLoss": stop_loss,
         "stopDistPct": stop_dist_pct,
         "adrStopLoss": adr_stop_loss,
+        "spotAdrStopLoss": spot_adr_stop_loss,
         "adrStopPct": adr_stop_pct,
         "wideStopWarning": wide_stop_warning,
         "eodVolBreakout": eod_vol_breakout,
