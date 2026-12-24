@@ -690,9 +690,9 @@
                 <th class="py-3 px-3 font-semibold text-right">Market Value</th>
                 <th class="py-3 px-3 font-semibold text-right">Weight % (比重)</th>
                 <th class="py-3 px-3 font-semibold text-right">Unrealized PnL</th>
-                <th class="py-3 px-3 font-semibold text-right">Trailing SL (止蝕)</th>
+                <th class="py-3 px-3 font-semibold text-right" title="上行 Trailing SL（調整即時釋放 SDD／鎖利，不影響 Open R）；下行 Init SL（初始 1R 基準）">Trail SL / Init SL</th>
                 <th class="py-3 px-3 font-semibold text-right">Risk to Stop</th>
-                <th class="py-3 px-3 font-semibold text-right" title="Trade R = (現價 − 成本價) ÷ (成本價 − 當前止蝕價)，修改止蝕價即時重算">Open R (Trade)</th>
+                <th class="py-3 px-3 font-semibold text-right" title="Trade R = (現價 − 成本價) ÷ |成本價 − Init SL|，調高 Trailing SL 唔會改錯 Open R">Open R (Init 1R)</th>
                 <th class="py-3 px-3 font-semibold text-center">Execution</th>
               </tr>
             </thead>
@@ -1975,7 +1975,8 @@ TSLA, 345.80
           const entry = Number(h.entryPrice) || 0;
           const cur = Number(h.currentPrice) || entry;
           const sl = Number(h.stopLoss) || 0;
-          const initR = Number(h.initialRiskPerShare) || Math.max(0.0001, Math.abs(entry - sl));
+          const initSl = (h.initialStopLoss !== undefined && h.initialStopLoss !== null && !isNaN(Number(h.initialStopLoss))) ? Number(h.initialStopLoss) : sl;
+          const initRiskPerShare = Math.abs(entry - initSl) > 0.0001 ? Math.abs(entry - initSl) : (Number(h.initialRiskPerShare) || Math.max(0.0001, Math.abs(entry - sl)));
 
           const mv = shares * cur;
           const wt = metrics.totalCapital > 0 ? mv / metrics.totalCapital : 0;
@@ -1983,10 +1984,8 @@ TSLA, 345.80
           const unrlPct = entry > 0 ? (isShort ? (entry - cur) / entry : (cur - entry) / entry) : 0;
           const sddToStop = isShort ? Math.max(0, sl - entry) * shares : Math.max(0, entry - sl) * shares;
           const mddToStop = isShort ? Math.max(0, sl - cur) * shares : Math.max(0, cur - sl) * shares;
-          const curRiskPerShare = isShort ? (sl - entry) : (entry - sl);
-          const isBeOrProfitStop = curRiskPerShare <= 0.0001;
-          const activeRiskPerShare = !isBeOrProfitStop ? curRiskPerShare : (Number(h.initialRiskPerShare) || 0);
-          const openR = activeRiskPerShare > 0 ? (isShort ? (entry - cur) / activeRiskPerShare : (cur - entry) / activeRiskPerShare) : 0;
+          const lockedR = initRiskPerShare > 0 ? (isShort ? (entry - sl) / initRiskPerShare : (sl - entry) / initRiskPerShare) : 0;
+          const openR = initRiskPerShare > 0 ? (isShort ? (entry - cur) / initRiskPerShare : (cur - entry) / initRiskPerShare) : 0;
           const isInProfit = unrl > 0;
           const canMoveToBe = isInProfit && (isShort ? sl > entry + 0.00001 : sl < entry - 0.00001);
           const gfSym = formatGoogleFinanceSymbol(h.ticker);
@@ -2047,15 +2046,21 @@ TSLA, 345.80
               </td>
               <td class="py-3 px-3 text-right">
                 <div class="inline-flex items-center justify-end gap-1">
-                  <input type="number" step="any" value="${sl}" data-id="${h.tradeId}"
+                  <span class="text-[9px] text-amber-500 font-bold" title="Trailing SL：即時計算 SDD 風險及鎖定利潤">Trail</span>
+                  <input type="number" step="any" value="${sl}" data-id="${h.tradeId}" title="Trailing SL (移動止蝕：上移即時減少 Overview SDD，唔影響 Open R)"
                     class="holding-sl-input w-20 px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-right font-bold text-amber-600 dark:text-amber-300 tabular-nums focus:border-amber-500 focus:outline-none" />
-                  ${canMoveToBe ? `<button type="button" data-id="${escHtml(h.tradeId)}" title="Move Stop to Breakeven (推至保本價)" class="btn-move-be px-1.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-600 dark:text-emerald-300 text-[10px] font-bold cursor-pointer">BE</button>` : ''}
+                  ${canMoveToBe ? `<button type="button" data-id="${escHtml(h.tradeId)}" title="Move Trailing SL to Breakeven (推至保本價，SDD 歸零)" class="btn-move-be px-1.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-600 dark:text-emerald-300 text-[10px] font-bold cursor-pointer">BE</button>` : ''}
+                </div>
+                <div class="mt-1 inline-flex items-center justify-end gap-1 text-[9px] text-slate-400">
+                  <span title="Initial SL：初始 1R 基準（鎖定 Open R 分母）">Init</span>
+                  <input type="number" step="any" value="${initSl}" data-id="${h.tradeId}" title="Initial SL (初始止蝕：用於固定 1R 基準)"
+                    class="holding-init-sl-input w-16 px-1.5 py-0.5 rounded bg-slate-100/70 dark:bg-slate-900 border border-slate-300/70 dark:border-slate-800 text-right text-[10px] text-slate-500 dark:text-slate-400 tabular-nums focus:border-sky-500 focus:outline-none" />
                 </div>
               </td>
               <td class="py-3 px-3 text-right tabular-nums"><div class="font-semibold ${sddToStop === 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-300'}">${sddToStop === 0 ? '$0 (BE✓)' : fmtCurrency(sddToStop)}</div><div class="text-[9px] text-slate-400">MDD ${fmtCurrency(mddToStop)}</div></td>
               <td class="py-3 px-3 text-right tabular-nums">
-                <div title="Trade R = (現價 − 成本價) ÷ (成本價 − 當前止蝕價)，1R = $${activeRiskPerShare.toFixed(2)}/股" class="font-extrabold ${openR >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500 dark:text-rose-400'}">${fmtR(openR)}</div>
-                <div class="text-[9px] text-slate-400">${isBeOrProfitStop ? 'BE✓ (原1R $' + activeRiskPerShare.toFixed(2) + ')' : '1R $' + activeRiskPerShare.toFixed(2) + '/股'}</div>
+                <div title="Open R = (現價 − 成本價) ÷ |成本價 − Init SL|，初始 1R = $${initRiskPerShare.toFixed(2)}/股" class="font-extrabold ${openR >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500 dark:text-rose-400'}">${fmtR(openR)}</div>
+                <div class="text-[9px] text-slate-400">1R $${initRiskPerShare.toFixed(2)}/股${lockedR > 0.01 ? ' • <span class="text-emerald-400 font-bold">鎖利 ' + fmtR(lockedR) + '</span>' : (Math.abs(lockedR) <= 0.01 && sddToStop === 0 ? ' • <span class="text-emerald-400 font-bold">BE✓</span>' : '')}</div>
                 ${profitBadgeHtml}
               </td>
               <td class="py-3 px-3 text-center">
@@ -3000,19 +3005,29 @@ TSLA, 345.80
               showToast('現價必須大於 0', 'warning');
             }
           } else if (e.target.classList.contains('holding-sl-input')) {
+            // Trailing SL ONLY updates live stopLoss (immediately improves Overview SDD without distorting Initial 1R / Open R!)
             const val = parseFloat(e.target.value);
             if (!isNaN(val) && val >= 0) {
               h.stopLoss = val;
-              const entry = Number(h.entryPrice) || 0;
-              const newRisk = h.side === 'SHORT' ? (val - entry) : (entry - val);
-              if (newRisk > 0.0001) {
-                h.initialRiskPerShare = newRisk;
-              }
               saveState();
               refreshAll();
             } else {
               e.target.value = h.stopLoss;
-              showToast('止蝕價不可為負數或空白', 'warning');
+              showToast('移動止蝕價不可為負數或空白', 'warning');
+            }
+          } else if (e.target.classList.contains('holding-init-sl-input')) {
+            // Initial SL updates the 1R anchor used for Open R calculations
+            const val = parseFloat(e.target.value);
+            const entry = Number(h.entryPrice) || 0;
+            const newRisk = h.side === 'SHORT' ? (val - entry) : (entry - val);
+            if (!isNaN(val) && val > 0 && newRisk > 0.0001) {
+              h.initialStopLoss = val;
+              h.initialRiskPerShare = newRisk;
+              saveState();
+              refreshAll();
+            } else {
+              e.target.value = h.initialStopLoss ?? h.stopLoss;
+              showToast(h.side === 'SHORT' ? 'Initial SL 必須高於開倉價' : 'Initial SL 必須低於開倉價', 'warning');
             }
           }
         });
