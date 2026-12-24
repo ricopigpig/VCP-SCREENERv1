@@ -461,6 +461,17 @@
               </div>
             </div>
 
+            <!-- Inline Quick Capital Prompt when Initial Capital = $0 -->
+            <div id="entry-zero-cap-banner" class="hidden rounded-xl bg-amber-500/15 border border-amber-500/45 p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span class="font-bold text-amber-700 dark:text-amber-300">⚠️ 尚未設定帳戶本金（目前 $0，無法自動計算建議股數）：</span>
+              <div class="flex items-center gap-1.5">
+                <input id="entry-quick-cap-input" type="number" step="any" min="1" placeholder="輸入本金如 100000"
+                  class="w-36 px-2.5 py-1 rounded-lg bg-white dark:bg-slate-950 border border-amber-500/50 text-slate-900 dark:text-white font-bold tabular-nums focus:outline-none" />
+                <button id="btn-entry-quick-cap" type="button"
+                  class="px-3 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold cursor-pointer">設定本金</button>
+              </div>
+            </div>
+
             <!-- Ticker / Date / Setup Tag -->
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
               <div>
@@ -692,8 +703,8 @@
                 <th class="py-3 px-3 font-semibold text-right">Unrealized PnL</th>
                 <th class="py-3 px-3 font-semibold text-right" title="上行 Trailing SL（調整即時釋放 SDD／鎖利，不影響 Open R）；下行 Init SL（初始 1R 基準）">Trail SL / Init SL</th>
                 <th class="py-3 px-3 font-semibold text-right">Risk to Stop</th>
-                <th class="py-3 px-3 font-semibold text-right" title="Trade R = (現價 − 成本價) ÷ |成本價 − Init SL|，調高 Trailing SL 唔會改錯 Open R">Open R (Init 1R)</th>
-                <th class="py-3 px-3 font-semibold text-center">Execution</th>
+                <th class="py-3 px-2 font-semibold text-right" title="Trade R = (現價 − 成本價) ÷ |成本價 − Init SL|，調高 Trailing SL 唔會改錯 Open R">Open R (Init 1R)</th>
+                <th class="py-3 px-2 font-semibold text-center sticky right-0 z-10 bg-slate-100/95 dark:bg-slate-950/95 border-l border-slate-200 dark:border-slate-800">Execution</th>
               </tr>
             </thead>
             <tbody id="holdings-tbody" class="divide-y divide-slate-200 dark:divide-slate-800/70"></tbody>
@@ -1886,6 +1897,8 @@ TSLA, 345.80
         const isShort = side === 'SHORT';
         const riskPctCap = option === 'HP' ? 0.005 : 0.01;
         const riskBudget = Math.max(0, metrics.totalCapital * riskPctCap);
+        const zeroCapEl = document.getElementById('entry-zero-cap-banner');
+        if (zeroCapEl) zeroCapEl.classList.toggle('hidden', metrics.totalCapital > 0);
 
         document.getElementById('lbl-entry-price').textContent = isShort ? 'Short Entry Price (沽空價 $) *' : 'Entry Price (買入價 $) *';
         document.getElementById('lbl-entry-shares').textContent = isShort ? 'Short Quantity (沽空股數) *' : 'Share Quantity (買入股數) *';
@@ -1990,18 +2003,22 @@ TSLA, 345.80
           const canMoveToBe = isInProfit && (isShort ? sl > entry + 0.00001 : sl < entry - 0.00001);
           const gfSym = formatGoogleFinanceSymbol(h.ticker);
 
-          // VCP / QTS Partial Profit Signals (De-Risk at >=2R, S1/5PSR at >=3R or +20%)
+          // VCP / QTS Partial Profit Signals (De-Risk at >=2R once, then advance to S1/5PSR at >=3R or +20%)
           let profitTier = 'NONE';
           let profitBadgeHtml = '';
-          if (openR >= 3.0 || unrlPct >= 0.20) {
+          const already2r = Boolean(h.deRisk2rTaken);
+          const alreadyS1 = Boolean(h.s1Taken);
+          if ((openR >= 3.0 || unrlPct >= 0.20) && !alreadyS1) {
             profitTier = 'S1_3R';
             profitBadgeHtml = '<div class="mt-0.5"><span class="px-1.5 py-0.5 rounded bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-500/50 text-[9px] font-extrabold" title="已達 ≥3R 或 +20%（VCP/QTS S1 減倉位：建議賣出 33%–50% 鎖利，餘倉轉 20EMA/50SMA 移動止賺）">🔥 ≥3R/+20% 鎖利</span></div>';
             alerts.push({ tradeId: h.tradeId, ticker: h.ticker, openR, unrlPct, shares, trimPct: 0.33, tier: '3R', canMoveToBe });
-          } else if (openR >= 2.0) {
+          } else if (openR >= 2.0 && !already2r) {
             profitTier = 'DERISK_2R';
             profitBadgeHtml = '<div class="mt-0.5"><span class="px-1.5 py-0.5 rounded bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 border border-emerald-500/50 text-[9px] font-extrabold" title="已達 ≥2R（VCP/QTS 紀律：建議先減倉 25%–33% 鎖定利潤並推止蝕至保本 BE！）">🎯 ≥2R 分批止賺</span></div>';
             alerts.push({ tradeId: h.tradeId, ticker: h.ticker, openR, unrlPct, shares, trimPct: 0.33, tier: '2R', canMoveToBe });
-          } else if (openR >= 1.5) {
+          } else if (already2r && openR >= 2.0 && !alreadyS1) {
+            profitBadgeHtml = '<div class="mt-0.5"><span class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-emerald-600 dark:text-emerald-400 text-[9px] font-bold" title="已完成 2R De-Risk 減倉，下一減倉位為 ≥3R / +20%">✓ 已2R減倉 (待3R)</span></div>';
+          } else if (openR >= 1.5 && !already2r) {
             profitBadgeHtml = '<div class="mt-0.5"><span class="px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-600 dark:text-sky-300 text-[9px] font-bold" title="接近 +2R 減倉位，準備分批止賺">⚡ 近 2R 預備</span></div>';
           }
 
@@ -2063,7 +2080,7 @@ TSLA, 345.80
                 <div class="text-[9px] text-slate-400">1R $${initRiskPerShare.toFixed(2)}/股${lockedR > 0.01 ? ' • <span class="text-emerald-400 font-bold">鎖利 ' + fmtR(lockedR) + '</span>' : (Math.abs(lockedR) <= 0.01 && sddToStop === 0 ? ' • <span class="text-emerald-400 font-bold">BE✓</span>' : '')}</div>
                 ${profitBadgeHtml}
               </td>
-              <td class="py-3 px-3 text-center">
+              <td class="py-3 px-2 text-center sticky right-0 z-10 bg-white/95 dark:bg-slate-900/95 border-l border-slate-200 dark:border-slate-800">
                 ${actionBtnHtml}
               </td>
             </tr>
@@ -2879,9 +2896,49 @@ TSLA, 345.80
 
         // Order Ticket Live Calculation
         document.getElementById('in-date').value = todayISO();
-        document.querySelectorAll('input[name="trade-side"], input[name="sizing-option"], .vcp-check').forEach(el => {
+        document.querySelectorAll('input[name="trade-side"], .vcp-check').forEach(el => {
           el.addEventListener('change', updatePositionCalculator);
         });
+        document.querySelectorAll('input[name="sizing-option"]').forEach(el => {
+          el.addEventListener('change', () => {
+            updatePositionCalculator();
+            const metrics = computePortfolioMetrics();
+            const isShort = getSelectedSide() === 'SHORT';
+            const opt = getSelectedOption();
+            const riskBudget = Math.max(0, metrics.totalCapital * (opt === 'HP' ? 0.005 : 0.01));
+            const entry = parseFloat(document.getElementById('in-buy-price').value) || 0;
+            const sl = parseFloat(document.getElementById('in-stop-loss').value) || 0;
+            if (entry > 0 && sl > 0 && (isShort ? sl > entry : sl < entry) && riskBudget > 0) {
+              const maxShs = Math.floor(riskBudget / Math.abs(entry - sl));
+              if (maxShs > 0) {
+                document.getElementById('in-shares').value = maxShs;
+                updatePositionCalculator();
+                showToast(`已切換為 ${opt === 'HP' ? 'HP (0.5%)' : 'FP (1.0%)'}，自動更新建議股數：${maxShs} 股`);
+              }
+            }
+          });
+        });
+        const btnQuickCap = document.getElementById('btn-entry-quick-cap');
+        if (btnQuickCap) {
+          const applyQuickCap = () => {
+            const val = parseFloat(document.getElementById('entry-quick-cap-input').value);
+            if (!isNaN(val) && val > 0) {
+              state.initialCapital = val;
+              const topCapEl = document.getElementById('initial-capital-input');
+              if (topCapEl) topCapEl.value = val;
+              saveState();
+              refreshAll();
+              updatePositionCalculator();
+              showToast(`已設定初始本金：${fmtCurrency(val)}`);
+            } else {
+              showToast('請輸入大於 0 的本金金額', 'warning');
+            }
+          };
+          btnQuickCap.addEventListener('click', applyQuickCap);
+          document.getElementById('entry-quick-cap-input').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') { e.preventDefault(); applyQuickCap(); }
+          });
+        }
         ['in-buy-price', 'in-stop-loss', 'in-shares'].forEach(id => {
           document.getElementById(id).addEventListener('input', updatePositionCalculator);
         });
@@ -3179,6 +3236,9 @@ TSLA, 345.80
           } else {
             h.shares = Number(remaining.toFixed(6));
             if (moveToBe) h.stopLoss = h.entryPrice;
+            const exitPct = h.entryPrice > 0 ? (h.side === 'SHORT' ? (h.entryPrice - exitPrice) / h.entryPrice : (exitPrice - h.entryPrice) / h.entryPrice) : 0;
+            if (realizedR >= 1.8 || /2R|De-Risk/i.test(notes)) h.deRisk2rTaken = true;
+            if (realizedR >= 3.0 || exitPct >= 0.20) h.s1Taken = true;
           }
 
           saveState();
@@ -3497,7 +3557,15 @@ TSLA, 345.80
           if (stop > 0) document.getElementById('in-stop-loss').value = stop;
           if (setup) {
             const sel = document.getElementById('in-setup-tag');
-            const matchOpt = Array.from(sel.options).find(o => o.value.toLowerCase().includes(setup.toLowerCase()) || setup.toLowerCase().includes(o.value.toLowerCase()));
+            const sl = setup.toLowerCase();
+            const matchOpt = Array.from(sel.options).find(o => {
+              const v = o.value.toLowerCase(), t = o.textContent.toLowerCase();
+              return v.includes(sl) || sl.includes(v) || t.includes(sl) || sl.includes(t) ||
+                (sl.includes('m.e.t.a') && v.includes('m.e.t.a')) ||
+                (sl.includes('high tight') && v.includes('high tight')) ||
+                (sl.includes('pullback') && v.includes('pullback')) ||
+                (sl.includes('short') && v.includes('short'));
+            });
             if (matchOpt) sel.value = matchOpt.value;
           }
           if (notes) document.getElementById('in-notes').value = notes;

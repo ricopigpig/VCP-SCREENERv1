@@ -424,7 +424,7 @@
               <th class="py-2.5 px-3 font-semibold text-right">建議止蝕 (1.8×ADR)</th>
               <th class="py-2.5 px-3 font-semibold text-right">3M vs SPX / ADR</th>
               <th class="py-2.5 px-3 font-semibold text-right">基本面 (EPS/Rev)</th>
-              <th class="py-2.5 px-3 font-semibold text-center">操作 (詳情 / 體檢 / 落盤)</th>
+              <th class="py-2.5 px-2.5 font-semibold text-center sticky right-0 z-10 bg-slate-950/95 border-l border-slate-800">操作 (詳情 / 體檢 / 落盤)</th>
             </tr>
           </thead>
           <tbody id="screener-tbody" class="divide-y divide-slate-800/60"></tbody>
@@ -1210,7 +1210,7 @@
                 '<div class="' + (epsTxt === 'N/A' ? 'text-slate-500' : ((c.epsGrowthYoY || 0) > 0 ? 'text-emerald-400 font-bold' : 'text-rose-400')) + '">EPS ' + epsTxt + '</div>' +
                 '<div class="text-[10px] ' + (revTxt === 'N/A' ? 'text-slate-500' : ((c.revGrowthYoY || 0) > 0 ? 'text-emerald-300' : 'text-slate-400')) + '">Rev ' + revTxt + '</div>' +
               '</td>' +
-              '<td class="py-2.5 px-3 text-center">' +
+              '<td class="py-2.5 px-2.5 text-center sticky right-0 z-10 bg-slate-900/95 border-l border-slate-800/80">' +
                 '<div class="inline-flex items-center gap-1">' +
                   '<button type="button" data-toggle-sym="' + esc(c.ticker) + '" class="btn-toggle-detail px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-[10px] font-bold cursor-pointer">' + (isOpen ? '▾ 收起' : '▸ 詳情') + '</button>' +
                   '<button type="button" data-val-sym="' + esc(c.ticker) + '" class="btn-row-validate px-2 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/35 text-[10px] font-bold cursor-pointer">🔍</button>' +
