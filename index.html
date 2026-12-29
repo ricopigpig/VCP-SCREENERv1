@@ -407,10 +407,46 @@
         </div>
       </div>
 
-      <!-- Compact Table Tip -->
+      <!-- Compact View Mode & Chart Wall Toolbar -->
       <div id="long-table-hint" class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
-        <span>💡 表格只顯示核心數字。點擊任何一行或按 <strong class="text-sky-300">▸ 詳情</strong> 展開 7 人委員會評語、魔鬼質疑與 B1–B3 買入區。</span>
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="inline-flex rounded-xl bg-slate-950 border border-slate-700/80 p-0.5 text-[11px]">
+            <button id="btn-view-table" type="button" class="px-2.5 py-1 rounded-lg bg-slate-700 text-white font-extrabold cursor-pointer transition">📋 列表</button>
+            <button id="btn-view-grid" type="button" class="px-2.5 py-1 rounded-lg text-indigo-300 hover:text-white font-extrabold cursor-pointer transition" title="像 Finviz 一樣一頁顯示數十張 K 線縮圖，1 分鐘視覺快掃形態！">🖼️ 圖表牆 (快掃)</button>
+          </div>
+          <div id="chart-grid-toolbar" class="hidden flex flex-wrap items-center gap-1.5">
+            <div class="inline-flex rounded-lg bg-slate-950 border border-slate-800 p-0.5 text-[10px]">
+              <button type="button" data-gcols="3" class="btn-grid-cols px-2 py-0.5 rounded text-slate-300 hover:text-white font-bold cursor-pointer">3欄</button>
+              <button type="button" data-gcols="4" class="btn-grid-cols px-2 py-0.5 rounded bg-indigo-500 text-white font-extrabold cursor-pointer">4欄</button>
+              <button type="button" data-gcols="5" class="btn-grid-cols px-2 py-0.5 rounded text-slate-300 hover:text-white font-bold cursor-pointer">5欄</button>
+            </div>
+            <div class="inline-flex rounded-lg bg-slate-950 border border-slate-800 p-0.5 text-[10px]">
+              <button type="button" data-grange="65" class="btn-grid-range px-2 py-0.5 rounded text-slate-300 hover:text-white font-bold cursor-pointer">3M</button>
+              <button type="button" data-grange="125" class="btn-grid-range px-2 py-0.5 rounded bg-emerald-500 text-slate-950 font-extrabold cursor-pointer">6M</button>
+              <button type="button" data-grange="252" class="btn-grid-range px-2 py-0.5 rounded text-slate-300 hover:text-white font-bold cursor-pointer">1Y</button>
+            </div>
+            <button id="btn-grid-starred-only" type="button" class="px-2 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/40 text-[10px] font-extrabold cursor-pointer">⭐ 已標記 (<span id="cnt-starred">0</span>)</button>
+            <button id="btn-copy-starred" type="button" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-[10px] font-bold cursor-pointer" title="複製已標記代號 (TradingView 格式)">📋 複製清單</button>
+            <button id="btn-clear-starred" type="button" class="px-1.5 py-1 rounded-lg bg-slate-900 hover:bg-rose-950/60 text-slate-400 hover:text-rose-300 border border-slate-800 text-[10px] font-bold cursor-pointer" title="清空所有星號標記">清空</button>
+          </div>
+          <span id="table-mode-tip" class="hidden sm:inline">💡 按 <strong class="text-indigo-300">🖼️ 圖表牆</strong> 可像 Finviz 一頁快掃全部形態，或按 <strong class="text-sky-300">▸ 詳情</strong> 展開委員會評語。</span>
+        </div>
         <span id="table-showing-count" class="font-bold text-slate-300 tabular-nums">—</span>
+      </div>
+
+      <!-- ==================== FINVIZ-STYLE MULTI-CHART GRID WALL ==================== -->
+      <div id="chart-grid-section" class="hidden space-y-2">
+        <div id="chart-grid-legend" class="flex flex-wrap items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-slate-950/80 border border-slate-800/80 text-[10px] text-slate-400">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <span><span class="inline-block w-2.5 h-0.5 bg-purple-400 align-middle mr-1"></span>EMA 20</span>
+            <span><span class="inline-block w-2.5 h-0.5 bg-orange-400 align-middle mr-1"></span>SMA 50</span>
+            <span><span class="inline-block w-2.5 h-0.5 bg-sky-400 align-middle mr-1"></span>SMA 200</span>
+            <span><span class="inline-block w-2.5 h-0.5 border-t border-dashed border-emerald-400 align-middle mr-1"></span>Pivot 突破位</span>
+            <span><span class="px-1 rounded bg-yellow-400 text-slate-950 font-bold">黃標</span> 現價</span>
+          </div>
+          <span>🖱️ 點任何圖表即放大互動 K 線 • 鍵盤 <kbd class="px-1 rounded bg-slate-800 text-slate-200">←</kbd> <kbd class="px-1 rounded bg-slate-800 text-slate-200">→</kbd> 連續翻頁 • <kbd class="px-1 rounded bg-slate-800 text-slate-200">S</kbd> 標記 ★</span>
+        </div>
+        <div id="chart-grid-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2"></div>
       </div>
 
       <!-- ==================== CLEAN FOCUSED LONG TABLE ==================== -->
@@ -502,11 +538,17 @@
       <!-- Header -->
       <div class="px-4 py-3 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 bg-slate-950/80">
         <div class="flex flex-wrap items-center gap-2 min-w-0">
+          <button id="btn-chart-star" type="button" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-400 text-sm cursor-pointer flex items-center justify-center" title="標記為精選 (快捷鍵 S)">☆</button>
           <span id="chart-modal-sym" class="text-lg font-extrabold text-white tracking-tight">—</span>
-          <span id="chart-modal-name" class="text-xs text-slate-400 truncate max-w-[200px] sm:max-w-[300px]"></span>
+          <span id="chart-modal-name" class="text-xs text-slate-400 truncate max-w-[180px] sm:max-w-[260px]"></span>
           <span id="chart-modal-meta" class="px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-500/35 text-amber-300 text-[10px] font-bold"></span>
         </div>
         <div class="flex items-center gap-1.5">
+          <div id="chart-modal-nav" class="inline-flex items-center rounded-xl bg-slate-900 border border-slate-700/80 p-0.5 text-[11px]">
+            <button id="btn-chart-prev" type="button" class="px-2 py-1 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 font-bold cursor-pointer" title="上一隻 (←)">◀</button>
+            <span id="chart-modal-pos" class="px-1.5 font-mono text-[10px] text-slate-400 tabular-nums">—</span>
+            <button id="btn-chart-next" type="button" class="px-2 py-1 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 font-bold cursor-pointer" title="下一隻 (→)">▶</button>
+          </div>
           <div class="inline-flex rounded-xl bg-slate-900 border border-slate-700/80 p-0.5 text-[11px]">
             <button id="btn-chart-mode-qts" type="button" class="px-2.5 py-1 rounded-lg bg-emerald-500 text-slate-950 font-extrabold cursor-pointer transition">⚡ QTS 互動 K 線</button>
             <button id="btn-chart-mode-tv" type="button" class="px-2.5 py-1 rounded-lg text-slate-300 hover:text-white font-bold cursor-pointer transition">📺 TradingView 原生圖表</button>
@@ -564,6 +606,8 @@
     (function () {
       const URL_STORAGE_KEY = 'vcp_screener_json_url_v1';
       const DASH_STORAGE_KEY = 'vcp_dashboard_url_v1';
+      const STAR_STORAGE_KEY = 'qts_starred_tickers_v1';
+      const VIEW_STORAGE_KEY = 'qts_screener_view_mode_v1';
       const DEFAULT_CLOUD_URL = 'https://raw.githubusercontent.com/ricopigpig/VCP-SCREENERv1/main/vcp_signals.json';
       const DEFAULT_VALIDATOR_DB_URL = 'https://raw.githubusercontent.com/ricopigpig/VCP-SCREENERv1/main/stock_validator_db.json';
       const DEFAULT_CHARTS_OHLCV_URL = 'https://raw.githubusercontent.com/ricopigpig/VCP-SCREENERv1/main/charts_ohlcv.json';
@@ -573,6 +617,18 @@
       let validatorDb = { updatedAt: '', count: 0, stocks: {} };
       let chartsOhlcvData = null;
       let chartsOhlcvPromise = null;
+      let activeViewMode = localStorage.getItem(VIEW_STORAGE_KEY) || 'TABLE'; // TABLE | GRID
+      let gridCols = 4; // 3 | 4 | 5
+      let gridRangeBars = 125; // 65 (3M) | 125 (6M) | 252 (1Y)
+      let gridStarredOnly = false;
+      let starredSet = new Set();
+      try {
+        const savedStars = JSON.parse(localStorage.getItem(STAR_STORAGE_KEY) || '[]');
+        if (Array.isArray(savedStars)) savedStars.forEach(s => starredSet.add(String(s).toUpperCase()));
+      } catch (e) {}
+      let lastLongFiltered = [];
+      let lastShortFiltered = [];
+      let lastRenderedSymbols = [];
       const chartState = {
         sym: null,
         mode: 'QTS',
@@ -1062,7 +1118,16 @@
         document.getElementById('cnt-short').textContent = shorts.length;
         const tbody = document.getElementById('short-tbody');
         const q = (document.getElementById('f-search').value || '').trim().toUpperCase();
-        const filtered = shorts.filter(s => !q || (s.ticker + ' ' + (s.sector || '') + ' ' + (s.setupName || '')).toUpperCase().includes(q));
+        const filtered = shorts.filter(s => {
+          if (activeViewMode === 'GRID' && gridStarredOnly && !starredSet.has(s.ticker)) return false;
+          return !q || (s.ticker + ' ' + (s.sector || '') + ' ' + (s.setupName || '')).toUpperCase().includes(q);
+        });
+        lastShortFiltered = filtered;
+        if (activeMode === 'SHORT') {
+          lastRenderedSymbols = filtered.map(s => s.ticker);
+          const showEl = document.getElementById('table-showing-count');
+          if (showEl) showEl.textContent = '顯示 ' + filtered.length + ' 隻沽空候選';
+        }
         if (!filtered.length) {
           tbody.innerHTML = '<tr><td colspan="7" class="py-8 text-center text-slate-400">暫無符合條件的沽空候選</td></tr>';
           return;
@@ -1155,6 +1220,7 @@
           if ((item.adrPct || 0) < minAdr) return false;
           if (item.stopDistPct > maxStop) return false;
           if (safeOnly && item.earningsSafe === false) return false;
+          if (activeViewMode === 'GRID' && gridStarredOnly && !starredSet.has(item.ticker)) return false;
           if (q && !(item.ticker + ' ' + (item.companyName || '') + ' ' + (item.sector || '') + ' ' + (item.patternName || '')).toUpperCase().includes(q)) return false;
           return true;
         });
@@ -1204,7 +1270,9 @@
         if (cntRs90El) cntRs90El.textContent = rs90Cnt;
         document.getElementById('wf-s3-pill').textContent = champCnt + ' 冠軍';
         document.getElementById('wf-s3-main').textContent = '顯示 ' + list.length + ' / ' + allCandidates.length + ' 隻';
-        if (showEl) showEl.textContent = '顯示 ' + list.length + ' 隻（按 ▸ 詳情展開完整分析）';
+        if (showEl) showEl.textContent = activeViewMode === 'GRID' ? ('圖表牆：顯示 ' + list.length + ' 隻（點圖放大 • ←/→ 翻頁）') : ('顯示 ' + list.length + ' 隻（按 ▸ 詳情展開完整分析）');
+        lastLongFiltered = list;
+        if (activeMode === 'LONG') lastRenderedSymbols = list.map(c => c.ticker);
 
         if (list.length === 0) {
           const valJumpBtn = q && /^[A-Z.-]{1,6}$/.test(q)
@@ -1332,13 +1400,391 @@
         }).join('');
       }
 
+      function saveStarred() {
+        try { localStorage.setItem(STAR_STORAGE_KEY, JSON.stringify(Array.from(starredSet))); } catch (e) {}
+        const cntEl = document.getElementById('cnt-starred');
+        if (cntEl) cntEl.textContent = starredSet.size;
+        const starBtn = document.getElementById('btn-grid-starred-only');
+        if (starBtn) {
+          starBtn.className = gridStarredOnly
+            ? 'px-2 py-1 rounded-lg bg-amber-400 text-slate-950 border border-amber-300 text-[10px] font-extrabold cursor-pointer'
+            : 'px-2 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/40 text-[10px] font-extrabold cursor-pointer';
+        }
+        syncModalStarAndNav();
+      }
+
+      function toggleStarTicker(sym) {
+        const S = String(sym || '').trim().toUpperCase();
+        if (!S) return;
+        if (starredSet.has(S)) starredSet.delete(S); else starredSet.add(S);
+        saveStarred();
+        if (activeViewMode === 'GRID') {
+          if (gridStarredOnly) { renderAll(); return; }
+          document.querySelectorAll('.btn-grid-star[data-star-sym="' + S + '"]').forEach(b => {
+            const on = starredSet.has(S);
+            b.textContent = on ? '★' : '☆';
+            b.className = 'btn-grid-star text-xs leading-none cursor-pointer ' + (on ? 'text-amber-400' : 'text-slate-500 hover:text-amber-300');
+            const card = b.closest('.finviz-card');
+            if (card) {
+              card.classList.toggle('border-amber-400/75', on);
+              card.classList.toggle('border-slate-800/90', !on);
+            }
+          });
+        }
+      }
+
+      function syncModalStarAndNav() {
+        const starBtn = document.getElementById('btn-chart-star');
+        const posEl = document.getElementById('chart-modal-pos');
+        if (starBtn && chartState.sym) {
+          const on = starredSet.has(chartState.sym);
+          starBtn.textContent = on ? '★' : '☆';
+          starBtn.className = 'w-7 h-7 rounded-lg border text-sm cursor-pointer flex items-center justify-center ' +
+            (on ? 'bg-amber-500/20 border-amber-400/60 text-amber-300' : 'bg-slate-800 hover:bg-slate-700 border-slate-700 text-slate-400');
+        }
+        if (posEl && chartState.sym) {
+          const idx = lastRenderedSymbols.indexOf(chartState.sym);
+          posEl.textContent = idx >= 0 ? ((idx + 1) + '/' + lastRenderedSymbols.length) : '—';
+        }
+      }
+
+      function stepModalChart(delta) {
+        if (!lastRenderedSymbols.length || !chartState.sym) return;
+        const cur = lastRenderedSymbols.indexOf(chartState.sym);
+        const nextIdx = cur < 0 ? 0 : (cur + delta + lastRenderedSymbols.length) % lastRenderedSymbols.length;
+        openInteractiveChart(lastRenderedSymbols[nextIdx], chartState.mode);
+      }
+
+      // ==================== FINVIZ-STYLE FAST MINI-CANVAS RENDERER ====================
+      function drawMiniFinvizCanvas(canvas, rawBars, meta, rangeBars) {
+        if (!canvas || !rawBars || rawBars.length < 5) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const cssW = canvas.clientWidth || 300;
+        const cssH = canvas.clientHeight || 175;
+        canvas.width = Math.round(cssW * dpr);
+        canvas.height = Math.round(cssH * dpr);
+        const ctx = canvas.getContext('2d');
+        ctx.scale(dpr, dpr);
+
+        const fullLen = rawBars.length;
+        const closes = new Array(fullLen);
+        for (let i = 0; i < fullLen; i++) closes[i] = Number(rawBars[i][4]);
+
+        // Full-history EMA20, SMA50, SMA200 so sliced views have 100% accurate MAs!
+        const ema20 = new Array(fullLen).fill(null);
+        const sma50 = new Array(fullLen).fill(null);
+        const sma200 = new Array(fullLen).fill(null);
+        if (fullLen >= 20) {
+          let sum = 0;
+          for (let i = 0; i < 20; i++) sum += closes[i];
+          let e = sum / 20;
+          ema20[19] = e;
+          const k = 2 / 21;
+          for (let i = 20; i < fullLen; i++) { e = closes[i] * k + e * (1 - k); ema20[i] = e; }
+        }
+        let s50 = 0, s200 = 0;
+        for (let i = 0; i < fullLen; i++) {
+          s50 += closes[i];
+          if (i >= 50) s50 -= closes[i - 50];
+          if (i >= 49) sma50[i] = s50 / 50;
+          s200 += closes[i];
+          if (i >= 200) s200 -= closes[i - 200];
+          if (i >= 199) sma200[i] = s200 / 200;
+        }
+
+        const startIdx = Math.max(0, fullLen - rangeBars);
+        const n = fullLen - startIdx;
+        const padL = 6, padR = 44, padT = 8, padB = 18;
+        const plotW = Math.max(40, cssW - padL - padR);
+        const plotH = Math.max(40, cssH - padT - padB);
+        const priceH = plotH * 0.80;
+        const volTop = padT + priceH + 2;
+        const volH = plotH - priceH - 2;
+
+        // Background
+        ctx.fillStyle = '#0c111d';
+        ctx.fillRect(0, 0, cssW, cssH);
+
+        // Min/Max across visible OHLC + MAs
+        let pMin = Infinity, pMax = -Infinity, vMax = 1;
+        for (let i = startIdx; i < fullLen; i++) {
+          const r = rawBars[i];
+          const h = Number(r[2]), l = Number(r[3]), v = Number(r[5] || 0);
+          if (h > pMax) pMax = h;
+          if (l < pMin) pMin = l;
+          if (v > vMax) vMax = v;
+          if (ema20[i] !== null) { if (ema20[i] > pMax) pMax = ema20[i]; if (ema20[i] < pMin) pMin = ema20[i]; }
+          if (sma50[i] !== null) { if (sma50[i] > pMax) pMax = sma50[i]; if (sma50[i] < pMin) pMin = sma50[i]; }
+        }
+        if (meta && meta.pivot > 0 && meta.pivot <= pMax * 1.12 && meta.pivot >= pMin * 0.88) {
+          if (meta.pivot > pMax) pMax = meta.pivot;
+          if (meta.pivot < pMin) pMin = meta.pivot;
+        }
+        const pSpan = Math.max(pMax - pMin, pMax * 0.02 || 1);
+        pMin -= pSpan * 0.05;
+        pMax += pSpan * 0.06;
+        const yOf = (p) => padT + (1 - (p - pMin) / (pMax - pMin)) * priceH;
+        const xStep = plotW / Math.max(n, 1);
+        const xOf = (localIdx) => padL + (localIdx + 0.5) * xStep;
+
+        // Horizontal gridlines & right price axis
+        ctx.strokeStyle = 'rgba(51,65,85,0.28)';
+        ctx.lineWidth = 1;
+        ctx.font = '9px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.fillStyle = '#64748b';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        const gridSteps = 4;
+        for (let g = 0; g <= gridSteps; g++) {
+          const val = pMin + ((pMax - pMin) * g) / gridSteps;
+          const y = Math.round(yOf(val)) + 0.5;
+          ctx.beginPath();
+          ctx.moveTo(padL, y);
+          ctx.lineTo(cssW - padR, y);
+          ctx.stroke();
+          const lbl = val >= 1000 ? val.toFixed(0) : (val >= 100 ? val.toFixed(1) : val.toFixed(2));
+          ctx.fillText(lbl, cssW - padR + 4, y);
+        }
+
+        // Vertical month gridlines & month labels
+        const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+        let prevMonth = -1;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        for (let j = 0; j < n; j++) {
+          const dt = String(rawBars[startIdx + j][0]);
+          const mo = parseInt(dt.slice(5, 7), 10) - 1;
+          if (mo !== prevMonth) {
+            if (prevMonth !== -1) {
+              const x = Math.round(xOf(j)) + 0.5;
+              ctx.strokeStyle = 'rgba(51,65,85,0.22)';
+              ctx.beginPath();
+              ctx.moveTo(x, padT);
+              ctx.lineTo(x, cssH - padB);
+              ctx.stroke();
+              if (x > padL + 14 && x < cssW - padR - 14) {
+                ctx.fillStyle = '#64748b';
+                ctx.fillText(months[mo] || '', x, cssH - padB + 4);
+              }
+            }
+            prevMonth = mo;
+          }
+        }
+
+        // Volume Histogram
+        const barW = Math.max(1, Math.min(5, xStep * 0.68));
+        for (let j = 0; j < n; j++) {
+          const r = rawBars[startIdx + j];
+          const o = Number(r[1]), c = Number(r[4]), v = Number(r[5] || 0);
+          const vh = Math.max(1, (v / vMax) * volH);
+          const x = xOf(j);
+          ctx.fillStyle = c >= o ? 'rgba(34,197,94,0.38)' : 'rgba(239,68,68,0.38)';
+          ctx.fillRect(x - barW / 2, volTop + volH - vh, barW, vh);
+        }
+
+        // Helper to draw MA curves
+        const drawLine = (arr, color, lw) => {
+          ctx.strokeStyle = color;
+          ctx.lineWidth = lw;
+          ctx.beginPath();
+          let started = false;
+          for (let j = 0; j < n; j++) {
+            const val = arr[startIdx + j];
+            if (val === null || val < pMin - pSpan || val > pMax + pSpan) { started = false; continue; }
+            const x = xOf(j), y = yOf(val);
+            if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        };
+        drawLine(sma200, '#38bdf8', 1.15);
+        drawLine(sma50, '#f97316', 1.15);
+        drawLine(ema20, '#c084fc', 1.05);
+
+        // Pivot Horizontal Dashed Line
+        if (meta && meta.pivot > 0 && meta.pivot >= pMin && meta.pivot <= pMax) {
+          const py = Math.round(yOf(meta.pivot)) + 0.5;
+          ctx.save();
+          ctx.strokeStyle = meta.side === 'SHORT' ? 'rgba(244,63,94,0.8)' : 'rgba(52,211,153,0.85)';
+          ctx.setLineDash([3, 3]);
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(padL, py);
+          ctx.lineTo(cssW - padR, py);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Candlesticks
+        for (let j = 0; j < n; j++) {
+          const r = rawBars[startIdx + j];
+          const o = Number(r[1]), h = Number(r[2]), l = Number(r[3]), c = Number(r[4]);
+          const x = xOf(j);
+          const up = c >= o;
+          ctx.strokeStyle = up ? '#22c55e' : '#ef4444';
+          ctx.fillStyle = up ? '#22c55e' : '#ef4444';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(x, yOf(h));
+          ctx.lineTo(x, yOf(l));
+          ctx.stroke();
+          const yO = yOf(o), yC = yOf(c);
+          const top = Math.min(yO, yC);
+          const hBody = Math.max(1.2, Math.abs(yC - yO));
+          ctx.fillRect(x - barW / 2, top, barW, hBody);
+        }
+
+        // Finviz Signature Yellow Current-Price Tag on Right Axis
+        const lastClose = closes[fullLen - 1];
+        const yLast = Math.max(padT + 6, Math.min(padT + priceH - 6, yOf(lastClose)));
+        ctx.fillStyle = '#facc15';
+        ctx.fillRect(cssW - padR + 1, yLast - 6.5, padR - 2, 13);
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 9px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        const lastLbl = lastClose >= 1000 ? lastClose.toFixed(0) : (lastClose >= 100 ? lastClose.toFixed(1) : lastClose.toFixed(2));
+        ctx.fillText(lastLbl, cssW - padR + 3, yLast + 0.5);
+
+        // Top-Left Finviz Inline MA Legend
+        ctx.font = 'bold 8.5px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        const e20v = ema20[fullLen - 1], s50v = sma50[fullLen - 1], s200v = sma200[fullLen - 1];
+        let ly = padT + 1;
+        if (e20v !== null) { ctx.fillStyle = '#c084fc'; ctx.fillText('E20 ' + e20v.toFixed(1), padL + 3, ly); ly += 10; }
+        if (s50v !== null) { ctx.fillStyle = '#f97316'; ctx.fillText('S50 ' + s50v.toFixed(1), padL + 3, ly); ly += 10; }
+        if (s200v !== null) { ctx.fillStyle = '#38bdf8'; ctx.fillText('S200 ' + s200v.toFixed(1), padL + 3, ly); }
+      }
+
+      async function renderChartGrid() {
+        const container = document.getElementById('chart-grid-container');
+        if (!container) return;
+        const colsCls = gridCols === 3
+          ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5'
+          : (gridCols === 5
+            ? 'grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-1.5'
+            : 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2');
+        container.className = colsCls;
+
+        const items = activeMode === 'SHORT' ? lastShortFiltered : lastLongFiltered;
+        if (!screenerData) {
+          container.innerHTML = '<div class="col-span-full py-10 text-center text-amber-300 text-xs font-semibold">⚠️ 正在載入掃描數據...</div>';
+          return;
+        }
+        if (!items.length) {
+          container.innerHTML = '<div class="col-span-full py-10 text-center text-slate-400 text-xs">' + (gridStarredOnly ? '暫無已標記（★）的股票，請取消「⭐ 已標記」或點擊圖表左上角 ☆ 標記。' : '暫無符合篩選條件的股票。') + '</div>';
+          return;
+        }
+
+        if (!chartsOhlcvData) {
+          container.innerHTML = '<div class="col-span-full py-10 text-center text-sky-300 text-xs font-semibold">⏳ 載入 K 線數據庫（charts_ohlcv.json）中...</div>';
+          await loadChartsOhlcv();
+        }
+
+        const dashUrl = getDashUrl();
+        const sep = dashUrl.includes('?') ? '&' : '?';
+        const canvasH = gridCols === 3 ? 'h-[210px]' : (gridCols === 5 ? 'h-[160px]' : 'h-[178px]');
+
+        container.innerHTML = items.map(item => {
+          const sym = item.ticker;
+          const isShort = activeMode === 'SHORT';
+          const isStar = starredSet.has(sym);
+          const rawBars = chartsOhlcvData && chartsOhlcvData.ohlcv && chartsOhlcvData.ohlcv[sym];
+          let chgPct = 0, lastDateTxt = '';
+          if (rawBars && rawBars.length >= 2) {
+            const last = rawBars[rawBars.length - 1], prev = rawBars[rawBars.length - 2];
+            chgPct = prev[4] > 0 ? ((last[4] / prev[4]) - 1) * 100 : 0;
+            const dStr = String(last[0]);
+            const mNames = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+            lastDateTxt = (mNames[parseInt(dStr.slice(5, 7), 10) - 1] || '') + ' ' + parseInt(dStr.slice(8, 10), 10);
+          }
+          const chgCls = chgPct >= 0 ? 'text-emerald-400' : 'text-rose-400';
+          const piv = isShort ? Number(item.shortEntry || 0) : Number(item.pivotPrice || item.price || 0);
+          const smartStop = isShort ? Number(item.shortStop || 0) : ((item.stopDistPct > 8 && item.adrStopLoss) ? Number(item.adrStopLoss) : Number(item.stopLoss || 0));
+          const distPiv = (!isShort && piv > 0 && item.price > 0) ? (((item.price / piv) - 1) * 100) : null;
+          const pivBadge = distPiv !== null
+            ? (distPiv >= -3 && distPiv <= 5
+              ? '<span class="px-1 rounded bg-emerald-500/20 text-emerald-300 text-[9px] font-bold">' + (distPiv >= 0 ? '+' : '') + distPiv.toFixed(1) + '%Piv</span>'
+              : '<span class="text-[9px] text-slate-400">' + (distPiv >= 0 ? '+' : '') + distPiv.toFixed(1) + '%Piv</span>')
+            : '';
+          const dashHref = isShort
+            ? (dashUrl + sep + 'side=SHORT&ticker=' + encodeURIComponent(sym) + '&entry=' + encodeURIComponent(piv) + '&stop=' + encodeURIComponent(smartStop) + '&setup=Short%20Breakdown')
+            : (dashUrl + sep + 'side=LONG&ticker=' + encodeURIComponent(sym) + '&entry=' + encodeURIComponent(piv) + '&stop=' + encodeURIComponent(smartStop) + '&setup=' + encodeURIComponent(item.patternName || 'VCP Breakout'));
+          const patName = isShort ? (item.setupName || 'Short') : (item.patternName || 'Setup');
+          const rsTxt = item.rsRating ? ('RS ' + item.rsRating) : '';
+
+          return '<div class="finviz-card rounded-xl bg-[#0c111d] border ' + (isStar ? 'border-amber-400/75' : 'border-slate-800/90') + ' hover:border-indigo-400/70 transition overflow-hidden flex flex-col">' +
+            '<div class="px-2 py-1 bg-slate-950/90 border-b border-slate-800/70 flex items-center justify-between gap-1 text-[10px]">' +
+              '<div class="flex items-center gap-1 min-w-0">' +
+                '<button type="button" data-star-sym="' + esc(sym) + '" class="btn-grid-star text-xs leading-none cursor-pointer ' + (isStar ? 'text-amber-400' : 'text-slate-500 hover:text-amber-300') + '" title="標記精選">' + (isStar ? '★' : '☆') + '</button>' +
+                '<button type="button" data-chart-sym="' + esc(sym) + '" class="btn-open-chart font-extrabold text-white hover:text-emerald-300 text-xs cursor-pointer tracking-tight">' + esc(sym) + '</button>' +
+                (rsTxt ? '<span class="px-1 rounded bg-amber-500/15 text-amber-300 font-bold text-[9px]">' + rsTxt + '</span>' : '') +
+                (lastDateTxt ? '<span class="text-[9px] text-slate-500 hidden sm:inline">' + lastDateTxt + '</span>' : '') +
+              '</div>' +
+              '<div class="flex items-center gap-1 tabular-nums shrink-0">' +
+                '<span class="font-bold ' + chgCls + '">' + (chgPct >= 0 ? '+' : '') + chgPct.toFixed(2) + '%</span>' +
+                pivBadge +
+              '</div>' +
+            '</div>' +
+            '<div class="relative w-full ' + canvasH + ' bg-[#0c111d]">' +
+              (rawBars && rawBars.length >= 5
+                ? '<canvas class="mini-finviz-canvas btn-open-chart w-full h-full block cursor-pointer" data-chart-sym="' + esc(sym) + '"></canvas>'
+                : '<button type="button" data-chart-sym="' + esc(sym) + '" class="btn-open-chart w-full h-full flex flex-col items-center justify-center text-[10px] text-slate-400 hover:text-sky-300 cursor-pointer"><span>📈 點擊開啟 TradingView 圖表</span><span class="text-[9px] text-slate-500 mt-0.5">(無本地 OHLCV 縮圖)</span></button>') +
+            '</div>' +
+            '<div class="px-2 py-1 bg-slate-950/75 border-t border-slate-800/70 flex items-center justify-between gap-1 text-[9.5px]">' +
+              '<div class="truncate text-slate-300"><span class="text-indigo-300 font-bold">' + esc(patName) + '</span>' + (!isShort ? (' · ' + (item.matchCount || 1) + '/6') : '') + ' · <span class="text-amber-300 font-mono">SL $' + smartStop.toFixed(1) + '</span></div>' +
+              '<div class="flex items-center gap-1 shrink-0">' +
+                '<button type="button" data-val-sym="' + esc(sym) + '" class="btn-row-validate px-1 py-0.5 rounded bg-sky-500/15 hover:bg-sky-500/30 text-sky-300 font-bold cursor-pointer" title="單股深度體檢">🔍</button>' +
+                '<a href="' + dashHref + '" target="_blank" rel="noopener noreferrer" class="px-1 py-0.5 rounded bg-amber-500/15 hover:bg-amber-500/30 text-amber-300 font-bold" title="一鍵落盤">📊</a>' +
+              '</div>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+
+        // Draw all mini-canvases on next animation frame
+        requestAnimationFrame(() => {
+          const canvases = container.querySelectorAll('.mini-finviz-canvas');
+          canvases.forEach(cv => {
+            const s = cv.dataset.chartSym;
+            const bars = chartsOhlcvData && chartsOhlcvData.ohlcv && chartsOhlcvData.ohlcv[s];
+            if (bars && bars.length >= 5) {
+              drawMiniFinvizCanvas(cv, bars, findStockChartMeta(s), gridRangeBars);
+            }
+          });
+        });
+      }
+
+      function syncViewModeUI() {
+        const bT = document.getElementById('btn-view-table');
+        const bG = document.getElementById('btn-view-grid');
+        const gBar = document.getElementById('chart-grid-toolbar');
+        const tip = document.getElementById('table-mode-tip');
+        const isGrid = activeViewMode === 'GRID';
+        if (bT) bT.className = !isGrid ? 'px-2.5 py-1 rounded-lg bg-slate-700 text-white font-extrabold cursor-pointer transition' : 'px-2.5 py-1 rounded-lg text-slate-400 hover:text-white font-bold cursor-pointer transition';
+        if (bG) bG.className = isGrid ? 'px-2.5 py-1 rounded-lg bg-indigo-500 text-white font-extrabold cursor-pointer transition shadow-sm' : 'px-2.5 py-1 rounded-lg text-indigo-300 hover:text-white font-extrabold cursor-pointer transition';
+        if (gBar) gBar.classList.toggle('hidden', !isGrid);
+        if (tip) tip.classList.toggle('hidden', isGrid);
+        document.querySelectorAll('.btn-grid-cols').forEach(b => {
+          const on = parseInt(b.dataset.gcols, 10) === gridCols;
+          b.className = 'btn-grid-cols px-2 py-0.5 rounded font-bold cursor-pointer ' + (on ? 'bg-indigo-500 text-white font-extrabold' : 'text-slate-300 hover:text-white');
+        });
+        document.querySelectorAll('.btn-grid-range').forEach(b => {
+          const on = parseInt(b.dataset.grange, 10) === gridRangeBars;
+          b.className = 'btn-grid-range px-2 py-0.5 rounded font-bold cursor-pointer ' + (on ? 'bg-emerald-500 text-slate-950 font-extrabold' : 'text-slate-300 hover:text-white');
+        });
+      }
+
       function renderAll() {
         const dashUrl = getDashUrl();
         document.getElementById('btn-open-dashboard-top').href = dashUrl;
         document.getElementById('wf-s4-link').href = dashUrl;
 
-        document.getElementById('long-table-section').classList.toggle('hidden', activeMode !== 'LONG');
-        document.getElementById('long-table-hint').classList.toggle('hidden', activeMode !== 'LONG');
+        const isListMode = activeMode === 'LONG' || activeMode === 'SHORT';
+        const isGrid = isListMode && activeViewMode === 'GRID';
+
+        document.getElementById('long-table-hint').classList.toggle('hidden', !isListMode);
+        document.getElementById('chart-grid-section').classList.toggle('hidden', !isGrid);
+        document.getElementById('long-table-section').classList.toggle('hidden', activeMode !== 'LONG' || isGrid);
         document.getElementById('long-filters-bar').classList.toggle('hidden', activeMode !== 'LONG' || !advFiltersOpen);
         document.getElementById('long-presets-wrap').classList.toggle('hidden', activeMode !== 'LONG');
         document.getElementById('long-presets-sep').classList.toggle('hidden', activeMode !== 'LONG');
@@ -1348,7 +1794,10 @@
         document.getElementById('f-mcap').classList.toggle('hidden', activeMode !== 'LONG');
         document.getElementById('btn-toggle-adv-filters').classList.toggle('hidden', activeMode !== 'LONG');
         document.getElementById('validator-section').classList.toggle('hidden', activeMode !== 'VALIDATOR');
-        document.getElementById('short-table-section').classList.toggle('hidden', activeMode !== 'SHORT');
+        document.getElementById('short-table-section').classList.toggle('hidden', activeMode !== 'SHORT' || isGrid);
+
+        syncViewModeUI();
+        saveStarred();
 
         if (screenerData) {
           updateFreshnessAndIntegrity(screenerData);
@@ -1357,6 +1806,7 @@
         }
         renderLongTable();
         renderShortTable();
+        if (isGrid) renderChartGrid();
       }
 
       async function loadValidatorDb() {
@@ -1930,6 +2380,7 @@
         document.getElementById('chart-modal-sym').textContent = sym;
         document.getElementById('chart-modal-name').textContent = meta.name || '';
         document.getElementById('chart-modal-meta').textContent = meta.meta || '';
+        syncModalStarAndNav();
         document.getElementById('chart-btn-dashboard').href = meta.dashHref;
         document.getElementById('chart-btn-tv-ext').href = 'https://www.tradingview.com/chart/?symbol=' + encodeURIComponent(sym);
 
@@ -2062,10 +2513,25 @@
         document.getElementById('btn-toggle-etf-matrix').addEventListener('click', () => document.getElementById('etf-matrix-drawer').classList.toggle('hidden'));
 
         document.body.addEventListener('click', (e) => {
+          const starBtn = e.target.closest('.btn-grid-star');
+          if (starBtn) {
+            e.stopPropagation();
+            toggleStarTicker(starBtn.dataset.starSym);
+            return;
+          }
           const chartBtn = e.target.closest('.btn-open-chart');
           if (chartBtn) {
             e.stopPropagation();
             openInteractiveChart(chartBtn.dataset.chartSym);
+            return;
+          }
+          const gridValBtn = e.target.closest('#chart-grid-container .btn-row-validate');
+          if (gridValBtn) {
+            e.stopPropagation();
+            setActiveModeUI('VALIDATOR');
+            renderAll();
+            runSingleStockValidator(gridValBtn.dataset.valSym);
+            document.getElementById('sec-step3').scrollIntoView({ behavior: 'smooth' });
             return;
           }
           const etfBtn = e.target.closest('.etf-capsule-btn');
@@ -2080,14 +2546,70 @@
           }
         });
 
-        // Plan C Chart Modal Controls
+        // Plan C Chart Modal & Finviz Chart Grid Wall Controls
+        document.getElementById('btn-view-table').addEventListener('click', () => {
+          activeViewMode = 'TABLE';
+          localStorage.setItem(VIEW_STORAGE_KEY, activeViewMode);
+          renderAll();
+        });
+        document.getElementById('btn-view-grid').addEventListener('click', () => {
+          activeViewMode = 'GRID';
+          localStorage.setItem(VIEW_STORAGE_KEY, activeViewMode);
+          renderAll();
+        });
+        document.querySelectorAll('.btn-grid-cols').forEach(btn => {
+          btn.addEventListener('click', () => {
+            gridCols = parseInt(btn.dataset.gcols, 10) || 4;
+            syncViewModeUI();
+            if (activeViewMode === 'GRID') renderChartGrid();
+          });
+        });
+        document.querySelectorAll('.btn-grid-range').forEach(btn => {
+          btn.addEventListener('click', () => {
+            gridRangeBars = parseInt(btn.dataset.grange, 10) || 125;
+            syncViewModeUI();
+            if (activeViewMode === 'GRID') renderChartGrid();
+          });
+        });
+        document.getElementById('btn-grid-starred-only').addEventListener('click', () => {
+          gridStarredOnly = !gridStarredOnly;
+          renderAll();
+        });
+        document.getElementById('btn-copy-starred').addEventListener('click', () => {
+          if (!starredSet.size) { showToast('尚未標記任何股票（請按圖表左上角 ☆）'); return; }
+          copyText(Array.from(starredSet).join(','));
+        });
+        document.getElementById('btn-clear-starred').addEventListener('click', () => {
+          if (!starredSet.size) return;
+          starredSet.clear();
+          gridStarredOnly = false;
+          renderAll();
+          showToast('已清空所有星號標記');
+        });
+        document.getElementById('btn-chart-prev').addEventListener('click', () => stepModalChart(-1));
+        document.getElementById('btn-chart-next').addEventListener('click', () => stepModalChart(1));
+        document.getElementById('btn-chart-star').addEventListener('click', () => { if (chartState.sym) toggleStarTicker(chartState.sym); });
+
+        let gridResizeTimer = null;
+        window.addEventListener('resize', () => {
+          if (activeViewMode !== 'GRID') return;
+          clearTimeout(gridResizeTimer);
+          gridResizeTimer = setTimeout(() => renderChartGrid(), 180);
+        });
+
         document.getElementById('btn-close-chart-modal').addEventListener('click', closeInteractiveChart);
         document.getElementById('chart-modal').addEventListener('click', (e) => {
           if (e.target.id === 'chart-modal') closeInteractiveChart();
         });
         document.addEventListener('keydown', (e) => {
-          if (e.key === 'Escape' && !document.getElementById('chart-modal').classList.contains('hidden')) {
-            closeInteractiveChart();
+          const modalOpen = !document.getElementById('chart-modal').classList.contains('hidden');
+          if (!modalOpen) return;
+          if (e.key === 'Escape') { closeInteractiveChart(); return; }
+          if (e.key === 'ArrowLeft') { e.preventDefault(); stepModalChart(-1); return; }
+          if (e.key === 'ArrowRight') { e.preventDefault(); stepModalChart(1); return; }
+          if ((e.key === 's' || e.key === 'S') && !e.ctrlKey && !e.metaKey) {
+            e.preventDefault();
+            if (chartState.sym) toggleStarTicker(chartState.sym);
           }
         });
         document.getElementById('btn-chart-mode-qts').addEventListener('click', () => {
@@ -2211,6 +2733,7 @@
 
         fetchFromCloud(true);
         loadValidatorDb();
+        loadChartsOhlcv();
       });
     })();
   </script>
