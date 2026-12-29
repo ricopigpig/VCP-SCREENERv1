@@ -1559,6 +1559,35 @@ def analyze_canonical_base_pattern(
     elif tight_7d_pct > 0:
         wave_text = f"近7日波幅 {tight_7d_pct}%"
 
+    # 4. 3-Stage Pattern Maturity & Early-Forming Preparation Radar
+    dist_base_hi = round(((cur_close / base_high) - 1.0) * 100.0, 1) if base_high > 0 else 0.0
+    if cur_close > struct_pivot * 1.05:
+        pattern_stage = "EXTENDED"
+        pattern_stage_label = "⚠️ 已延伸忌高追"
+        early_note = f"現價已高過結構 Pivot ${struct_pivot} 達 +{dist_struct_pct:.1f}%，切忌高位追入，等回調 10/21EMA 再部署。"
+    elif cur_close >= struct_pivot * 0.995:
+        pattern_stage = "BREAKOUT"
+        pattern_stage_label = "🚀 已突破 Pivot"
+        if volume_state == "BREAKOUT_CONFIRMED":
+            early_note = f"已放量突破結構 Pivot ${struct_pivot}（Vol {vol_today_x}x ≥ 1.4x），屬有效買入區（B1: ${struct_pivot}–${round(struct_pivot*1.01, 2)}）。"
+        elif volume_state == "LOW_VOL_BREAKOUT":
+            early_note = f"雖已越過 Pivot ${struct_pivot} 但成交量僅 {vol_today_x}x（<1.0x），屬無量假破風險，等放量確認先加碼。"
+        else:
+            early_note = f"正貼近 Pivot ${struct_pivot} 嘗試突破（Vol {vol_today_x}x），觀察尾市能否放量站穩。"
+    elif -5.5 <= dist_struct_pct < -0.5 and (is_vdu_pocket or is_pocket_pivot or pattern_code in ("HTF", "CWH", "W_BASE", "VCP_3T", "VCP_2T", "FLAT_BASE", "3WT")):
+        pattern_stage = "READY_AT_PIVOT"
+        pattern_stage_label = "🔥 已成形待爆"
+        early_note = f"形態緊湊且距結構 Pivot ${struct_pivot} 僅 {abs(dist_struct_pct):.1f}%（3D量 {vol_3d_x}x），可提前掛 Stop-Limit 買單：觸發 ${struct_pivot} / 限價上限 ${round(struct_pivot*1.01, 2)}。"
+    else:
+        pattern_stage = "EARLY_FORMING"
+        pattern_stage_label = "🌱 早期形成中"
+        if -15.0 <= dist_base_hi <= -4.5 and cur_close >= sma50 * 0.98:
+            early_note = f"正在底座上半部修復（距底座頂 ${base_high} {dist_base_hi:.1f}%），留意未來 1–2 週會否縮量築出右側杯柄/VCP 小平台，提早納入觀察清單。"
+        elif len(wave_depths) >= 1:
+            early_note = f"已完成第 {len(wave_depths)} 段收縮（{wave_text}），距右側 Pivot ${struct_pivot} 尚有 {abs(dist_struct_pct):.1f}%，等右側進一步縮量收窄再掛限價單。"
+        else:
+            early_note = f"處於上升趨勢整固初期，距結構壓力位 ${struct_pivot} 尚有 {abs(dist_struct_pct):.1f}%，持續觀察量縮收斂信號。"
+
     return {
         "pivotPrice": struct_pivot,
         "baseHigh": base_high,
@@ -1566,6 +1595,9 @@ def analyze_canonical_base_pattern(
         "patternCode": pattern_code,
         "patternName": pattern_name,
         "patternDetail": pattern_detail,
+        "patternStage": pattern_stage,
+        "patternStageLabel": pattern_stage_label,
+        "earlyFormingNote": early_note,
         "vcpWaves": wave_depths,
         "vcpWaveText": wave_text,
         "tightPocketPct": tight_7d_pct,
@@ -2113,12 +2145,21 @@ def evaluate_stock_and_collect_breadth(df, sym, sp500_set, ndx100_set, spy_ret_3
     )))
     oneil_note = f"距52週新高 -{round(dist_high_pct, 1)}% | RS Alpha {round(rs_alpha, 1):+.1f} | U/D量比 {ud_vol_ratio}x | 形態：{pattern_name}" + (" | ⭐RS領先破頂(H•)" if rs_before_price else "") + "。"
 
+    is_true_leader = bool(
+        rs_before_price or
+        (rs_3m_new_high and rs_vs_spx_3m >= 15.0) or
+        (rs_line_above_ma20 and rs_spx_slope_20d >= 4.0 and rs_vs_spx_3m >= 20.0)
+    )
     long_cand = {
         "price": round(cur_close, 2),
         "pivotPrice": pivot_price,
         "baseHigh": base_high_price,
         "distToPivotPct": dist_to_pivot_pct,
         "patternCode": pat_info["patternCode"],
+        "patternStage": pat_info["patternStage"],
+        "patternStageLabel": pat_info["patternStageLabel"],
+        "earlyFormingNote": pat_info["earlyFormingNote"],
+        "isTrueLeader": is_true_leader,
         "vcpWaves": pat_info["vcpWaves"],
         "vcpWaveText": pat_info["vcpWaveText"],
         "tightPocketPct": pat_info["tightPocketPct"],

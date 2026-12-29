@@ -155,43 +155,43 @@
       </div>
     </section>
 
-    <!-- ==================== VISUAL 4-STEP INTERACTIVE WORKFLOW STEPPER ==================== -->
-    <section id="workflow-stepper" class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
-      <button type="button" data-jump="sec-step1" class="step-card text-left glass-card rounded-2xl p-3 border-slate-800 cursor-pointer">
+    <!-- ==================== 4-STEP MACRO-TO-MICRO TABBED WORKSPACE BAR ==================== -->
+    <section id="workflow-stepper" class="grid grid-cols-2 lg:grid-cols-4 gap-2 text-xs">
+      <button type="button" data-tab="MACRO" class="ws-tab-btn step-card text-left glass-card rounded-2xl p-2.5 border-emerald-500/60 bg-emerald-950/20 cursor-pointer">
         <div class="flex items-center justify-between">
-          <span class="text-[10px] font-extrabold text-emerald-400 tracking-wide">STEP 1 · 大市開關</span>
+          <span class="text-[10px] font-extrabold text-emerald-400 tracking-wide">1. 🌍 大市環境 (MACRO)</span>
           <span id="wf-s1-pill" class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 text-[10px] font-extrabold">—</span>
         </div>
         <div id="wf-s1-main" class="font-extrabold text-white mt-1 truncate">載入中...</div>
-        <div id="wf-s1-sub" class="text-[10px] text-slate-400 mt-0.5 truncate">決定今日總倉位上限</div>
+        <div id="wf-s1-sub" class="text-[10px] text-slate-400 mt-0.5 truncate">決定倉位上限與進出開關</div>
       </button>
 
-      <button type="button" data-jump="sec-step2" class="step-card text-left glass-card rounded-2xl p-3 border-slate-800 cursor-pointer">
+      <button type="button" data-tab="SECTOR" class="ws-tab-btn step-card text-left glass-card rounded-2xl p-2.5 border-slate-800 cursor-pointer">
         <div class="flex items-center justify-between">
-          <span class="text-[10px] font-extrabold text-sky-400 tracking-wide">STEP 2 · 強勢賽道</span>
+          <span class="text-[10px] font-extrabold text-sky-400 tracking-wide">2. 🔥 強勢板塊 (SECTOR)</span>
           <span id="wf-s2-pill" class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 text-[10px] font-extrabold">—</span>
         </div>
-        <div id="wf-s2-main" class="font-extrabold text-white mt-1 truncate">讀取領漲 ETF...</div>
-        <div class="text-[10px] text-slate-400 mt-0.5 truncate">點擊 ETF 膠囊一鍵鎖定板塊</div>
+        <div id="wf-s2-main" class="font-extrabold text-white mt-1 truncate">讀取領漲/轉強 ETF...</div>
+        <div class="text-[10px] text-slate-400 mt-0.5 truncate">鎖定 Leading / Improving 賽道</div>
       </button>
 
-      <button type="button" data-jump="sec-step3" class="step-card text-left glass-card rounded-2xl p-3 border-slate-800 cursor-pointer">
+      <button type="button" data-tab="SCREENER" class="ws-tab-btn step-card text-left glass-card rounded-2xl p-2.5 border-slate-800 cursor-pointer">
         <div class="flex items-center justify-between">
-          <span class="text-[10px] font-extrabold text-amber-400 tracking-wide">STEP 3 · 揀股 / 體檢</span>
+          <span class="text-[10px] font-extrabold text-amber-400 tracking-wide">3. 🖼️ 選股雷達 (STOCK)</span>
           <span id="wf-s3-pill" class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 text-[10px] font-extrabold">—</span>
         </div>
-        <div id="wf-s3-main" class="font-extrabold text-white mt-1 truncate">🏆 冠軍精選優先</div>
-        <div class="text-[10px] text-slate-400 mt-0.5 truncate">預設隱藏雜訊，按 ▸ 詳情展開</div>
+        <div id="wf-s3-main" class="font-extrabold text-white mt-1 truncate">強勢板塊 + 早期領袖優先</div>
+        <div class="text-[10px] text-slate-400 mt-0.5 truncate">Finviz 圖表牆 • 6大形態 • 量價三態</div>
       </button>
 
-      <a id="wf-s4-link" href="./dashboard.html" target="_blank" rel="noopener noreferrer" class="step-card text-left glass-card rounded-2xl p-3 border-slate-800 block">
+      <button type="button" data-tab="VALIDATOR" class="ws-tab-btn step-card text-left glass-card rounded-2xl p-2.5 border-slate-800 cursor-pointer">
         <div class="flex items-center justify-between">
-          <span class="text-[10px] font-extrabold text-purple-400 tracking-wide">STEP 4 · 落盤風控</span>
-          <span class="px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-300 text-[10px] font-extrabold">Dashboard ↗</span>
+          <span class="text-[10px] font-extrabold text-purple-400 tracking-wide">4. 🔍 單股體檢 (CHECK)</span>
+          <span class="px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-300 text-[10px] font-extrabold">3,000+ 股</span>
         </div>
-        <div id="wf-s4-main" class="font-extrabold text-white mt-1 truncate">1.8×ADR 等比縮倉</div>
-        <div id="wf-s4-sub" class="text-[10px] text-slate-400 mt-0.5 truncate">嚴守單筆 0.5%–1.0% 風險</div>
-      </a>
+        <div class="font-extrabold text-white mt-1 truncate">早期形態潛力 + 限價單藍圖</div>
+        <div class="text-[10px] text-slate-400 mt-0.5 truncate">直接睇圖 • 評估形成中形態與止蝕</div>
+      </button>
     </section>
 
     <!-- ==================== STEP 1: FOCUSED MACRO & DUAL-BENCHMARK FTD / DD BOARD ==================== -->
@@ -234,6 +234,11 @@
         </div>
         <div id="macro-10-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5"></div>
       </div>
+      <div class="pt-2 border-t border-slate-800/70 flex justify-end">
+        <button type="button" data-tab="SECTOR" class="ws-next-btn px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-xs cursor-pointer">
+          下一步：前往 2. 🔥 強勢板塊輪動 (Sector) ➔
+        </button>
+      </div>
     </section>
 
     <!-- ==================== STEP 2: COMPACT LEADING ETF RIBBON ==================== -->
@@ -241,21 +246,25 @@
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap items-center gap-1.5">
           <span class="px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/35 text-[10px] font-extrabold mr-1">STEP 2</span>
-          <span class="text-xs font-extrabold text-white mr-1">強勢板塊 ETF</span>
+          <span class="text-xs font-extrabold text-white mr-1">強勢與轉強板塊 ETF（點任何卡片即跳至選股雷達鎖定該板塊）</span>
           <div id="etf-top-capsules" class="flex flex-wrap items-center gap-1.5 text-xs"></div>
         </div>
         <div class="flex items-center gap-2 shrink-0">
           <button id="btn-clear-etf-filter" type="button" class="hidden px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 border border-rose-500/40 text-[11px] font-bold cursor-pointer">
             ✕ 清除板塊過濾
           </button>
+          <button id="btn-jump-strong-sectors" type="button"
+            class="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold cursor-pointer">
+            🚀 查看全部領先/轉強板塊候選股 ➔
+          </button>
           <button id="btn-toggle-etf-matrix" type="button"
-            class="px-3 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-bold cursor-pointer">
+            class="hidden px-3 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-bold cursor-pointer">
             🗺️ 25+ ETF 視覺熱力圖 ▾
           </button>
         </div>
       </div>
 
-      <div id="etf-matrix-drawer" class="hidden pt-3 border-t border-slate-800 space-y-3">
+      <div id="etf-matrix-drawer" class="pt-3 border-t border-slate-800 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
           <div class="flex flex-wrap items-center gap-2 text-slate-400">
             <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-bold">🟢 Leading 領先</span>
@@ -271,65 +280,59 @@
     </section>
 
     <!-- ==================== STEP 3: FOCUSED SCREENER & SINGLE-STOCK VALIDATOR ==================== -->
-    <section id="sec-step3" class="glass-card rounded-2xl p-4 space-y-3 text-xs">
-      <!-- Prominent Always-Visible Single-Stock Quick Check Bar -->
-      <div id="quick-stock-check-bar" class="rounded-xl bg-sky-950/35 border border-sky-500/40 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
-        <div class="flex flex-wrap items-center gap-2">
-          <span class="px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/40 text-[10px] font-extrabold">🔍 單股深度體檢</span>
-          <span class="text-[11px] text-slate-300">想查任何一隻美股（含死亡交叉 / 6大框架 / 1.8×ADR 止蝕）？</span>
-        </div>
-        <div class="flex flex-wrap items-center gap-1.5">
-          <input id="quick-val-input" type="text" placeholder="輸入代號如 PANW / GOOG..."
-            class="px-2.5 py-1 rounded-lg bg-slate-950 border border-sky-500/45 text-white text-xs font-bold uppercase w-44 focus:border-sky-400 focus:outline-none" />
-          <button id="btn-quick-val-go" type="button"
-            class="px-3 py-1 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-xs cursor-pointer">立即體檢 ↗</button>
-        </div>
+    <section id="sec-step3" class="glass-card rounded-2xl p-3.5 sm:p-4 space-y-2.5 text-xs">
+      <!-- Active Sector Filter Pill (shown when locked from Step 2) -->
+      <div id="step3-active-sector-bar" class="hidden rounded-xl bg-sky-950/40 border border-sky-500/40 px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+        <span id="step3-active-sector-text" class="text-sky-200 font-bold"></span>
+        <button id="btn-step3-clear-etf" type="button" class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/40 font-bold cursor-pointer">✕ 解除板塊鎖定</button>
       </div>
-      <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-800/80">
+      <div id="step3-screener-header" class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800/80">
         <div class="flex flex-wrap items-center gap-1.5">
-          <span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/35 text-[10px] font-extrabold mr-1">STEP 3</span>
-          <button id="btn-mode-long" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-500 text-slate-950 font-extrabold cursor-pointer">📈 做多雷達 (<span id="cnt-all">0</span>)</button>
-          <button id="btn-mode-validator" type="button" class="px-3 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/40 font-extrabold cursor-pointer">🔍 單股深度體檢</button>
-          <button id="btn-mode-short" type="button" class="px-3 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/40 font-extrabold cursor-pointer">📉 沽空對沖 (<span id="cnt-short">0</span>)</button>
+          <button id="btn-mode-long" type="button" class="px-2.5 py-1 rounded-lg bg-emerald-500 text-slate-950 font-extrabold cursor-pointer">📈 做多 (<span id="cnt-all">0</span>)</button>
+          <button id="btn-mode-short" type="button" class="px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/40 font-extrabold cursor-pointer">📉 沽空 (<span id="cnt-short">0</span>)</button>
+          <button id="btn-mode-validator" type="button" class="hidden"></button>
           <span id="long-presets-sep" class="text-slate-700 mx-0.5">|</span>
-          <div id="long-presets-wrap" class="flex flex-wrap items-center gap-1.5">
-            <button type="button" data-preset="CHAMPION" title="Pass 2 實測冠軍：≥3框架共振 或 (QTS-FACTOR+PURE-ALPHA)" class="preset-btn px-2.5 py-1.5 rounded-lg bg-emerald-500 text-slate-950 font-extrabold cursor-pointer">🏆 冠軍精選 (<span id="cnt-champ">0</span>)</button>
-            <button type="button" data-preset="META_RS" title="J. Law M.E.T.A. 強勢股 10/20EMA 回調或放量收復" class="preset-btn px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 font-bold cursor-pointer">💎 強勢回調 (<span id="cnt-meta">0</span>)</button>
-            <button type="button" data-preset="PURE_ALPHA" title="最低回撤 (-18%) & 最高勝率 (39%) 框架" class="preset-btn px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-fuchsia-300 font-bold cursor-pointer">🛡️ 低回撤防禦 (<span id="cnt-pa">0</span>)</button>
-            <button type="button" data-preset="ALL" class="preset-btn px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold cursor-pointer">📋 全部</button>
-            <button id="btn-rs90-only" type="button" title="一鍵只顯示 RS > 90（RS 91–99）頂尖領袖股，可配合任何上方分類疊加" class="px-2.5 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/45 font-extrabold cursor-pointer">🔥 僅 RS &gt; 90 (<span id="cnt-rs90">0</span>)</button>
+          <div id="long-presets-wrap" class="flex flex-wrap items-center gap-1">
+            <button type="button" data-preset="CHAMPION" title="Pass 2 實測冠軍：≥3框架共振 或 (QTS-FACTOR+PURE-ALPHA)" class="preset-btn px-2 py-1 rounded-lg bg-emerald-500 text-slate-950 font-extrabold cursor-pointer">🏆 冠軍 (<span id="cnt-champ">0</span>)</button>
+            <button type="button" data-preset="META_RS" title="J. Law M.E.T.A. 強勢股 10/20EMA 回調或放量收復" class="preset-btn px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 font-bold cursor-pointer">💎 回調 (<span id="cnt-meta">0</span>)</button>
+            <button type="button" data-preset="PURE_ALPHA" title="最低回撤 (-18%) & 最高勝率 (39%) 框架" class="preset-btn px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-fuchsia-300 font-bold cursor-pointer">🛡️ 防禦 (<span id="cnt-pa">0</span>)</button>
+            <button type="button" data-preset="ALL" class="preset-btn px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold cursor-pointer">📋 全部</button>
+            <button id="btn-rs90-only" type="button" title="一鍵只顯示 RS > 90 頂尖領袖股" class="px-2 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/45 font-extrabold cursor-pointer">🔥 RS&gt;90 (<span id="cnt-rs90">0</span>)</button>
+            <button id="btn-strong-sectors-only" type="button" title="只看 Leading / Improving 強勢與轉強板塊（同時保留 👑 早期領袖股！）" class="px-2 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/40 font-extrabold cursor-pointer">🚀 強勢板塊</button>
+            <button id="btn-true-leaders-only" type="button" title="專找早於大市見底、率先創 RS 新高嘅超級領袖股" class="px-2 py-1 rounded-lg bg-purple-500/15 hover:bg-purple-500/25 text-purple-300 border border-purple-500/40 font-extrabold cursor-pointer">👑 早期領袖 (<span id="cnt-leaders">0</span>)</button>
           </div>
         </div>
 
-        <div id="long-search-wrap" class="flex flex-wrap items-center gap-2">
-          <select id="f-rs" title="按最低 RS 評分過濾強勢龍頭" class="px-2.5 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-amber-300 font-bold focus:border-amber-400 focus:outline-none">
+        <div id="long-search-wrap" class="flex flex-wrap items-center gap-1.5">
+          <select id="f-sort" title="股票列表排序方式" class="px-2 py-1 rounded-lg bg-slate-950 border border-slate-700 text-sky-300 font-bold text-[11px] focus:border-sky-400 focus:outline-none">
+            <option value="SECTOR_LEAD_RS" selected>排序：強勢板塊+領袖優先 ↓</option>
+            <option value="RS_DESC">排序：RS 高→低 ↓</option>
+            <option value="NEAR_PIVOT">排序：最接近 Pivot ↑</option>
+            <option value="CHAMPION">排序：放量 + 共振框架</option>
+            <option value="RS_3M">排序：3M 相對強度</option>
+            <option value="SCORE">排序：綜合評分</option>
+          </select>
+          <select id="f-rs" title="按最低 RS 評分過濾強勢龍頭" class="hidden px-2 py-1 rounded-lg bg-slate-950 border border-slate-700 text-amber-300 font-bold text-[11px] focus:border-amber-400 focus:outline-none">
             <option value="0" selected>RS：全部</option>
             <option value="85">RS ≥ 85</option>
             <option value="91">RS &gt; 90 (領袖)</option>
             <option value="95">RS ≥ 95 (Top 5%)</option>
             <option value="98">RS ≥ 98 (極致龍頭)</option>
           </select>
-          <select id="f-mcap" title="按市值收窄選股範圍" class="px-2.5 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-emerald-300 font-bold focus:border-emerald-400 focus:outline-none">
-            <option value="2" selected>市值 ≥ $2B</option>
-            <option value="5">市值 ≥ $5B (≈R1000)</option>
-            <option value="10">市值 ≥ $10B</option>
-            <option value="0">市值：全部</option>
+          <select id="f-mcap" title="按市值收窄選股範圍" class="px-2 py-1 rounded-lg bg-slate-950 border border-slate-700 text-emerald-300 font-bold text-[11px] focus:border-emerald-400 focus:outline-none">
+            <option value="2" selected>≥ $2B</option>
+            <option value="5">≥ $5B</option>
+            <option value="10">≥ $10B</option>
+            <option value="0">全市值</option>
           </select>
-          <select id="f-sort" title="股票列表排序方式" class="px-2.5 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-sky-300 font-bold focus:border-sky-400 focus:outline-none">
-            <option value="RS_DESC" selected>排序：RS 高→低 ↓</option>
-            <option value="NEAR_PIVOT">排序：最接近 Pivot ↑</option>
-            <option value="CHAMPION">排序：放量 + 共振框架</option>
-            <option value="RS_3M">排序：3M 相對強度</option>
-            <option value="SCORE">排序：綜合評分</option>
-          </select>
-          <input id="f-search" type="text" placeholder="搜尋代號或板塊..."
-            class="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-white w-32 sm:w-40 focus:border-emerald-500 focus:outline-none" />
+          <input id="f-search" type="text" placeholder="搜尋代號..."
+            class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-700 text-white w-28 sm:w-32 focus:border-emerald-500 focus:outline-none" />
           <button id="btn-toggle-adv-filters" type="button"
-            class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold cursor-pointer">
-            ⚙ 進階篩選 <span id="adv-filter-badge" class="hidden ml-1 px-1.5 rounded-full bg-emerald-500 text-slate-950 text-[10px] font-extrabold">0</span> ▾
+            class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold cursor-pointer">
+            ⚙ 篩選 <span id="adv-filter-badge" class="hidden ml-1 px-1.5 rounded-full bg-emerald-500 text-slate-950 text-[10px] font-extrabold">0</span>
           </button>
           <button id="btn-reset-filters" type="button"
-            class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold cursor-pointer">重設</button>
+            class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold cursor-pointer">重設</button>
         </div>
       </div>
 
@@ -424,6 +427,12 @@
             <option value="POCKET_PIVOT">🔵 僅機構點火 (PPV)</option>
             <option value="HIDE_LOW_VOL">🛡️ 排除無量假破風險</option>
           </select>
+          <select id="f-stage" title="按形態成熟度篩選（找出已成形待爆或早期形成中潛力股）" class="px-2 py-1 rounded-lg bg-slate-950 border border-slate-700 text-emerald-200 font-bold text-[10px] focus:border-emerald-400 focus:outline-none">
+            <option value="ALL" selected>🌱 階段：全部</option>
+            <option value="READY_AT_PIVOT">🔥 已成形待爆 (可掛限價單)</option>
+            <option value="EARLY_FORMING">🌱 早期形成中 (提早佈局)</option>
+            <option value="BREAKOUT">🚀 已突破 Pivot</option>
+          </select>
           <select id="f-pattern-quick" title="按 6 大經典底座形態快速篩選" class="px-2 py-1 rounded-lg bg-slate-950 border border-slate-700 text-indigo-200 font-bold text-[10px] focus:border-indigo-400 focus:outline-none">
             <option value="ALL" selected>📐 形態：全部</option>
             <option value="High Tight Flag">HTF 高位旗形</option>
@@ -516,11 +525,11 @@
             <button type="button" data-val-sym="PANW" class="btn-quick-val px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-300 font-bold cursor-pointer">PANW</button>
             <button type="button" data-val-sym="ANET" class="btn-quick-val px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-300 font-bold cursor-pointer">ANET</button>
             <button type="button" data-val-sym="CRWD" class="btn-quick-val px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 font-bold cursor-pointer">CRWD</button>
+            <button type="button" data-val-sym="IBM" class="btn-quick-val px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold cursor-pointer">IBM</button>
+            <button type="button" data-val-sym="AVGO" class="btn-quick-val px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold cursor-pointer">AVGO</button>
+            <button type="button" data-val-sym="AMZN" class="btn-quick-val px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold cursor-pointer">AMZN</button>
             <button type="button" data-val-sym="GOOG" class="btn-quick-val px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-rose-300 font-bold cursor-pointer">GOOG</button>
             <button type="button" data-val-sym="NVDA" class="btn-quick-val px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold cursor-pointer">NVDA</button>
-            <button type="button" data-val-sym="AAPL" class="btn-quick-val px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold cursor-pointer">AAPL</button>
-            <button type="button" data-val-sym="TSLA" class="btn-quick-val px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold cursor-pointer">TSLA</button>
-            <button type="button" data-val-sym="PLTR" class="btn-quick-val px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold cursor-pointer">PLTR</button>
           </div>
         </div>
         <div id="validator-result">
@@ -640,7 +649,10 @@
       let validatorDb = { updatedAt: '', count: 0, stocks: {} };
       let chartsOhlcvData = null;
       let chartsOhlcvPromise = null;
-      let activeViewMode = localStorage.getItem(VIEW_STORAGE_KEY) || 'TABLE'; // TABLE | GRID
+      let activeTab = 'MACRO'; // MACRO | SECTOR | SCREENER | VALIDATOR
+      let activeViewMode = localStorage.getItem(VIEW_STORAGE_KEY) || 'GRID'; // Default to Finviz Chart Grid Wall!
+      let strongSectorsOnly = false;
+      let trueLeadersOnly = false;
       let gridCols = 4; // 3 | 4 | 5
       let gridRangeBars = 125; // 65 (3M) | 125 (6M) | 252 (1Y)
       let gridStarredOnly = false;
@@ -1195,21 +1207,58 @@
         const secFilter = document.getElementById('f-sector').value;
         const patFilter = document.getElementById('f-pattern').value;
         const volStateFilter = (document.getElementById('f-volstate') && document.getElementById('f-volstate').value) || 'ALL';
+        const stageFilter = (document.getElementById('f-stage') && document.getElementById('f-stage').value) || 'ALL';
         const minAdr = parseFloat(document.getElementById('f-adr').value) || 0;
         const maxStop = parseFloat(document.getElementById('f-stop').value);
         const safeOnly = document.getElementById('f-safe-earnings').checked;
         const minRs = parseInt(document.getElementById('f-rs').value, 10) || 0;
-        const sortBy = document.getElementById('f-sort').value || 'RS_DESC';
+        const sortBy = document.getElementById('f-sort').value || 'SECTOR_LEAD_RS';
         const q = (document.getElementById('f-search').value || '').trim().toUpperCase();
 
-        // Sync one-click 🔥 僅 RS > 90 button highlight state
+        // Sync toggle button highlights (RS>90, Strong Sectors, Early Leaders)
         const rs90Btn = document.getElementById('btn-rs90-only');
         if (rs90Btn) {
           const isRs90Active = minRs >= 91;
           rs90Btn.className = isRs90Active
-            ? 'px-2.5 py-1.5 rounded-lg bg-amber-400 text-slate-950 border border-amber-300 font-extrabold cursor-pointer shadow-sm'
-            : 'px-2.5 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/45 font-extrabold cursor-pointer';
+            ? 'px-2 py-1 rounded-lg bg-amber-400 text-slate-950 border border-amber-300 font-extrabold cursor-pointer shadow-sm'
+            : 'px-2 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/45 font-extrabold cursor-pointer';
         }
+        const ssBtn = document.getElementById('btn-strong-sectors-only');
+        if (ssBtn) {
+          ssBtn.className = strongSectorsOnly
+            ? 'px-2 py-1 rounded-lg bg-sky-400 text-slate-950 border border-sky-300 font-extrabold cursor-pointer shadow-sm'
+            : 'px-2 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/40 font-extrabold cursor-pointer';
+        }
+        const tlBtn = document.getElementById('btn-true-leaders-only');
+        if (tlBtn) {
+          tlBtn.className = trueLeadersOnly
+            ? 'px-2 py-1 rounded-lg bg-purple-400 text-slate-950 border border-purple-300 font-extrabold cursor-pointer shadow-sm'
+            : 'px-2 py-1 rounded-lg bg-purple-500/15 hover:bg-purple-500/25 text-purple-300 border border-purple-500/40 font-extrabold cursor-pointer';
+        }
+
+        // Build Leading / Improving sector lookup from Step 2 ETF Rotation
+        const strongSectorSet = new Set();
+        const leadingSectorSet = new Set();
+        ((screenerData && screenerData.etfRotation) || []).forEach(etf => {
+          const quad = String(etf.quadrant || '').toUpperCase();
+          if (quad === 'LEADING' || quad === 'IMPROVING') {
+            (etf.sectors || []).forEach(s => {
+              const ns = normalizeSectorName(s);
+              strongSectorSet.add(ns);
+              if (quad === 'LEADING') leadingSectorSet.add(ns);
+            });
+          }
+        });
+        const isStrongSec = (item) => {
+          const ns = normalizeSectorName(item.sector);
+          const q2 = String(item.sectorQuadrant || '').toUpperCase();
+          return strongSectorSet.has(ns) || q2 === 'LEADING' || q2 === 'IMPROVING';
+        };
+        const isLeadingSec = (item) => {
+          const ns = normalizeSectorName(item.sector);
+          const q2 = String(item.sectorQuadrant || '').toUpperCase();
+          return leadingSectorSet.has(ns) || q2 === 'LEADING';
+        };
 
         const advCnt = (verdictFilter !== 'ALL' ? 1 : 0) + (minMatches > 1 ? 1 : 0) + (reqFw !== 'ALL' ? 1 : 0) +
           (secFilter !== 'ALL' ? 1 : 0) + (patFilter !== 'ALL' ? 1 : 0) + (minAdr > 0 ? 1 : 0) + (maxStop < 100 ? 1 : 0) + (safeOnly ? 1 : 0);
@@ -1245,6 +1294,10 @@
           if (volStateFilter === 'BREAKOUT_CONFIRMED' && item.volumeState !== 'BREAKOUT_CONFIRMED') return false;
           if (volStateFilter === 'POCKET_PIVOT' && item.volumeState !== 'POCKET_PIVOT' && !item.isPocketPivot) return false;
           if (volStateFilter === 'HIDE_LOW_VOL' && item.volumeState === 'LOW_VOL_BREAKOUT') return false;
+          if (stageFilter !== 'ALL' && item.patternStage !== stageFilter) return false;
+          // Challenge-backed rule: Strong Sectors filter keeps Leading/Improving sectors AND preserves early True Market Leaders!
+          if (strongSectorsOnly && !isStrongSec(item) && !item.isTrueLeader) return false;
+          if (trueLeadersOnly && !item.isTrueLeader) return false;
           if ((item.adrPct || 0) < minAdr) return false;
           if (item.stopDistPct > maxStop) return false;
           if (safeOnly && item.earningsSafe === false) return false;
@@ -1254,6 +1307,14 @@
         });
 
         list.sort((a, b) => {
+          if (sortBy === 'SECTOR_LEAD_RS') {
+            const tierA = (isLeadingSec(a) ? 2 : (isStrongSec(a) ? 1.5 : 0)) + (a.isTrueLeader ? 1.2 : 0);
+            const tierB = (isLeadingSec(b) ? 2 : (isStrongSec(b) ? 1.5 : 0)) + (b.isTrueLeader ? 1.2 : 0);
+            if (Math.abs(tierB - tierA) > 0.1) return tierB - tierA;
+            const rsDiff = (b.rsRating || 0) - (a.rsRating || 0);
+            if (rsDiff !== 0) return rsDiff;
+            return (b.matchCount || 0) - (a.matchCount || 0);
+          }
           if (sortBy === 'RS_DESC') {
             const rsDiff = (b.rsRating || 0) - (a.rsRating || 0);
             if (rsDiff !== 0) return rsDiff;
@@ -1290,12 +1351,15 @@
         const metaCnt = allCandidates.filter(c => c.passMetaRs).length;
         const paCnt = allCandidates.filter(c => c.passPureAlpha).length;
         const rs90Cnt = allCandidates.filter(c => (c.rsRating || 0) > 90).length;
+        const leadersCnt = allCandidates.filter(c => c.isTrueLeader).length;
         document.getElementById('cnt-all').textContent = allCandidates.length;
         document.getElementById('cnt-champ').textContent = champCnt;
         document.getElementById('cnt-meta').textContent = metaCnt;
         document.getElementById('cnt-pa').textContent = paCnt;
         const cntRs90El = document.getElementById('cnt-rs90');
         if (cntRs90El) cntRs90El.textContent = rs90Cnt;
+        const cntLeadEl = document.getElementById('cnt-leaders');
+        if (cntLeadEl) cntLeadEl.textContent = leadersCnt;
         document.getElementById('wf-s3-pill').textContent = champCnt + ' 冠軍';
         document.getElementById('wf-s3-main').textContent = '顯示 ' + list.length + ' / ' + allCandidates.length + ' 隻';
         if (showEl) showEl.textContent = activeViewMode === 'GRID' ? ('圖表牆：顯示 ' + list.length + ' 隻（點圖放大 • ←/→ 翻頁）') : ('顯示 ' + list.length + ' 隻（按 ▸ 詳情展開完整分析）');
@@ -1777,6 +1841,7 @@
               '<div class="flex items-center gap-1 min-w-0">' +
                 '<button type="button" data-star-sym="' + esc(sym) + '" class="btn-grid-star text-xs leading-none cursor-pointer ' + (isStar ? 'text-amber-400' : 'text-slate-500 hover:text-amber-300') + '" title="標記精選">' + (isStar ? '★' : '☆') + '</button>' +
                 '<button type="button" data-chart-sym="' + esc(sym) + '" class="btn-open-chart font-extrabold text-white hover:text-emerald-300 text-xs cursor-pointer tracking-tight">' + esc(sym) + '</button>' +
+                (item.isTrueLeader ? '<span title="👑 早期領袖股：早於大市見底或率先創 RS 新高" class="text-[10px]">👑</span>' : '') +
                 (rsTxt ? '<span class="px-1 rounded bg-amber-500/15 text-amber-300 font-bold text-[9px]">' + rsTxt + '</span>' : '') +
                 (lastDateTxt ? '<span class="text-[9px] text-slate-500 hidden sm:inline">' + lastDateTxt + '</span>' : '') +
               '</div>' +
@@ -1838,27 +1903,68 @@
         });
       }
 
+      function setActiveTab(tab) {
+        activeTab = tab;
+        if (tab === 'VALIDATOR') {
+          activeMode = 'VALIDATOR';
+        } else if (tab === 'SCREENER' && activeMode === 'VALIDATOR') {
+          activeMode = 'LONG';
+        }
+        document.querySelectorAll('.ws-tab-btn').forEach(btn => {
+          const on = btn.dataset.tab === tab;
+          btn.classList.toggle('border-emerald-500/70', on && tab === 'MACRO');
+          btn.classList.toggle('bg-emerald-950/25', on && tab === 'MACRO');
+          btn.classList.toggle('border-sky-500/70', on && tab === 'SECTOR');
+          btn.classList.toggle('bg-sky-950/25', on && tab === 'SECTOR');
+          btn.classList.toggle('border-amber-500/70', on && tab === 'SCREENER');
+          btn.classList.toggle('bg-amber-950/25', on && tab === 'SCREENER');
+          btn.classList.toggle('border-purple-500/70', on && tab === 'VALIDATOR');
+          btn.classList.toggle('bg-purple-950/25', on && tab === 'VALIDATOR');
+          btn.classList.toggle('border-slate-800', !on);
+          btn.classList.toggle('opacity-75', !on);
+        });
+        renderAll();
+      }
+
       function renderAll() {
         const dashUrl = getDashUrl();
         document.getElementById('btn-open-dashboard-top').href = dashUrl;
-        document.getElementById('wf-s4-link').href = dashUrl;
+        const wf4 = document.getElementById('wf-s4-link');
+        if (wf4) wf4.href = dashUrl;
 
-        const isListMode = activeMode === 'LONG' || activeMode === 'SHORT';
+        // Clean 4-Step Tabbed Workspace visibility (eliminates vertical overflow!)
+        document.getElementById('sec-step1').classList.toggle('hidden', activeTab !== 'MACRO');
+        document.getElementById('sec-step2').classList.toggle('hidden', activeTab !== 'SECTOR');
+        document.getElementById('sec-step3').classList.toggle('hidden', activeTab !== 'SCREENER' && activeTab !== 'VALIDATOR');
+
+        const isScreenerTab = activeTab === 'SCREENER';
+        const isValidatorTab = activeTab === 'VALIDATOR';
+        const isListMode = isScreenerTab && (activeMode === 'LONG' || activeMode === 'SHORT');
         const isGrid = isListMode && activeViewMode === 'GRID';
+
+        const s3Header = document.getElementById('step3-screener-header');
+        if (s3Header) s3Header.classList.toggle('hidden', !isScreenerTab);
+        const s3SecBar = document.getElementById('step3-active-sector-bar');
+        const s3SecTxt = document.getElementById('step3-active-sector-text');
+        if (s3SecBar) {
+          s3SecBar.classList.toggle('hidden', !isScreenerTab || !activeEtfFilter);
+          if (activeEtfFilter && s3SecTxt) {
+            s3SecTxt.textContent = '🔒 已由 Step 2 鎖定強勢賽道：' + activeEtfFilter.ticker + ' (' + (activeEtfFilter.name || '') + ')';
+          }
+        }
 
         document.getElementById('long-table-hint').classList.toggle('hidden', !isListMode);
         document.getElementById('chart-grid-section').classList.toggle('hidden', !isGrid);
-        document.getElementById('long-table-section').classList.toggle('hidden', activeMode !== 'LONG' || isGrid);
-        document.getElementById('long-filters-bar').classList.toggle('hidden', activeMode !== 'LONG' || !advFiltersOpen);
-        document.getElementById('long-presets-wrap').classList.toggle('hidden', activeMode !== 'LONG');
-        document.getElementById('long-presets-sep').classList.toggle('hidden', activeMode !== 'LONG');
-        document.getElementById('long-search-wrap').classList.toggle('hidden', activeMode === 'VALIDATOR');
-        document.getElementById('f-rs').classList.toggle('hidden', activeMode !== 'LONG');
-        document.getElementById('f-sort').classList.toggle('hidden', activeMode !== 'LONG');
-        document.getElementById('f-mcap').classList.toggle('hidden', activeMode !== 'LONG');
-        document.getElementById('btn-toggle-adv-filters').classList.toggle('hidden', activeMode !== 'LONG');
-        document.getElementById('validator-section').classList.toggle('hidden', activeMode !== 'VALIDATOR');
-        document.getElementById('short-table-section').classList.toggle('hidden', activeMode !== 'SHORT' || isGrid);
+        document.getElementById('long-table-section').classList.toggle('hidden', !isScreenerTab || activeMode !== 'LONG' || isGrid);
+        document.getElementById('long-filters-bar').classList.toggle('hidden', !isScreenerTab || activeMode !== 'LONG' || !advFiltersOpen);
+        document.getElementById('long-presets-wrap').classList.toggle('hidden', !isScreenerTab || activeMode !== 'LONG');
+        document.getElementById('long-presets-sep').classList.toggle('hidden', !isScreenerTab || activeMode !== 'LONG');
+        document.getElementById('long-search-wrap').classList.toggle('hidden', !isScreenerTab);
+        document.getElementById('f-sort').classList.toggle('hidden', !isScreenerTab || activeMode !== 'LONG');
+        document.getElementById('f-mcap').classList.toggle('hidden', !isScreenerTab || activeMode !== 'LONG');
+        document.getElementById('btn-toggle-adv-filters').classList.toggle('hidden', !isScreenerTab || activeMode !== 'LONG');
+        document.getElementById('validator-section').classList.toggle('hidden', !isValidatorTab);
+        document.getElementById('short-table-section').classList.toggle('hidden', !isScreenerTab || activeMode !== 'SHORT' || isGrid);
 
         syncViewModeUI();
         saveStarred();
@@ -2045,18 +2151,99 @@
         const adrHref = dashUrl + (dashUrl.includes('?') ? '&' : '?') + 'side=LONG&ticker=' + encodeURIComponent(sym) + '&entry=' + encodeURIComponent(piv) + '&stop=' + encodeURIComponent(smartStop) + '&setup=' + encodeURIComponent((cand && cand.patternName) || 'M.E.T.A. Pullback');
         const tvHref = 'https://www.tradingview.com/chart/?symbol=' + encodeURIComponent(sym);
 
+        // Compute Pattern Maturity & Early-Forming Stage + Limit Order Blueprint (works for ALL 3,000+ stocks!)
+        const vdu = cand && cand.vduRatio !== undefined ? cand.vduRatio : (dbRec && dbRec.vdu !== undefined ? dbRec.vdu : 1.0);
+        let pStageLabel = (cand && cand.patternStageLabel) || '';
+        let pStageNote = (cand && cand.earlyFormingNote) || '';
+        let pStageCls = 'border-sky-500/40 bg-sky-950/25 text-sky-100';
+        const pPatName = (cand && cand.patternName) || (above50 && above200 ? '上升趨勢底座觀察' : '未成形 / 空頭築底');
+        const pVolLabel = (cand && cand.volumeStateLabel) || (ebo ? '🟢 放量確認' : (vdu <= 0.78 ? '🟠 縮量乾涸' : '⚪ 正常量能'));
+        const pWaves = (cand && cand.vcpWaveText) || '';
+        const isEarlyLeader = Boolean((cand && cand.isTrueLeader) || (r3h && vsS >= 15) || (ra && slp20 >= 4 && vsS >= 20));
+
+        if (!pStageLabel) {
+          if (!above50 && !above200) {
+            pStageLabel = '❌ 空頭未見底';
+            pStageCls = 'border-rose-500/45 bg-rose-950/25 text-rose-100';
+            pStageNote = '現價低於 50/200SMA，未構成右側多頭底座，不宜提前掛買單，先等放量收復 50SMA。';
+          } else if (distPivVal < -5.0) {
+            pStageLabel = '⚠️ 已延伸忌高追';
+            pStageCls = 'border-amber-500/45 bg-amber-950/25 text-amber-100';
+            pStageNote = '現價已遠高於 Pivot $' + piv + '，等回調至 10/21EMA 縮量企穩再部署。';
+          } else if (distPivVal <= 0.5 && distPivVal >= -5.0) {
+            pStageLabel = '🚀 已突破 Pivot';
+            pStageCls = 'border-emerald-500/50 bg-emerald-950/25 text-emerald-100';
+            pStageNote = (vm >= 1.4 ? '已放量（' + vm + 'x）站上 Pivot $' + piv + '，屬有效突破買區！' : '已越過 Pivot $' + piv + '，但當日量僅 ' + vm + 'x，須留意尾市補量防無量假破。');
+          } else if (distPivVal > 0.5 && distPivVal <= 5.5 && above50) {
+            pStageLabel = '🔥 已成形待爆（可設限價單）';
+            pStageCls = 'border-emerald-500/55 bg-emerald-950/30 text-emerald-100';
+            pStageNote = '現價距結構 Pivot $' + piv + ' 僅 +' + distPivVal + '%（量比 ' + vdu + 'x），已進入右側待爆區，可提早喺券商預掛 Stop-Limit 買單！';
+          } else {
+            pStageLabel = '🌱 早期形成中（提早佈局觀察）';
+            pStageCls = 'border-indigo-500/50 bg-indigo-950/30 text-indigo-100';
+            pStageNote = (h52 >= -28 && h52 <= -8 && above50)
+              ? '正處於底座修復期（距 52W 高點 ' + h52 + '%，企穩 50SMA），具備演化成杯柄 (CWH) 或 VCP 嘅潛力！建議加入觀察清單，等右側進一步縮量收窄再掛單。'
+              : '正處於趨勢整固初期，距最近結構壓力位 $' + piv + ' 尚有 +' + distPivVal + '%，持續監察縮量收斂信號。';
+          }
+        } else {
+          pStageCls = cand.patternStage === 'READY_AT_PIVOT' ? 'border-emerald-500/55 bg-emerald-950/30 text-emerald-100'
+            : (cand.patternStage === 'EARLY_FORMING' ? 'border-indigo-500/50 bg-indigo-950/30 text-indigo-100'
+            : (cand.patternStage === 'BREAKOUT' ? 'border-sky-500/55 bg-sky-950/30 text-sky-100' : 'border-amber-500/45 bg-amber-950/25 text-amber-100'));
+        }
+
+        const limCap = Number((piv * 1.01).toFixed(2));
+        const riskPct = piv > 0 ? Number((((piv - smartStop) / piv) * 100).toFixed(1)) : 6.0;
+        const limitOrderText = sym + ' Stop-Limit Buy | Trigger(Pivot): $' + piv + ' | Limit Cap(+1%): $' + limCap + ' | Stop-Loss: $' + smartStop + ' (-' + riskPct + '%)';
+        const hasLocalBars = Boolean(chartsOhlcvData && chartsOhlcvData.ohlcv && chartsOhlcvData.ohlcv[sym] && chartsOhlcvData.ohlcv[sym].length >= 5);
+
         box.innerHTML =
           '<div class="space-y-3">' +
-            '<div class="rounded-2xl p-4 border ' + vCls + ' flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">' +
+            '<div class="rounded-2xl p-3.5 border ' + vCls + ' flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">' +
               '<div class="space-y-1">' +
-                '<div class="flex flex-wrap items-center gap-2"><span class="text-lg font-extrabold text-white">' + esc(sym) + '</span><span class="text-xs text-slate-300">' + esc(nm) + '</span><span class="px-2 py-0.5 rounded bg-slate-900/80 text-slate-300 text-[10px]">' + esc(sec) + '</span><span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-extrabold">' + mc + '/6 框架 • RS ' + rs + ' • A/D ' + ad + '</span></div>' +
+                '<div class="flex flex-wrap items-center gap-2"><span class="text-lg font-extrabold text-white">' + esc(sym) + '</span>' + (isEarlyLeader ? '<span class="px-1.5 py-0.5 rounded bg-purple-500/25 text-purple-200 border border-purple-400/40 text-[10px] font-extrabold">👑 早期領袖</span>' : '') + '<span class="text-xs text-slate-300">' + esc(nm) + '</span><span class="px-2 py-0.5 rounded bg-slate-900/80 text-slate-300 text-[10px]">' + esc(sec) + '</span><span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-extrabold">' + mc + '/6 框架 • RS ' + rs + ' • A/D ' + ad + '</span></div>' +
                 '<div class="text-sm font-extrabold">' + vTitle + '</div>' +
                 '<div class="text-xs opacity-90">' + esc(vWhy) + '</div>' +
               '</div>' +
-              '<div class="flex flex-wrap gap-2 shrink-0">' +
-                '<button type="button" data-chart-sym="' + esc(sym) + '" class="btn-open-chart px-3 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white font-extrabold text-xs cursor-pointer">📈 互動圖表</button>' +
-                '<a href="' + adrHref + '" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs">📊 落盤 ($' + smartStop + ') ↗</a>' +
-                '<a href="' + tvHref + '" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-300 font-bold text-xs">TV ↗</a>' +
+              '<div class="flex flex-wrap gap-1.5 shrink-0">' +
+                '<button type="button" data-chart-sym="' + esc(sym) + '" class="btn-open-chart px-3 py-1.5 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white font-extrabold text-xs cursor-pointer">⚡ 全屏雙引擎圖表</button>' +
+                '<a href="' + adrHref + '" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs">📊 一鍵落盤 ↗</a>' +
+                '<a href="' + tvHref + '" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-300 font-bold text-xs">TV ↗</a>' +
+              '</div>' +
+            '</div>' +
+            '<!-- Side-by-Side Embedded Chart + Early-Forming Potential & Limit Order Blueprint -->' +
+            '<div class="grid grid-cols-1 lg:grid-cols-12 gap-3">' +
+              '<div class="lg:col-span-7 rounded-2xl bg-[#0c111d] border border-slate-800 p-2.5 flex flex-col justify-between">' +
+                '<div class="flex items-center justify-between text-[10px] pb-1.5 px-1">' +
+                  '<span class="font-extrabold text-white">📈 ' + esc(sym) + ' 日線結構圖（20E / 50S / 200S • 50D 均量線 • Pivot 綠虛線）</span>' +
+                  '<button type="button" data-chart-sym="' + esc(sym) + '" class="btn-open-chart text-indigo-300 hover:text-indigo-200 font-bold cursor-pointer">放大 / 切 TradingView ↗</button>' +
+                '</div>' +
+                '<div class="w-full h-[250px] rounded-xl overflow-hidden bg-[#060911] border border-slate-800/80">' +
+                  (hasLocalBars
+                    ? '<canvas id="val-inline-canvas" class="btn-open-chart w-full h-full block cursor-pointer" data-chart-sym="' + esc(sym) + '"></canvas>'
+                    : '<div class="w-full h-full flex flex-col items-center justify-center gap-2 text-xs text-slate-400 p-4 text-center"><span>ℹ️ ' + esc(sym) + ' 屬於 3,000+ 體檢庫（未預載於本地 100 隻 OHLCV 縮圖庫）</span><button type="button" data-chart-sym="' + esc(sym) + '" class="btn-open-chart px-3.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold cursor-pointer">📺 即時載入 TradingView 原生互動圖表</button></div>') +
+                '</div>' +
+              '</div>' +
+              '<div class="lg:col-span-5 space-y-2.5">' +
+                '<div class="rounded-2xl p-3.5 border ' + pStageCls + ' space-y-1.5">' +
+                  '<div class="flex flex-wrap items-center justify-between gap-1">' +
+                    '<span class="text-xs font-extrabold">' + esc(pStageLabel) + '</span>' +
+                    '<span class="px-1.5 py-0.5 rounded bg-slate-900/70 text-[10px] font-bold">' + esc(pVolLabel) + '</span>' +
+                  '</div>' +
+                  '<div class="text-[11px] font-bold text-indigo-200">形態識別：' + esc(pPatName) + (pWaves ? (' · ' + esc(pWaves)) : '') + '</div>' +
+                  '<div class="text-[11px] leading-relaxed opacity-95">' + esc(pStageNote) + '</div>' +
+                '</div>' +
+                '<div class="rounded-2xl p-3.5 bg-slate-950/90 border border-emerald-500/35 space-y-2">' +
+                  '<div class="flex items-center justify-between">' +
+                    '<span class="text-xs font-extrabold text-emerald-300">📝 預掛限價買單藍圖（Stop-Limit）</span>' +
+                    '<button type="button" data-copy="' + esc(limitOrderText) + '" class="btn-copy-ticket px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 text-[10px] font-bold cursor-pointer">📋 複製參數</button>' +
+                  '</div>' +
+                  '<div class="grid grid-cols-3 gap-2 text-center font-mono tabular-nums">' +
+                    '<div class="p-2 rounded-xl bg-slate-900 border border-slate-800"><div class="text-[9px] text-slate-400">觸發價 (Pivot)</div><div class="text-xs font-extrabold text-emerald-400 mt-0.5">$' + piv + '</div></div>' +
+                    '<div class="p-2 rounded-xl bg-slate-900 border border-slate-800"><div class="text-[9px] text-slate-400">限價上限 (+1%)</div><div class="text-xs font-extrabold text-sky-300 mt-0.5">$' + limCap + '</div></div>' +
+                    '<div class="p-2 rounded-xl bg-slate-900 border border-slate-800"><div class="text-[9px] text-slate-400">建議止蝕 (-' + riskPct + '%)</div><div class="text-xs font-extrabold text-amber-300 mt-0.5">$' + smartStop + '</div></div>' +
+                  '</div>' +
+                  '<div class="text-[10px] text-slate-400">現價 $' + price + '（距 Pivot ' + (distPivVal >= 0 ? '+' : '') + distPivVal + '%）• 突破當日請確認放量 ≥ 1.4x 或 5m Flow Vol 達標。</div>' +
+                '</div>' +
               '</div>' +
             '</div>' +
             stockTaHtml +
@@ -2086,6 +2273,13 @@
               '</details>'
             ) : '') +
           '</div>';
+
+        if (hasLocalBars) {
+          requestAnimationFrame(() => {
+            const cv = document.getElementById('val-inline-canvas');
+            if (cv) drawMiniFinvizCanvas(cv, chartsOhlcvData.ohlcv[sym], findStockChartMeta(sym), 125);
+          });
+        }
       }
 
       // ==================== PLAN C: DUAL-ENGINE INTERACTIVE CHART ENGINE ====================
@@ -2577,13 +2771,31 @@
         document.getElementById('btn-integrity-detail').addEventListener('click', () => document.getElementById('integrity-drawer').classList.toggle('hidden'));
         document.getElementById('btn-close-integrity').addEventListener('click', () => document.getElementById('integrity-drawer').classList.add('hidden'));
 
-        // 4-Step Smooth Jump
-        document.querySelectorAll('[data-jump]').forEach(btn => {
+        // 4-Step Tabbed Workspace Navigation (Macro -> Sector -> Screener -> Validator)
+        document.querySelectorAll('.ws-tab-btn, .ws-next-btn').forEach(btn => {
           btn.addEventListener('click', () => {
-            const target = document.getElementById(btn.dataset.jump);
-            if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            const t = btn.dataset.tab;
+            if (t) {
+              setActiveTab(t);
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+              if (t === 'VALIDATOR') {
+                const inp = document.getElementById('val-ticker-input');
+                if (inp) inp.focus();
+              }
+            }
           });
         });
+        const btnJumpStrong = document.getElementById('btn-jump-strong-sectors');
+        if (btnJumpStrong) {
+          btnJumpStrong.addEventListener('click', () => {
+            activeEtfFilter = null;
+            strongSectorsOnly = true;
+            setActiveTab('SCREENER');
+            showToast('已篩選 🟢 Leading / 🔵 Improving 強勢板塊（並保留 👑 早期領袖股）');
+          });
+        }
+        const btnStep3Clear = document.getElementById('btn-step3-clear-etf');
+        if (btnStep3Clear) btnStep3Clear.addEventListener('click', () => { activeEtfFilter = null; renderAll(); });
 
         // Macro & ETF drawers
         document.getElementById('btn-toggle-macro-detail').addEventListener('click', () => document.getElementById('macro-detail-drawer').classList.toggle('hidden'));
@@ -2618,10 +2830,14 @@
           const gridValBtn = e.target.closest('#chart-grid-container .btn-row-validate');
           if (gridValBtn) {
             e.stopPropagation();
-            setActiveModeUI('VALIDATOR');
-            renderAll();
+            setActiveTab('VALIDATOR');
             runSingleStockValidator(gridValBtn.dataset.valSym);
-            document.getElementById('sec-step3').scrollIntoView({ behavior: 'smooth' });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            return;
+          }
+          const copyAny = e.target.closest('#validator-result .btn-copy-ticket');
+          if (copyAny) {
+            copyText(copyAny.dataset.copy);
             return;
           }
           const etfBtn = e.target.closest('.etf-capsule-btn');
@@ -2630,8 +2846,14 @@
             const found = (screenerData.etfRotation || []).find(item => item.ticker === sym);
             if (found) {
               activeEtfFilter = (activeEtfFilter && activeEtfFilter.ticker === sym) ? null : found;
-              showToast(activeEtfFilter ? ('已鎖定強勢板塊：' + found.ticker) : '已清除板塊過濾');
-              renderAll();
+              if (activeEtfFilter) {
+                strongSectorsOnly = false;
+                setActiveTab('SCREENER');
+                showToast('已鎖定強勢賽道 ' + found.ticker + ' 並跳至選股雷達');
+              } else {
+                showToast('已清除板塊過濾');
+                renderAll();
+              }
             }
           }
         });
@@ -2747,28 +2969,45 @@
           showToast(rsSel.value === '91' ? '已鎖定僅顯示 RS > 90 頂尖領袖股' : '已取消 RS > 90 限制');
         });
 
+        document.getElementById('btn-strong-sectors-only').addEventListener('click', () => {
+          strongSectorsOnly = !strongSectorsOnly;
+          renderAll();
+          showToast(strongSectorsOnly ? '已開啟：僅看 Leading/Improving 強勢板塊（保留 👑 早期領袖）' : '已取消強勢板塊限制');
+        });
+        document.getElementById('btn-true-leaders-only').addEventListener('click', () => {
+          trueLeadersOnly = !trueLeadersOnly;
+          renderAll();
+          showToast(trueLeadersOnly ? '已鎖定 👑 早期領袖股（早於大市見底 / 率先創 RS 新高）' : '已取消早期領袖限制');
+        });
+
         document.getElementById('btn-toggle-adv-filters').addEventListener('click', () => {
           advFiltersOpen = !advFiltersOpen;
-          document.getElementById('long-filters-bar').classList.toggle('hidden', activeMode !== 'LONG' || !advFiltersOpen);
+          document.getElementById('long-filters-bar').classList.toggle('hidden', activeTab !== 'SCREENER' || activeMode !== 'LONG' || !advFiltersOpen);
         });
         document.getElementById('btn-reset-filters').addEventListener('click', () => {
           activeEtfFilter = null;
+          strongSectorsOnly = false;
+          trueLeadersOnly = false;
           document.getElementById('f-sector').value = 'ALL';
           document.getElementById('f-rs').value = '0';
-          document.getElementById('f-sort').value = 'RS_DESC';
+          document.getElementById('f-sort').value = 'SECTOR_LEAD_RS';
           document.getElementById('f-mcap').value = '2';
           document.getElementById('f-volstate').value = 'ALL';
+          document.getElementById('f-stage').value = 'ALL';
           document.getElementById('f-pattern-quick').value = 'ALL';
           document.getElementById('f-safe-earnings').checked = false;
           document.getElementById('f-search').value = '';
           expandedRows.clear();
           applyPreset('CHAMPION');
-          showToast('已重設為「🏆 冠軍精選（RS 高→低）」');
+          showToast('已重設為「🏆 冠軍精選（強勢板塊+領袖優先）」');
         });
 
-        ['f-verdict', 'f-matches', 'f-framework', 'f-sector', 'f-pattern', 'f-volstate', 'f-adr', 'f-stop', 'f-safe-earnings', 'f-rs', 'f-sort', 'f-mcap', 'f-search'].forEach(id => {
-          document.getElementById(id).addEventListener('change', renderAll);
-          document.getElementById(id).addEventListener('input', renderAll);
+        ['f-verdict', 'f-matches', 'f-framework', 'f-sector', 'f-pattern', 'f-volstate', 'f-stage', 'f-adr', 'f-stop', 'f-safe-earnings', 'f-rs', 'f-sort', 'f-mcap', 'f-search'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) {
+            el.addEventListener('change', renderAll);
+            el.addEventListener('input', renderAll);
+          }
         });
         document.getElementById('f-pattern-quick').addEventListener('change', (e) => {
           document.getElementById('f-pattern').value = e.target.value;
@@ -2786,10 +3025,9 @@
           if (copyBtn) { copyText(copyBtn.dataset.copy); return; }
           const valBtn = e.target.closest('.btn-row-validate');
           if (valBtn) {
-            setActiveModeUI('VALIDATOR');
-            renderAll();
+            setActiveTab('VALIDATOR');
             runSingleStockValidator(valBtn.dataset.valSym);
-            document.getElementById('sec-step3').scrollIntoView({ behavior: 'smooth' });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
             return;
           }
           const tog = e.target.closest('[data-toggle-sym]');
@@ -2800,17 +3038,7 @@
           }
         });
 
-        // Validator Controls (including always-visible Quick Stock Check Bar in Step 3!)
-        const triggerQuickValidate = (raw) => {
-          const sym = String(raw || '').trim().toUpperCase();
-          if (!sym) { setActiveModeUI('VALIDATOR'); renderAll(); document.getElementById('val-ticker-input').focus(); return; }
-          setActiveModeUI('VALIDATOR');
-          renderAll();
-          runSingleStockValidator(sym);
-          document.getElementById('sec-step3').scrollIntoView({ behavior: 'smooth', block: 'start' });
-        };
-        document.getElementById('btn-quick-val-go').addEventListener('click', () => triggerQuickValidate(document.getElementById('quick-val-input').value));
-        document.getElementById('quick-val-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); triggerQuickValidate(e.target.value); } });
+        // Validator Controls (Tab 4)
         document.getElementById('btn-run-validate').addEventListener('click', () => runSingleStockValidator(document.getElementById('val-ticker-input').value));
         document.getElementById('val-ticker-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); runSingleStockValidator(e.target.value); } });
         document.querySelectorAll('.btn-quick-val').forEach(btn => btn.addEventListener('click', () => runSingleStockValidator(btn.dataset.valSym)));
@@ -2831,6 +3059,7 @@
           r.readAsText(f);
         });
 
+        setActiveTab('MACRO');
         fetchFromCloud(true);
         loadValidatorDb();
         loadChartsOhlcv();

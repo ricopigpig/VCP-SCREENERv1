@@ -2236,7 +2236,11 @@
       "tightPocketPct": 12.9,
       "volumeState": "COILED_VDU",
       "volumeStateLabel": "🟠 縮量蓄勢 VDU",
-      "vol3dRatio": 0.42
+      "vol3dRatio": 0.42,
+      "patternStage": "READY_AT_PIVOT",
+      "patternStageLabel": "🔥 已成形待爆",
+      "earlyFormingNote": "形態緊湊且距結構 Pivot $58.72 僅 1.3%（3D量 0.42x），可提前掛 Stop-Limit 買單：觸發 $58.72 / 限價上限 $59.31。",
+      "isTrueLeader": true
     },
     {
       "ticker": "APPN",
@@ -2372,7 +2376,11 @@
       "tightPocketPct": 8.1,
       "volumeState": "COILED_VDU",
       "volumeStateLabel": "🟠 縮量蓄勢 VDU",
-      "vol3dRatio": 0.58
+      "vol3dRatio": 0.58,
+      "patternStage": "READY_AT_PIVOT",
+      "patternStageLabel": "🔥 已成形待爆",
+      "earlyFormingNote": "形態緊湊且距結構 Pivot $58.0 僅 1.6%（3D量 0.58x），可提前掛 Stop-Limit 買單：觸發 $58.0 / 限價上限 $58.58。",
+      "isTrueLeader": false
     },
     {
       "ticker": "ARQT",
@@ -2509,7 +2517,11 @@
       "tightPocketPct": 7.1,
       "volumeState": "COILED_VDU",
       "volumeStateLabel": "🟠 縮量蓄勢 VDU",
-      "vol3dRatio": 0.33
+      "vol3dRatio": 0.33,
+      "patternStage": "READY_AT_PIVOT",
+      "patternStageLabel": "🔥 已成形待爆",
+      "earlyFormingNote": "形態緊湊且距結構 Pivot $34.79 僅 4.4%（3D量 0.33x），可提前掛 Stop-Limit 買單：觸發 $34.79 / 限價上限 $35.14。",
+      "isTrueLeader": true
     },
     {
       "ticker": "BB",
@@ -2641,7 +2653,11 @@
       "tightPocketPct": 17.5,
       "volumeState": "NEUTRAL",
       "volumeStateLabel": "⚪ 整理觀察",
-      "vol3dRatio": 1.09
+      "vol3dRatio": 1.09,
+      "patternStage": "EARLY_FORMING",
+      "patternStageLabel": "🌱 早期形成中",
+      "earlyFormingNote": "處於上升趨勢整固初期，距結構壓力位 $13.62 尚有 4.3%，持續觀察量縮收斂信號。",
+      "isTrueLeader": true
     },
     {
       "ticker": "QLYS",
@@ -2776,7 +2792,11 @@
       "tightPocketPct": 10.4,
       "volumeState": "COILED_VDU",
       "volumeStateLabel": "🟠 縮量蓄勢 VDU",
-      "vol3dRatio": 0.45
+      "vol3dRatio": 0.45,
+      "patternStage": "READY_AT_PIVOT",
+      "patternStageLabel": "🔥 已成形待爆",
+      "earlyFormingNote": "形態緊湊且距結構 Pivot $255.98 僅 5.2%（3D量 0.45x），可提前掛 Stop-Limit 買單：觸發 $255.98 / 限價上限 $258.54。",
+      "isTrueLeader": true
     },
     {
       "ticker": "OKTA",
@@ -2910,7 +2930,11 @@
       "tightPocketPct": 10.4,
       "volumeState": "COILED_VDU",
       "volumeStateLabel": "🟠 縮量蓄勢 VDU",
-      "vol3dRatio": 0.33
+      "vol3dRatio": 0.33,
+      "patternStage": "READY_AT_PIVOT",
+      "patternStageLabel": "🔥 已成形待爆",
+      "earlyFormingNote": "形態緊湊且距結構 Pivot $233.83 僅 1.2%（3D量 0.33x），可提前掛 Stop-Limit 買單：觸發 $233.83 / 限價上限 $236.17。",
+      "isTrueLeader": true
     },
     {
       "ticker": "NTSK",
@@ -3042,7 +3066,11 @@
       "tightPocketPct": 19.3,
       "volumeState": "COILED_VDU",
       "volumeStateLabel": "🟠 縮量蓄勢 VDU",
-      "vol3dRatio": 0.66
+      "vol3dRatio": 0.66,
+      "patternStage": "READY_AT_PIVOT",
+      "patternStageLabel": "🔥 已成形待爆",
+      "earlyFormingNote": "形態緊湊且距結構 Pivot $40.75 僅 0.9%（3D量 0.66x），可提前掛 Stop-Limit 買單：觸發 $40.75 / 限價上限 $41.16。",
+      "isTrueLeader": true
     },
     {
       "ticker": "AXGN",
@@ -3173,7 +3201,11 @@
       "tightPocketPct": 6.6,
       "volumeState": "COILED_VDU",
       "volumeStateLabel": "🟠 縮量蓄勢 VDU",
-      "vol3dRatio": 0.34
+      "vol3dRatio": 0.34,
+      "patternStage": "BREAKOUT",
+      "patternStageLabel": "🚀 已突破 Pivot",
+      "earlyFormingNote": "正貼近 Pivot $68.0 嘗試突破（Vol 0.43x），觀察尾市能否放量站穩。",
+      "isTrueLeader": true
     },
     {
       "ticker": "HNGE",
@@ -3304,7 +3336,11 @@
       "tightPocketPct": 8.0,
       "volumeState": "COILED_VDU",
       "volumeStateLabel": "🟠 縮量蓄勢 VDU",
-      "vol3dRatio": 0.35
+      "vol3dRatio": 0.35,
+      "patternStage": "READY_AT_PIVOT",
+      "patternStageLabel": "🔥 已成形待爆",
+      "earlyFormingNote": "形態緊湊且距結構 Pivot $133.97 僅 2.4%（3D量 0.35x），可提前掛 Stop-Limit 買單：觸發 $133.97 / 限價上限 $135.31。",
+      "isTrueLeader": true
     },
     {
       "ticker": "PTGX",
@@ -3437,7 +3473,11 @@
       "tightPocketPct": 7.3,
       "volumeState": "COILED_VDU",
       "volumeStateLabel": "🟠 縮量蓄勢 VDU",
-      "vol3dRatio": 0.75
+      "vol3dRatio": 0.75,
+      "patternStage": "READY_AT_PIVOT",
+      "patternStageLabel": "🔥 已成形待爆",
+      "earlyFormingNote": "形態緊湊且距結構 Pivot $155.12 僅 3.7%（3D量 0.75x），可提前掛 Stop-Limit 買單：觸發 $155.12 / 限價上限 $156.67。",
+      "isTrueLeader": false
     },
     {
       "ticker": "XMTR",
@@ -3572,7 +3612,11 @@
       "tightPocketPct": 9.9,
       "volumeState": "COILED_VDU",
       "volumeStateLabel": "🟠 縮量蓄勢 VDU",
-      "vol3dRatio": 0.32
+      "vol3dRatio": 0.32,
+      "patternStage": "READY_AT_PIVOT",
+      "patternStageLabel": "🔥 已成形待爆",
+      "earlyFormingNote": "形態緊湊且距結構 Pivot $124.0 僅 3.3%（3D量 0.32x），可提前掛 Stop-Limit 買單：觸發 $124.0 / 限價上限 $125.24。",
+      "isTrueLeader": false
     },
     {
       "ticker": "RELY",
@@ -3708,7 +3752,11 @@
       "tightPocketPct": 12.6,
       "volumeState": "COILED_VDU",
       "volumeStateLabel": "🟠 縮量蓄勢 VDU",
-      "vol3dRatio": 0.69
+      "vol3dRatio": 0.69,
+      "patternStage": "READY_AT_PIVOT",
+      "patternStageLabel": "🔥 已成形待爆",
+      "earlyFormingNote": "形態緊湊且距結構 Pivot $28.0 僅 3.4%（3D量 0.69x），可提前掛 Stop-Limit 買單：觸發 $28.0 / 限價上限 $28.28。",
+      "isTrueLeader": true
     },
     {
       "ticker": "SHOP",
@@ -3844,7 +3892,11 @@
       "tightPocketPct": 15.5,
       "volumeState": "COILED_VDU",
       "volumeStateLabel": "🟠 縮量蓄勢 VDU",
-      "vol3dRatio": 0.58
+      "vol3dRatio": 0.58,
+      "patternStage": "READY_AT_PIVOT",
+      "patternStageLabel": "🔥 已成形待爆",
+      "earlyFormingNote": "形態緊湊且距結構 Pivot $180.88 僅 3.2%（3D量 0.58x），可提前掛 Stop-Limit 買單：觸發 $180.88 / 限價上限 $182.69。",
+      "isTrueLeader": true
     },
     {
       "ticker": "CRWD",
@@ -3980,7 +4032,11 @@
       "tightPocketPct": 10.8,
       "volumeState": "COILED_VDU",
       "volumeStateLabel": "🟠 縮量蓄勢 VDU",
-      "vol3dRatio": 0.42
+      "vol3dRatio": 0.42,
+      "patternStage": "READY_AT_PIVOT",
+      "patternStageLabel": "🔥 已成形待爆",
+      "earlyFormingNote": "形態緊湊且距結構 Pivot $262.9 僅 1.4%（3D量 0.42x），可提前掛 Stop-Limit 買單：觸發 $262.9 / 限價上限 $265.53。",
+      "isTrueLeader": false
     },
     {
       "ticker": "RAL",
@@ -4111,7 +4167,11 @@
       "tightPocketPct": 10.2,
       "volumeState": "NEUTRAL",
       "volumeStateLabel": "⚪ 整理觀察",
-      "vol3dRatio": 0.71
+      "vol3dRatio": 0.71,
+      "patternStage": "EXTENDED",
+      "patternStageLabel": "⚠️ 已延伸忌高追",
+      "earlyFormingNote": "現價已高過結構 Pivot $75.16 達 +7.8%，切忌高位追入，等回調 10/21EMA 再部署。",
+      "isTrueLeader": true
     },
     {
       "ticker": "IOT",
@@ -4247,7 +4307,11 @@
       "tightPocketPct": 10.1,
       "volumeState": "COILED_VDU",
       "volumeStateLabel": "🟠 縮量蓄勢 VDU",
-      "vol3dRatio": 0.58
+      "vol3dRatio": 0.58,
+      "patternStage": "READY_AT_PIVOT",
+      "patternStageLabel": "🔥 已成形待爆",
+      "earlyFormingNote": "形態緊湊且距結構 Pivot $44.6 僅 3.0%（3D量 0.58x），可提前掛 Stop-Limit 買單：觸發 $44.6 / 限價上限 $45.05。",
+      "isTrueLeader": false
     },
     {
       "ticker": "S",
@@ -4378,7 +4442,11 @@
       "tightPocketPct": 10.1,
       "volumeState": "COILED_VDU",
       "volumeStateLabel": "🟠 縮量蓄勢 VDU",
-      "vol3dRatio": 0.44
+      "vol3dRatio": 0.44,
+      "patternStage": "READY_AT_PIVOT",
+      "patternStageLabel": "🔥 已成形待爆",
+      "earlyFormingNote": "形態緊湊且距結構 Pivot $35.01 僅 0.5%（3D量 0.44x），可提前掛 Stop-Limit 買單：觸發 $35.01 / 限價上限 $35.36。",
+      "isTrueLeader": true
     },
     {
       "ticker": "NAVN",
@@ -4511,7 +4579,11 @@
       "tightPocketPct": 13.2,
       "volumeState": "NEUTRAL",
       "volumeStateLabel": "⚪ 整理觀察",
-      "vol3dRatio": 0.79
+      "vol3dRatio": 0.79,
+      "patternStage": "EARLY_FORMING",
+      "patternStageLabel": "🌱 早期形成中",
+      "earlyFormingNote": "正在底座上半部修復（距底座頂 $34.93 -8.8%），留意未來 1–2 週會否縮量築出右側杯柄/VCP 小平台，提早納入觀察清單。",
+      "isTrueLeader": false
     },
     {
       "ticker": "RBRK",
@@ -4642,7 +4714,11 @@
       "tightPocketPct": 21.4,
       "volumeState": "LOW_VOL_BREAKOUT",
       "volumeStateLabel": "⚠️ 無量假破風險",
-      "vol3dRatio": 0.61
+      "vol3dRatio": 0.61,
+      "patternStage": "BREAKOUT",
+      "patternStageLabel": "🚀 已突破 Pivot",
+      "earlyFormingNote": "雖已越過 Pivot $143.28 但成交量僅 0.7x（<1.0x），屬無量假破風險，等放量確認先加碼。",
+      "isTrueLeader": true
     },
     {
       "ticker": "U",
@@ -4775,7 +4851,11 @@
       "tightPocketPct": 17.8,
       "volumeState": "COILED_VDU",
       "volumeStateLabel": "🟠 縮量蓄勢 VDU",
-      "vol3dRatio": 0.65
+      "vol3dRatio": 0.65,
+      "patternStage": "READY_AT_PIVOT",
+      "patternStageLabel": "🔥 已成形待爆",
+      "earlyFormingNote": "形態緊湊且距結構 Pivot $55.34 僅 2.8%（3D量 0.65x），可提前掛 Stop-Limit 買單：觸發 $55.34 / 限價上限 $55.89。",
+      "isTrueLeader": true
     },
     {
       "ticker": "TPC",
@@ -4906,7 +4986,11 @@
       "tightPocketPct": 11.3,
       "volumeState": "COILED_VDU",
       "volumeStateLabel": "🟠 縮量蓄勢 VDU",
-      "vol3dRatio": 0.56
+      "vol3dRatio": 0.56,
+      "patternStage": "READY_AT_PIVOT",
+      "patternStageLabel": "🔥 已成形待爆",
+      "earlyFormingNote": "形態緊湊且距結構 Pivot $104.31 僅 0.6%（3D量 0.56x），可提前掛 Stop-Limit 買單：觸發 $104.31 / 限價上限 $105.35。",
+      "isTrueLeader": true
     },
     {
       "ticker": "AMC",
@@ -5039,7 +5123,11 @@
       "tightPocketPct": 13.6,
       "volumeState": "NEUTRAL",
       "volumeStateLabel": "⚪ 整理觀察",
-      "vol3dRatio": 0.99
+      "vol3dRatio": 0.99,
+      "patternStage": "EARLY_FORMING",
+      "patternStageLabel": "🌱 早期形成中",
+      "earlyFormingNote": "已完成第 1 段收縮（1T: -12.5%），距右側 Pivot $3.97 尚有 4.8%，等右側進一步縮量收窄再掛限價單。",
+      "isTrueLeader": true
     },
     {
       "ticker": "ANF",
@@ -5174,7 +5262,11 @@
       "tightPocketPct": 8.7,
       "volumeState": "NEUTRAL",
       "volumeStateLabel": "⚪ 整理觀察",
-      "vol3dRatio": 1.04
+      "vol3dRatio": 1.04,
+      "patternStage": "BREAKOUT",
+      "patternStageLabel": "🚀 已突破 Pivot",
+      "earlyFormingNote": "正貼近 Pivot $184.94 嘗試突破（Vol 1.41x），觀察尾市能否放量站穩。",
+      "isTrueLeader": true
     },
     {
       "ticker": "PANW",
@@ -5305,7 +5397,11 @@
       "tightPocketPct": 10.9,
       "volumeState": "COILED_VDU",
       "volumeStateLabel": "🟠 縮量蓄勢 VDU",
-      "vol3dRatio": 0.46
+      "vol3dRatio": 0.46,
+      "patternStage": "READY_AT_PIVOT",
+      "patternStageLabel": "🔥 已成形待爆",
+      "earlyFormingNote": "形態緊湊且距結構 Pivot $506.91 僅 1.3%（3D量 0.46x），可提前掛 Stop-Limit 買單：觸發 $506.91 / 限價上限 $511.98。",
+      "isTrueLeader": true
     },
     {
       "ticker": "ZETA",
@@ -5436,7 +5532,11 @@
       "tightPocketPct": 10.6,
       "volumeState": "NEUTRAL",
       "volumeStateLabel": "⚪ 整理觀察",
-      "vol3dRatio": 0.94
+      "vol3dRatio": 0.94,
+      "patternStage": "EARLY_FORMING",
+      "patternStageLabel": "🌱 早期形成中",
+      "earlyFormingNote": "正在底座上半部修復（距底座頂 $39.34 -7.1%），留意未來 1–2 週會否縮量築出右側杯柄/VCP 小平台，提早納入觀察清單。",
+      "isTrueLeader": false
     },
     {
       "ticker": "ZS",
@@ -5569,7 +5669,11 @@
       "tightPocketPct": 10.8,
       "volumeState": "NEUTRAL",
       "volumeStateLabel": "⚪ 整理觀察",
-      "vol3dRatio": 0.24
+      "vol3dRatio": 0.24,
+      "patternStage": "EARLY_FORMING",
+      "patternStageLabel": "🌱 早期形成中",
+      "earlyFormingNote": "正在底座上半部修復（距底座頂 $309.58 -6.4%），留意未來 1–2 週會否縮量築出右側杯柄/VCP 小平台，提早納入觀察清單。",
+      "isTrueLeader": true
     },
     {
       "ticker": "LSCC",
@@ -5700,7 +5804,11 @@
       "tightPocketPct": 9.6,
       "volumeState": "NEUTRAL",
       "volumeStateLabel": "⚪ 整理觀察",
-      "vol3dRatio": 1.01
+      "vol3dRatio": 1.01,
+      "patternStage": "EARLY_FORMING",
+      "patternStageLabel": "🌱 早期形成中",
+      "earlyFormingNote": "正在底座上半部修復（距底座頂 $190.79 -5.6%），留意未來 1–2 週會否縮量築出右側杯柄/VCP 小平台，提早納入觀察清單。",
+      "isTrueLeader": true
     },
     {
       "ticker": "MANE",
@@ -5835,7 +5943,11 @@
       "tightPocketPct": 7.4,
       "volumeState": "LOW_VOL_BREAKOUT",
       "volumeStateLabel": "⚠️ 無量假破風險",
-      "vol3dRatio": 0.55
+      "vol3dRatio": 0.55,
+      "patternStage": "EXTENDED",
+      "patternStageLabel": "⚠️ 已延伸忌高追",
+      "earlyFormingNote": "現價已高過結構 Pivot $138.25 達 +7.8%，切忌高位追入，等回調 10/21EMA 再部署。",
+      "isTrueLeader": true
     },
     {
       "ticker": "GTLB",
@@ -5968,7 +6080,11 @@
       "tightPocketPct": 11.8,
       "volumeState": "COILED_VDU",
       "volumeStateLabel": "🟠 縮量蓄勢 VDU",
-      "vol3dRatio": 0.36
+      "vol3dRatio": 0.36,
+      "patternStage": "READY_AT_PIVOT",
+      "patternStageLabel": "🔥 已成形待爆",
+      "earlyFormingNote": "形態緊湊且距結構 Pivot $55.1 僅 4.0%（3D量 0.36x），可提前掛 Stop-Limit 買單：觸發 $55.1 / 限價上限 $55.65。",
+      "isTrueLeader": false
     },
     {
       "ticker": "DUOL",
@@ -6099,7 +6215,11 @@
       "tightPocketPct": 9.6,
       "volumeState": "COILED_VDU",
       "volumeStateLabel": "🟠 縮量蓄勢 VDU",
-      "vol3dRatio": 0.4
+      "vol3dRatio": 0.4,
+      "patternStage": "READY_AT_PIVOT",
+      "patternStageLabel": "🔥 已成形待爆",
+      "earlyFormingNote": "形態緊湊且距結構 Pivot $182.0 僅 5.1%（3D量 0.4x），可提前掛 Stop-Limit 買單：觸發 $182.0 / 限價上限 $183.82。",
+      "isTrueLeader": true
     },
     {
       "ticker": "GKOS",
@@ -6229,7 +6349,11 @@
       "tightPocketPct": 7.7,
       "volumeState": "COILED_VDU",
       "volumeStateLabel": "🟠 縮量蓄勢 VDU",
-      "vol3dRatio": 0.33
+      "vol3dRatio": 0.33,
+      "patternStage": "READY_AT_PIVOT",
+      "patternStageLabel": "🔥 已成形待爆",
+      "earlyFormingNote": "形態緊湊且距結構 Pivot $281.6 僅 1.1%（3D量 0.33x），可提前掛 Stop-Limit 買單：觸發 $281.6 / 限價上限 $284.42。",
+      "isTrueLeader": false
     },
     {
       "ticker": "SN",
@@ -6362,7 +6486,11 @@
       "tightPocketPct": 10.5,
       "volumeState": "COILED_VDU",
       "volumeStateLabel": "🟠 縮量蓄勢 VDU",
-      "vol3dRatio": 0.59
+      "vol3dRatio": 0.59,
+      "patternStage": "READY_AT_PIVOT",
+      "patternStageLabel": "🔥 已成形待爆",
+      "earlyFormingNote": "形態緊湊且距結構 Pivot $256.17 僅 3.0%（3D量 0.59x），可提前掛 Stop-Limit 買單：觸發 $256.17 / 限價上限 $258.73。",
+      "isTrueLeader": false
     },
     {
       "ticker": "ATEN",
@@ -6492,7 +6620,11 @@
       "tightPocketPct": 17.3,
       "volumeState": "COILED_VDU",
       "volumeStateLabel": "🟠 縮量蓄勢 VDU",
-      "vol3dRatio": 0.73
+      "vol3dRatio": 0.73,
+      "patternStage": "READY_AT_PIVOT",
+      "patternStageLabel": "🔥 已成形待爆",
+      "earlyFormingNote": "形態緊湊且距結構 Pivot $47.62 僅 2.8%（3D量 0.73x），可提前掛 Stop-Limit 買單：觸發 $47.62 / 限價上限 $48.1。",
+      "isTrueLeader": true
     },
     {
       "ticker": "FIGS",
@@ -6625,7 +6757,11 @@
       "tightPocketPct": 7.9,
       "volumeState": "COILED_VDU",
       "volumeStateLabel": "🟠 縮量蓄勢 VDU",
-      "vol3dRatio": 0.7
+      "vol3dRatio": 0.7,
+      "patternStage": "READY_AT_PIVOT",
+      "patternStageLabel": "🔥 已成形待爆",
+      "earlyFormingNote": "形態緊湊且距結構 Pivot $22.53 僅 2.5%（3D量 0.7x），可提前掛 Stop-Limit 買單：觸發 $22.53 / 限價上限 $22.76。",
+      "isTrueLeader": false
     },
     {
       "ticker": "CRCT",
@@ -6755,7 +6891,11 @@
       "tightPocketPct": 7.4,
       "volumeState": "NEUTRAL",
       "volumeStateLabel": "⚪ 整理觀察",
-      "vol3dRatio": 0.99
+      "vol3dRatio": 0.99,
+      "patternStage": "EARLY_FORMING",
+      "patternStageLabel": "🌱 早期形成中",
+      "earlyFormingNote": "處於上升趨勢整固初期，距結構壓力位 $10.78 尚有 5.0%，持續觀察量縮收斂信號。",
+      "isTrueLeader": true
     },
     {
       "ticker": "PRCH",
@@ -6887,7 +7027,11 @@
       "tightPocketPct": 8.6,
       "volumeState": "COILED_VDU",
       "volumeStateLabel": "🟠 縮量蓄勢 VDU",
-      "vol3dRatio": 0.47
+      "vol3dRatio": 0.47,
+      "patternStage": "READY_AT_PIVOT",
+      "patternStageLabel": "🔥 已成形待爆",
+      "earlyFormingNote": "形態緊湊且距結構 Pivot $24.3 僅 2.4%（3D量 0.47x），可提前掛 Stop-Limit 買單：觸發 $24.3 / 限價上限 $24.54。",
+      "isTrueLeader": true
     },
     {
       "ticker": "REPL",
@@ -7020,7 +7164,11 @@
       "tightPocketPct": 6.6,
       "volumeState": "NEUTRAL",
       "volumeStateLabel": "⚪ 整理觀察",
-      "vol3dRatio": 0.42
+      "vol3dRatio": 0.42,
+      "patternStage": "EARLY_FORMING",
+      "patternStageLabel": "🌱 早期形成中",
+      "earlyFormingNote": "正在底座上半部修復（距底座頂 $27.23 -14.7%），留意未來 1–2 週會否縮量築出右側杯柄/VCP 小平台，提早納入觀察清單。",
+      "isTrueLeader": false
     },
     {
       "ticker": "XERS",
@@ -7150,7 +7298,11 @@
       "tightPocketPct": 6.6,
       "volumeState": "COILED_VDU",
       "volumeStateLabel": "🟠 縮量蓄勢 VDU",
-      "vol3dRatio": 0.4
+      "vol3dRatio": 0.4,
+      "patternStage": "READY_AT_PIVOT",
+      "patternStageLabel": "🔥 已成形待爆",
+      "earlyFormingNote": "形態緊湊且距結構 Pivot $21.31 僅 4.0%（3D量 0.4x），可提前掛 Stop-Limit 買單：觸發 $21.31 / 限價上限 $21.52。",
+      "isTrueLeader": true
     },
     {
       "ticker": "EXTR",
@@ -7282,7 +7434,11 @@
       "tightPocketPct": 12.6,
       "volumeState": "COILED_VDU",
       "volumeStateLabel": "🟠 縮量蓄勢 VDU",
-      "vol3dRatio": 0.54
+      "vol3dRatio": 0.54,
+      "patternStage": "READY_AT_PIVOT",
+      "patternStageLabel": "🔥 已成形待爆",
+      "earlyFormingNote": "形態緊湊且距結構 Pivot $34.29 僅 3.0%（3D量 0.54x），可提前掛 Stop-Limit 買單：觸發 $34.29 / 限價上限 $34.63。",
+      "isTrueLeader": true
     },
     {
       "ticker": "BIIB",
@@ -7414,7 +7570,11 @@
       "tightPocketPct": 3.6,
       "volumeState": "COILED_VDU",
       "volumeStateLabel": "🟠 縮量蓄勢 VDU",
-      "vol3dRatio": 0.46
+      "vol3dRatio": 0.46,
+      "patternStage": "READY_AT_PIVOT",
+      "patternStageLabel": "🔥 已成形待爆",
+      "earlyFormingNote": "形態緊湊且距結構 Pivot $307.69 僅 1.3%（3D量 0.46x），可提前掛 Stop-Limit 買單：觸發 $307.69 / 限價上限 $310.77。",
+      "isTrueLeader": true
     },
     {
       "ticker": "GH",
@@ -7549,7 +7709,11 @@
       "tightPocketPct": 5.5,
       "volumeState": "LOW_VOL_BREAKOUT",
       "volumeStateLabel": "⚠️ 無量假破風險",
-      "vol3dRatio": 0.37
+      "vol3dRatio": 0.37,
+      "patternStage": "BREAKOUT",
+      "patternStageLabel": "🚀 已突破 Pivot",
+      "earlyFormingNote": "雖已越過 Pivot $173.44 但成交量僅 0.49x（<1.0x），屬無量假破風險，等放量確認先加碼。",
+      "isTrueLeader": false
     },
     {
       "ticker": "SGRY",
@@ -7679,7 +7843,11 @@
       "tightPocketPct": 7.2,
       "volumeState": "COILED_VDU",
       "volumeStateLabel": "🟠 縮量蓄勢 VDU",
-      "vol3dRatio": 0.52
+      "vol3dRatio": 0.52,
+      "patternStage": "READY_AT_PIVOT",
+      "patternStageLabel": "🔥 已成形待爆",
+      "earlyFormingNote": "形態緊湊且距結構 Pivot $27.88 僅 1.3%（3D量 0.52x），可提前掛 Stop-Limit 買單：觸發 $27.88 / 限價上限 $28.16。",
+      "isTrueLeader": false
     },
     {
       "ticker": "FRO",
@@ -7813,7 +7981,11 @@
       "tightPocketPct": 16.2,
       "volumeState": "LOW_VOL_BREAKOUT",
       "volumeStateLabel": "⚠️ 無量假破風險",
-      "vol3dRatio": 0.49
+      "vol3dRatio": 0.49,
+      "patternStage": "BREAKOUT",
+      "patternStageLabel": "🚀 已突破 Pivot",
+      "earlyFormingNote": "雖已越過 Pivot $51.89 但成交量僅 0.66x（<1.0x），屬無量假破風險，等放量確認先加碼。",
+      "isTrueLeader": false
     },
     {
       "ticker": "MGNI",
@@ -7944,7 +8116,11 @@
       "tightPocketPct": 7.6,
       "volumeState": "COILED_VDU",
       "volumeStateLabel": "🟠 縮量蓄勢 VDU",
-      "vol3dRatio": 0.63
+      "vol3dRatio": 0.63,
+      "patternStage": "READY_AT_PIVOT",
+      "patternStageLabel": "🔥 已成形待爆",
+      "earlyFormingNote": "形態緊湊且距結構 Pivot $33.9 僅 2.1%（3D量 0.63x），可提前掛 Stop-Limit 買單：觸發 $33.9 / 限價上限 $34.24。",
+      "isTrueLeader": true
     },
     {
       "ticker": "DHT",
@@ -8078,7 +8254,11 @@
       "tightPocketPct": 13.9,
       "volumeState": "LOW_VOL_BREAKOUT",
       "volumeStateLabel": "⚠️ 無量假破風險",
-      "vol3dRatio": 0.49
+      "vol3dRatio": 0.49,
+      "patternStage": "BREAKOUT",
+      "patternStageLabel": "🚀 已突破 Pivot",
+      "earlyFormingNote": "雖已越過 Pivot $24.11 但成交量僅 0.59x（<1.0x），屬無量假破風險，等放量確認先加碼。",
+      "isTrueLeader": true
     },
     {
       "ticker": "ECO",
@@ -8212,7 +8392,11 @@
       "tightPocketPct": 15.3,
       "volumeState": "LOW_VOL_BREAKOUT",
       "volumeStateLabel": "⚠️ 無量假破風險",
-      "vol3dRatio": 0.45
+      "vol3dRatio": 0.45,
+      "patternStage": "BREAKOUT",
+      "patternStageLabel": "🚀 已突破 Pivot",
+      "earlyFormingNote": "雖已越過 Pivot $91.3 但成交量僅 0.6x（<1.0x），屬無量假破風險，等放量確認先加碼。",
+      "isTrueLeader": true
     },
     {
       "ticker": "LIND",
@@ -8341,7 +8525,11 @@
       "tightPocketPct": 0.9,
       "volumeState": "COILED_VDU",
       "volumeStateLabel": "🟠 縮量蓄勢 VDU",
-      "vol3dRatio": 0.51
+      "vol3dRatio": 0.51,
+      "patternStage": "READY_AT_PIVOT",
+      "patternStageLabel": "🔥 已成形待爆",
+      "earlyFormingNote": "形態緊湊且距結構 Pivot $40.66 僅 0.7%（3D量 0.51x），可提前掛 Stop-Limit 買單：觸發 $40.66 / 限價上限 $41.07。",
+      "isTrueLeader": false
     },
     {
       "ticker": "NLST",
@@ -8475,7 +8663,11 @@
       "tightPocketPct": 13.7,
       "volumeState": "BREAKOUT_CONFIRMED",
       "volumeStateLabel": "🟢 放量真突破",
-      "vol3dRatio": 1.66
+      "vol3dRatio": 1.66,
+      "patternStage": "EXTENDED",
+      "patternStageLabel": "⚠️ 已延伸忌高追",
+      "earlyFormingNote": "現價已高過結構 Pivot $5.25 達 +19.1%，切忌高位追入，等回調 10/21EMA 再部署。",
+      "isTrueLeader": false
     },
     {
       "ticker": "HAE",
@@ -8604,7 +8796,11 @@
       "tightPocketPct": 4.1,
       "volumeState": "COILED_VDU",
       "volumeStateLabel": "🟠 縮量蓄勢 VDU",
-      "vol3dRatio": 0.77
+      "vol3dRatio": 0.77,
+      "patternStage": "READY_AT_PIVOT",
+      "patternStageLabel": "🔥 已成形待爆",
+      "earlyFormingNote": "形態緊湊且距結構 Pivot $136.35 僅 1.0%（3D量 0.77x），可提前掛 Stop-Limit 買單：觸發 $136.35 / 限價上限 $137.71。",
+      "isTrueLeader": true
     },
     {
       "ticker": "CON",
@@ -8732,7 +8928,11 @@
       "tightPocketPct": 9.6,
       "volumeState": "LOW_VOL_BREAKOUT",
       "volumeStateLabel": "⚠️ 無量假破風險",
-      "vol3dRatio": 0.67
+      "vol3dRatio": 0.67,
+      "patternStage": "BREAKOUT",
+      "patternStageLabel": "🚀 已突破 Pivot",
+      "earlyFormingNote": "雖已越過 Pivot $45.87 但成交量僅 0.96x（<1.0x），屬無量假破風險，等放量確認先加碼。",
+      "isTrueLeader": true
     },
     {
       "ticker": "NSIT",
@@ -8869,7 +9069,11 @@
       "tightPocketPct": 8.5,
       "volumeState": "COILED_VDU",
       "volumeStateLabel": "🟠 縮量蓄勢 VDU",
-      "vol3dRatio": 0.39
+      "vol3dRatio": 0.39,
+      "patternStage": "READY_AT_PIVOT",
+      "patternStageLabel": "🔥 已成形待爆",
+      "earlyFormingNote": "形態緊湊且距結構 Pivot $182.12 僅 3.4%（3D量 0.39x），可提前掛 Stop-Limit 買單：觸發 $182.12 / 限價上限 $183.94。",
+      "isTrueLeader": true
     },
     {
       "ticker": "RBLX",
@@ -9000,7 +9204,11 @@
       "tightPocketPct": 12.4,
       "volumeState": "COILED_VDU",
       "volumeStateLabel": "🟠 縮量蓄勢 VDU",
-      "vol3dRatio": 0.98
+      "vol3dRatio": 0.98,
+      "patternStage": "READY_AT_PIVOT",
+      "patternStageLabel": "🔥 已成形待爆",
+      "earlyFormingNote": "形態緊湊且距結構 Pivot $79.62 僅 1.4%（3D量 0.98x），可提前掛 Stop-Limit 買單：觸發 $79.62 / 限價上限 $80.42。",
+      "isTrueLeader": true
     },
     {
       "ticker": "YOU",
@@ -9136,7 +9344,11 @@
       "tightPocketPct": 9.8,
       "volumeState": "NEUTRAL",
       "volumeStateLabel": "⚪ 整理觀察",
-      "vol3dRatio": 0.98
+      "vol3dRatio": 0.98,
+      "patternStage": "BREAKOUT",
+      "patternStageLabel": "🚀 已突破 Pivot",
+      "earlyFormingNote": "正貼近 Pivot $57.49 嘗試突破（Vol 1.34x），觀察尾市能否放量站穩。",
+      "isTrueLeader": true
     },
     {
       "ticker": "MPWR",
@@ -9269,7 +9481,11 @@
       "tightPocketPct": 10.6,
       "volumeState": "COILED_VDU",
       "volumeStateLabel": "🟠 縮量蓄勢 VDU",
-      "vol3dRatio": 0.45
+      "vol3dRatio": 0.45,
+      "patternStage": "READY_AT_PIVOT",
+      "patternStageLabel": "🔥 已成形待爆",
+      "earlyFormingNote": "形態緊湊且距結構 Pivot $1513.49 僅 4.5%（3D量 0.45x），可提前掛 Stop-Limit 買單：觸發 $1513.49 / 限價上限 $1528.62。",
+      "isTrueLeader": false
     },
     {
       "ticker": "LB",
@@ -9405,7 +9621,11 @@
       "tightPocketPct": 12.2,
       "volumeState": "LOW_VOL_BREAKOUT",
       "volumeStateLabel": "⚠️ 無量假破風險",
-      "vol3dRatio": 0.41
+      "vol3dRatio": 0.41,
+      "patternStage": "BREAKOUT",
+      "patternStageLabel": "🚀 已突破 Pivot",
+      "earlyFormingNote": "雖已越過 Pivot $84.38 但成交量僅 0.52x（<1.0x），屬無量假破風險，等放量確認先加碼。",
+      "isTrueLeader": false
     },
     {
       "ticker": "DNTH",
@@ -9541,7 +9761,11 @@
       "tightPocketPct": 8.9,
       "volumeState": "COILED_VDU",
       "volumeStateLabel": "🟠 縮量蓄勢 VDU",
-      "vol3dRatio": 0.57
+      "vol3dRatio": 0.57,
+      "patternStage": "READY_AT_PIVOT",
+      "patternStageLabel": "🔥 已成形待爆",
+      "earlyFormingNote": "形態緊湊且距結構 Pivot $104.01 僅 4.5%（3D量 0.57x），可提前掛 Stop-Limit 買單：觸發 $104.01 / 限價上限 $105.05。",
+      "isTrueLeader": false
     },
     {
       "ticker": "AZTA",
@@ -9673,7 +9897,11 @@
       "tightPocketPct": 5.8,
       "volumeState": "COILED_VDU",
       "volumeStateLabel": "🟠 縮量蓄勢 VDU",
-      "vol3dRatio": 0.59
+      "vol3dRatio": 0.59,
+      "patternStage": "READY_AT_PIVOT",
+      "patternStageLabel": "🔥 已成形待爆",
+      "earlyFormingNote": "形態緊湊且距結構 Pivot $51.98 僅 3.7%（3D量 0.59x），可提前掛 Stop-Limit 買單：觸發 $51.98 / 限價上限 $52.5。",
+      "isTrueLeader": false
     },
     {
       "ticker": "ACHC",
@@ -9808,7 +10036,11 @@
       "tightPocketPct": 9.6,
       "volumeState": "COILED_VDU",
       "volumeStateLabel": "🟠 縮量蓄勢 VDU",
-      "vol3dRatio": 0.3
+      "vol3dRatio": 0.3,
+      "patternStage": "READY_AT_PIVOT",
+      "patternStageLabel": "🔥 已成形待爆",
+      "earlyFormingNote": "形態緊湊且距結構 Pivot $37.06 僅 1.3%（3D量 0.3x），可提前掛 Stop-Limit 買單：觸發 $37.06 / 限價上限 $37.43。",
+      "isTrueLeader": false
     },
     {
       "ticker": "SAIL",
@@ -9940,7 +10172,11 @@
       "tightPocketPct": 17.6,
       "volumeState": "COILED_VDU",
       "volumeStateLabel": "🟠 縮量蓄勢 VDU",
-      "vol3dRatio": 0.51
+      "vol3dRatio": 0.51,
+      "patternStage": "READY_AT_PIVOT",
+      "patternStageLabel": "🔥 已成形待爆",
+      "earlyFormingNote": "形態緊湊且距結構 Pivot $28.9 僅 3.0%（3D量 0.51x），可提前掛 Stop-Limit 買單：觸發 $28.9 / 限價上限 $29.19。",
+      "isTrueLeader": true
     },
     {
       "ticker": "VRDN",
@@ -10073,7 +10309,11 @@
       "tightPocketPct": 5.8,
       "volumeState": "COILED_VDU",
       "volumeStateLabel": "🟠 縮量蓄勢 VDU",
-      "vol3dRatio": 0.33
+      "vol3dRatio": 0.33,
+      "patternStage": "READY_AT_PIVOT",
+      "patternStageLabel": "🔥 已成形待爆",
+      "earlyFormingNote": "形態緊湊且距結構 Pivot $41.44 僅 2.3%（3D量 0.33x），可提前掛 Stop-Limit 買單：觸發 $41.44 / 限價上限 $41.85。",
+      "isTrueLeader": false
     },
     {
       "ticker": "SEPN",
@@ -10203,7 +10443,11 @@
       "tightPocketPct": 6.7,
       "volumeState": "COILED_VDU",
       "volumeStateLabel": "🟠 縮量蓄勢 VDU",
-      "vol3dRatio": 0.53
+      "vol3dRatio": 0.53,
+      "patternStage": "READY_AT_PIVOT",
+      "patternStageLabel": "🔥 已成形待爆",
+      "earlyFormingNote": "形態緊湊且距結構 Pivot $55.48 僅 3.4%（3D量 0.53x），可提前掛 Stop-Limit 買單：觸發 $55.48 / 限價上限 $56.03。",
+      "isTrueLeader": true
     },
     {
       "ticker": "CHKP",
@@ -10335,7 +10579,11 @@
       "tightPocketPct": 13.1,
       "volumeState": "COILED_VDU",
       "volumeStateLabel": "🟠 縮量蓄勢 VDU",
-      "vol3dRatio": 0.53
+      "vol3dRatio": 0.53,
+      "patternStage": "READY_AT_PIVOT",
+      "patternStageLabel": "🔥 已成形待爆",
+      "earlyFormingNote": "形態緊湊且距結構 Pivot $187.66 僅 0.7%（3D量 0.53x），可提前掛 Stop-Limit 買單：觸發 $187.66 / 限價上限 $189.54。",
+      "isTrueLeader": true
     },
     {
       "ticker": "MOH",
@@ -10470,7 +10718,11 @@
       "tightPocketPct": 6.4,
       "volumeState": "LOW_VOL_BREAKOUT",
       "volumeStateLabel": "⚠️ 無量假破風險",
-      "vol3dRatio": 0.56
+      "vol3dRatio": 0.56,
+      "patternStage": "BREAKOUT",
+      "patternStageLabel": "🚀 已突破 Pivot",
+      "earlyFormingNote": "雖已越過 Pivot $224.59 但成交量僅 0.55x（<1.0x），屬無量假破風險，等放量確認先加碼。",
+      "isTrueLeader": true
     },
     {
       "ticker": "ORKA",
@@ -10600,7 +10852,11 @@
       "tightPocketPct": 7.1,
       "volumeState": "COILED_VDU",
       "volumeStateLabel": "🟠 縮量蓄勢 VDU",
-      "vol3dRatio": 0.66
+      "vol3dRatio": 0.66,
+      "patternStage": "READY_AT_PIVOT",
+      "patternStageLabel": "🔥 已成形待爆",
+      "earlyFormingNote": "形態緊湊且距結構 Pivot $124.44 僅 3.9%（3D量 0.66x），可提前掛 Stop-Limit 買單：觸發 $124.44 / 限價上限 $125.68。",
+      "isTrueLeader": true
     },
     {
       "ticker": "ADPT",
@@ -10732,7 +10988,11 @@
       "tightPocketPct": 8.7,
       "volumeState": "LOW_VOL_BREAKOUT",
       "volumeStateLabel": "⚠️ 無量假破風險",
-      "vol3dRatio": 0.39
+      "vol3dRatio": 0.39,
+      "patternStage": "BREAKOUT",
+      "patternStageLabel": "🚀 已突破 Pivot",
+      "earlyFormingNote": "雖已越過 Pivot $30.74 但成交量僅 0.49x（<1.0x），屬無量假破風險，等放量確認先加碼。",
+      "isTrueLeader": false
     },
     {
       "ticker": "HPQ",
@@ -10867,7 +11127,11 @@
       "tightPocketPct": 14.7,
       "volumeState": "COILED_VDU",
       "volumeStateLabel": "🟠 縮量蓄勢 VDU",
-      "vol3dRatio": 0.62
+      "vol3dRatio": 0.62,
+      "patternStage": "READY_AT_PIVOT",
+      "patternStageLabel": "🔥 已成形待爆",
+      "earlyFormingNote": "形態緊湊且距結構 Pivot $33.35 僅 1.9%（3D量 0.62x），可提前掛 Stop-Limit 買單：觸發 $33.35 / 限價上限 $33.68。",
+      "isTrueLeader": false
     },
     {
       "ticker": "LIFE",
@@ -11000,7 +11264,11 @@
       "tightPocketPct": 13.9,
       "volumeState": "COILED_VDU",
       "volumeStateLabel": "🟠 縮量蓄勢 VDU",
-      "vol3dRatio": 0.36
+      "vol3dRatio": 0.36,
+      "patternStage": "READY_AT_PIVOT",
+      "patternStageLabel": "🔥 已成形待爆",
+      "earlyFormingNote": "形態緊湊且距結構 Pivot $46.88 僅 0.6%（3D量 0.36x），可提前掛 Stop-Limit 買單：觸發 $46.88 / 限價上限 $47.35。",
+      "isTrueLeader": true
     },
     {
       "ticker": "AMPL",
@@ -11132,7 +11400,11 @@
       "tightPocketPct": 6.7,
       "volumeState": "COILED_VDU",
       "volumeStateLabel": "🟠 縮量蓄勢 VDU",
-      "vol3dRatio": 0.44
+      "vol3dRatio": 0.44,
+      "patternStage": "READY_AT_PIVOT",
+      "patternStageLabel": "🔥 已成形待爆",
+      "earlyFormingNote": "形態緊湊且距結構 Pivot $19.5 僅 3.0%（3D量 0.44x），可提前掛 Stop-Limit 買單：觸發 $19.5 / 限價上限 $19.7。",
+      "isTrueLeader": false
     },
     {
       "ticker": "ATEX",
@@ -11262,7 +11534,11 @@
       "tightPocketPct": 10.8,
       "volumeState": "NEUTRAL",
       "volumeStateLabel": "⚪ 整理觀察",
-      "vol3dRatio": 0.54
+      "vol3dRatio": 0.54,
+      "patternStage": "EARLY_FORMING",
+      "patternStageLabel": "🌱 早期形成中",
+      "earlyFormingNote": "正在底座上半部修復（距底座頂 $115.99 -11.3%），留意未來 1–2 週會否縮量築出右側杯柄/VCP 小平台，提早納入觀察清單。",
+      "isTrueLeader": false
     }
   ],
   "shortCandidates": [
