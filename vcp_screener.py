@@ -3118,6 +3118,75 @@ def run_screener():
     except Exception as be:
         print(f"[WARN] stock_briefs.json 匯出略過: {be}")
 
+    # ==================== EXPORT 1-YEAR MACRO INTERACTIVE HISTORY (macro_history_1y.json) ====================
+    try:
+        m_syms = ["SPY", "QQQ", "RSP", "SPHB", "SPLV", "^VIX", "^VIX3M"]
+        m_df = yf.download(m_syms, period="15mo", interval="1d", group_by="ticker", progress=False, auto_adjust=True, threads=True)
+        m_close = {}
+        for ms in m_syms:
+            sub = extract_ticker_df(m_df, ms, False)
+            if sub is not None and not sub.empty and "Close" in sub.columns:
+                s_c = sub["Close"].dropna()
+                s_c.index = pd.to_datetime(s_c.index).strftime("%Y-%m-%d")
+                m_close[ms] = s_c
+
+        def _fetch_fred_1y(series_id):
+            out_s = {}
+            try:
+                url = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series_id}"
+                r = requests.get(url, timeout=15, headers={"User-Agent": "Mozilla/5.0"})
+                if r.status_code == 200:
+                    lines = r.text.strip().splitlines()[1:]
+                    for ln in lines[-320:]:
+                        parts = ln.split(",")
+                        if len(parts) == 2 and parts[1] not in ("", "."):
+                            out_s[parts[0].strip()] = round(float(parts[1]), 2)
+            except Exception:
+                pass
+            return out_s
+
+        hy_map = _fetch_fred_1y("BAMLH0A0HYM2")
+        ccc_map = _fetch_fred_1y("BAMLH0A3HYC")
+
+        spy_s = m_close.get("SPY")
+        if spy_s is not None and len(spy_s) >= 60:
+            spy_sma50 = spy_s.rolling(50).mean()
+            spy_sma200 = spy_s.rolling(200).mean()
+            dates_1y = list(spy_s.index[-255:])
+            rows_1y = []
+            last_hy, last_ccc = None, None
+            for dt in dates_1y:
+                if dt in hy_map:
+                    last_hy = hy_map[dt]
+                if dt in ccc_map:
+                    last_ccc = ccc_map[dt]
+                sp = round(float(spy_s.loc[dt]), 2)
+                qq = round(float(m_close["QQQ"].loc[dt]), 2) if ("QQQ" in m_close and dt in m_close["QQQ"].index) else None
+                s50 = round(float(spy_sma50.loc[dt]), 2) if pd.notna(spy_sma50.loc[dt]) else None
+                s200 = round(float(spy_sma200.loc[dt]), 2) if pd.notna(spy_sma200.loc[dt]) else None
+                rsp_r = round(float(m_close["RSP"].loc[dt]) / sp, 4) if ("RSP" in m_close and dt in m_close["RSP"].index and sp > 0) else None
+                sphb_v = float(m_close["SPHB"].loc[dt]) if ("SPHB" in m_close and dt in m_close["SPHB"].index) else None
+                splv_v = float(m_close["SPLV"].loc[dt]) if ("SPLV" in m_close and dt in m_close["SPLV"].index) else None
+                rs_on = round(sphb_v / splv_v, 4) if (sphb_v and splv_v and splv_v > 0) else None
+                vx = round(float(m_close["^VIX"].loc[dt]), 2) if ("^VIX" in m_close and dt in m_close["^VIX"].index) else None
+                vx3 = float(m_close["^VIX3M"].loc[dt]) if ("^VIX3M" in m_close and dt in m_close["^VIX3M"].index) else None
+                vx_r = round(vx / vx3, 3) if (vx is not None and vx3 and vx3 > 0) else None
+                rows_1y.append({
+                    "d": dt, "spy": sp, "qqq": qq, "s50": s50, "s200": s200,
+                    "rspSpy": rsp_r, "sphbSplv": rs_on,
+                    "vix": vx, "vixTerm": vx_r, "hyOas": last_hy, "cccOas": last_ccc
+                })
+            mh_payload = {
+                "updatedAt": output["updatedAt"],
+                "count": len(rows_1y),
+                "rows": rows_1y,
+            }
+            with open("macro_history_1y.json", "w", encoding="utf-8") as mf:
+                json.dump(mh_payload, mf, separators=(",", ":"))
+            print(f"[MACRO-1Y] 已匯出 {len(rows_1y)} 個交易日 1 年宏觀歷史至 macro_history_1y.json")
+    except Exception as me:
+        print(f"[WARN] macro_history_1y.json 匯出略過: {me}")
+
     print(f"完成！已輸出 {len(enriched)} 隻做多候選股 + {len(short_candidates)} 隻熊市沽空候選股，並更新 {len(latest_prices)} 隻收市價及 {len(val_stocks)} 隻單股體檢數據庫")
 
 
