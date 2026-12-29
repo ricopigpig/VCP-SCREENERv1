@@ -374,12 +374,15 @@
           <label class="block text-[10px] text-slate-400 mb-1">買入形態</label>
           <select id="f-pattern" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none">
             <option value="ALL" selected>全部形態</option>
-            <option value="Power Play">Power Play</option>
-            <option value="High Tight Flag">HTF</option>
-            <option value="Cup-with-Handle">杯柄 CWH</option>
-            <option value="Classic 3T VCP">3T VCP</option>
-            <option value="M.E.T.A.">M.E.T.A.</option>
-            <option value="Gap">BGU / Gap</option>
+            <option value="High Tight Flag">High Tight Flag (HTF)</option>
+            <option value="Power Play">Power Play / Mini-HTF</option>
+            <option value="Cup-with-Handle">杯柄 Cup-with-Handle</option>
+            <option value="Double Bottom">雙底 Double Bottom (W)</option>
+            <option value="Classic">VCP 波浪收縮 (2T/3T/4T)</option>
+            <option value="Flat Base">平底箱體 Flat Base</option>
+            <option value="3-Weeks Tight">三週緊湊 3WT</option>
+            <option value="M.E.T.A.">M.E.T.A. 強勢回調</option>
+            <option value="Gap">BGU / Monster Gap</option>
           </select>
         </div>
         <div>
@@ -414,6 +417,24 @@
             <button id="btn-view-table" type="button" class="px-2.5 py-1 rounded-lg bg-slate-700 text-white font-extrabold cursor-pointer transition">📋 列表</button>
             <button id="btn-view-grid" type="button" class="px-2.5 py-1 rounded-lg text-indigo-300 hover:text-white font-extrabold cursor-pointer transition" title="像 Finviz 一樣一頁顯示數十張 K 線縮圖，1 分鐘視覺快掃形態！">🖼️ 圖表牆 (快掃)</button>
           </div>
+          <select id="f-volstate" title="按 TraderLion / IBD 成交量狀態快速篩選" class="px-2 py-1 rounded-lg bg-slate-950 border border-slate-700 text-amber-200 font-bold text-[10px] focus:border-amber-400 focus:outline-none">
+            <option value="ALL" selected>📊 量價狀態：全部</option>
+            <option value="COILED_VDU">🟠 僅縮量蓄勢 (VDU 準備爆)</option>
+            <option value="BREAKOUT_CONFIRMED">🟢 僅放量真突破 (≥1.4x)</option>
+            <option value="POCKET_PIVOT">🔵 僅機構點火 (PPV)</option>
+            <option value="HIDE_LOW_VOL">🛡️ 排除無量假破風險</option>
+          </select>
+          <select id="f-pattern-quick" title="按 6 大經典底座形態快速篩選" class="px-2 py-1 rounded-lg bg-slate-950 border border-slate-700 text-indigo-200 font-bold text-[10px] focus:border-indigo-400 focus:outline-none">
+            <option value="ALL" selected>📐 形態：全部</option>
+            <option value="High Tight Flag">HTF 高位旗形</option>
+            <option value="Power Play">Power Play</option>
+            <option value="Cup-with-Handle">CWH 杯柄</option>
+            <option value="Double Bottom">W底 雙底洗盤</option>
+            <option value="Classic">VCP 波浪收縮</option>
+            <option value="Flat Base">Flat Base 平底</option>
+            <option value="3-Weeks Tight">3WT 三週緊湊</option>
+            <option value="M.E.T.A.">M.E.T.A. 回調</option>
+          </select>
           <div id="chart-grid-toolbar" class="hidden flex flex-wrap items-center gap-1.5">
             <div class="inline-flex rounded-lg bg-slate-950 border border-slate-800 p-0.5 text-[10px]">
               <button type="button" data-gcols="3" class="btn-grid-cols px-2 py-0.5 rounded text-slate-300 hover:text-white font-bold cursor-pointer">3欄</button>
@@ -441,8 +462,10 @@
             <span><span class="inline-block w-2.5 h-0.5 bg-purple-400 align-middle mr-1"></span>EMA 20</span>
             <span><span class="inline-block w-2.5 h-0.5 bg-orange-400 align-middle mr-1"></span>SMA 50</span>
             <span><span class="inline-block w-2.5 h-0.5 bg-sky-400 align-middle mr-1"></span>SMA 200</span>
-            <span><span class="inline-block w-2.5 h-0.5 border-t border-dashed border-emerald-400 align-middle mr-1"></span>Pivot 突破位</span>
-            <span><span class="px-1 rounded bg-yellow-400 text-slate-950 font-bold">黃標</span> 現價</span>
+            <span><span class="inline-block w-2.5 h-0.5 border-t border-dashed border-emerald-400 align-middle mr-1"></span>結構 Pivot</span>
+            <span><span class="inline-block w-2.5 h-0.5 bg-slate-200 align-middle mr-1"></span>50D 均量線</span>
+            <span><span class="inline-block w-2 h-2 rounded-sm bg-emerald-400 align-middle mr-1"></span>放量突破 (≥1.4x)</span>
+            <span><span class="inline-block w-2 h-2 rounded-sm bg-amber-400 align-middle mr-1"></span>縮量乾涸 (VDU)</span>
           </div>
           <span>🖱️ 點任何圖表即放大互動 K 線 • 鍵盤 <kbd class="px-1 rounded bg-slate-800 text-slate-200">←</kbd> <kbd class="px-1 rounded bg-slate-800 text-slate-200">→</kbd> 連續翻頁 • <kbd class="px-1 rounded bg-slate-800 text-slate-200">S</kbd> 標記 ★</span>
         </div>
@@ -1171,6 +1194,7 @@
         const reqFw = document.getElementById('f-framework').value;
         const secFilter = document.getElementById('f-sector').value;
         const patFilter = document.getElementById('f-pattern').value;
+        const volStateFilter = (document.getElementById('f-volstate') && document.getElementById('f-volstate').value) || 'ALL';
         const minAdr = parseFloat(document.getElementById('f-adr').value) || 0;
         const maxStop = parseFloat(document.getElementById('f-stop').value);
         const safeOnly = document.getElementById('f-safe-earnings').checked;
@@ -1217,6 +1241,10 @@
           if (secFilter !== 'ALL' && normSec !== secFilter) return false;
           if (activeEtfFilter && activeEtfFilter.sectors && activeEtfFilter.sectors.length > 0 && !activeEtfFilter.sectors.includes(normSec)) return false;
           if (patFilter !== 'ALL' && !(item.patternName || '').includes(patFilter)) return false;
+          if (volStateFilter === 'COILED_VDU' && item.volumeState !== 'COILED_VDU') return false;
+          if (volStateFilter === 'BREAKOUT_CONFIRMED' && item.volumeState !== 'BREAKOUT_CONFIRMED') return false;
+          if (volStateFilter === 'POCKET_PIVOT' && item.volumeState !== 'POCKET_PIVOT' && !item.isPocketPivot) return false;
+          if (volStateFilter === 'HIDE_LOW_VOL' && item.volumeState === 'LOW_VOL_BREAKOUT') return false;
           if ((item.adrPct || 0) < minAdr) return false;
           if (item.stopDistPct > maxStop) return false;
           if (safeOnly && item.earningsSafe === false) return false;
@@ -1337,8 +1365,11 @@
                 '</div>' +
               '</td>' +
               '<td class="py-2.5 px-3">' +
-                '<div class="font-bold text-indigo-300 text-[11px]">' + esc(c.patternName || 'Setup') + '</div>' +
-                '<div class="text-[10px] text-slate-400">' + (c.groupMove ? '🔥 同業 ' + c.groupPeerCount + ' 隻共振' : '獨立形態') + '</div>' +
+                '<div class="flex flex-wrap items-center gap-1">' +
+                  '<span class="font-bold text-indigo-300 text-[11px]">' + esc(c.patternName || 'Setup') + '</span>' +
+                  (c.volumeStateLabel ? '<span class="px-1.5 py-0.2 rounded text-[9px] font-extrabold ' + (c.volumeState === 'BREAKOUT_CONFIRMED' ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : (c.volumeState === 'COILED_VDU' ? 'bg-amber-500/15 text-amber-300 border border-amber-500/35' : (c.volumeState === 'POCKET_PIVOT' ? 'bg-sky-500/20 text-sky-300 border border-sky-500/40' : (c.volumeState === 'LOW_VOL_BREAKOUT' ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40' : 'bg-slate-800 text-slate-400')))) + '">' + esc(c.volumeStateLabel) + '</span>' : '') +
+                '</div>' +
+                '<div class="text-[10px] text-slate-400 mt-0.5">' + (c.vcpWaveText ? '<span class="text-slate-300 font-mono">' + esc(c.vcpWaveText) + '</span> • ' : '') + (c.groupMove ? '🔥 同業 ' + c.groupPeerCount + ' 隻' : ('3D量 ' + (c.vol3dRatio || c.volMult50 || '—') + 'x')) + '</div>' +
               '</td>' +
               '<td class="py-2.5 px-3 text-right tabular-nums">' +
                 '<div class="font-bold text-white">$' + Number(c.price).toFixed(2) + '</div>' +
@@ -1571,16 +1602,44 @@
           }
         }
 
-        // Volume Histogram
+        // Volume Histogram + 50D Volume Moving Average Line (TraderLion / IBD VPA!)
+        const volSma50 = new Array(fullLen).fill(null);
+        let vs50 = 0;
+        for (let i = 0; i < fullLen; i++) {
+          const vv = Number(rawBars[i][5] || 0);
+          vs50 += vv;
+          if (i >= 50) vs50 -= Number(rawBars[i - 50][5] || 0);
+          if (i >= 49) volSma50[i] = vs50 / 50;
+          else if (i >= 5) volSma50[i] = vs50 / (i + 1);
+        }
         const barW = Math.max(1, Math.min(5, xStep * 0.68));
         for (let j = 0; j < n; j++) {
-          const r = rawBars[startIdx + j];
+          const idx = startIdx + j;
+          const r = rawBars[idx];
           const o = Number(r[1]), c = Number(r[4]), v = Number(r[5] || 0);
+          const vma = volSma50[idx] || vMax * 0.5;
           const vh = Math.max(1, (v / vMax) * volH);
           const x = xOf(j);
-          ctx.fillStyle = c >= o ? 'rgba(34,197,94,0.38)' : 'rgba(239,68,68,0.38)';
+          const isBreakoutVol = c >= o && v >= vma * 1.40;
+          const isPocketVdu = (j >= n - 10) && v <= vma * 0.65;
+          ctx.fillStyle = isBreakoutVol
+            ? 'rgba(16,185,129,0.92)'
+            : (isPocketVdu ? 'rgba(245,158,11,0.75)' : (c >= o ? 'rgba(34,197,94,0.34)' : 'rgba(239,68,68,0.34)'));
           ctx.fillRect(x - barW / 2, volTop + volH - vh, barW, vh);
         }
+        // 50D Volume MA overlay line
+        ctx.strokeStyle = 'rgba(226,232,240,0.72)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        let vStarted = false;
+        for (let j = 0; j < n; j++) {
+          const vma = volSma50[startIdx + j];
+          if (!vma) continue;
+          const x = xOf(j);
+          const vy = volTop + volH - Math.min(volH, (vma / vMax) * volH);
+          if (!vStarted) { ctx.moveTo(x, vy); vStarted = true; } else ctx.lineTo(x, vy);
+        }
+        ctx.stroke();
 
         // Helper to draw MA curves
         const drawLine = (arr, color, lw) => {
@@ -1732,7 +1791,12 @@
                 : '<button type="button" data-chart-sym="' + esc(sym) + '" class="btn-open-chart w-full h-full flex flex-col items-center justify-center text-[10px] text-slate-400 hover:text-sky-300 cursor-pointer"><span>📈 點擊開啟 TradingView 圖表</span><span class="text-[9px] text-slate-500 mt-0.5">(無本地 OHLCV 縮圖)</span></button>') +
             '</div>' +
             '<div class="px-2 py-1 bg-slate-950/75 border-t border-slate-800/70 flex items-center justify-between gap-1 text-[9.5px]">' +
-              '<div class="truncate text-slate-300"><span class="text-indigo-300 font-bold">' + esc(patName) + '</span>' + (!isShort ? (' · ' + (item.matchCount || 1) + '/6') : '') + ' · <span class="text-amber-300 font-mono">SL $' + smartStop.toFixed(1) + '</span></div>' +
+              '<div class="truncate text-slate-300" title="' + esc(patName + (item.vcpWaveText ? ' · ' + item.vcpWaveText : '') + (item.volumeStateLabel ? ' · ' + item.volumeStateLabel : '')) + '">' +
+                (item.volumeStateLabel ? '<span class="mr-1 font-extrabold ' + (item.volumeState === 'BREAKOUT_CONFIRMED' ? 'text-emerald-400' : (item.volumeState === 'COILED_VDU' ? 'text-amber-300' : (item.volumeState === 'POCKET_PIVOT' ? 'text-sky-300' : (item.volumeState === 'LOW_VOL_BREAKOUT' ? 'text-rose-400' : 'text-slate-400')))) + '">' + esc(item.volumeStateLabel.split(' ')[0]) + '</span>' : '') +
+                '<span class="text-indigo-300 font-bold">' + esc(patName.replace(/\s*\([^)]*\)/g, '')) + '</span>' +
+                (item.vcpWaves && item.vcpWaves.length >= 2 ? ' <span class="text-slate-400 font-mono">(' + item.vcpWaves.length + 'T)</span>' : '') +
+                ' · <span class="text-amber-300 font-mono">SL $' + smartStop.toFixed(1) + '</span>' +
+              '</div>' +
               '<div class="flex items-center gap-1 shrink-0">' +
                 '<button type="button" data-val-sym="' + esc(sym) + '" class="btn-row-validate px-1 py-0.5 rounded bg-sky-500/15 hover:bg-sky-500/30 text-sky-300 font-bold cursor-pointer" title="單股深度體檢">🔍</button>' +
                 '<a href="' + dashHref + '" target="_blank" rel="noopener noreferrer" class="px-1 py-0.5 rounded bg-amber-500/15 hover:bg-amber-500/30 text-amber-300 font-bold" title="一鍵落盤">📊</a>' +
@@ -2095,7 +2159,7 @@
           return {
             sym: S,
             name: cand.companyName || (vRec && vRec.nm) || '',
-            meta: 'RS ' + (cand.rsRating || '—') + ' • ' + (cand.matchCount || 1) + '/6 框架 • ' + (cand.patternName || 'Setup'),
+            meta: 'RS ' + (cand.rsRating || '—') + ' • ' + (cand.patternName || 'Setup') + (cand.volumeStateLabel ? ' • ' + cand.volumeStateLabel : '') + (cand.vcpWaveText ? ' • ' + cand.vcpWaveText : ''),
             side: 'LONG',
             pivot: piv,
             adrSl: adrSl,
@@ -2263,12 +2327,38 @@
           priceFormat: { type: 'volume' },
           priceScaleId: ''
         });
-        vol.priceScale().applyOptions({ scaleMargins: { top: 0.80, bottom: 0 } });
-        vol.setData(bars.map(b => ({
-          time: b.time,
-          value: b.volume,
-          color: b.close >= b.open ? 'rgba(16,185,129,0.35)' : 'rgba(244,63,94,0.35)'
-        })));
+        vol.priceScale().applyOptions({ scaleMargins: { top: 0.78, bottom: 0 } });
+        // Compute 50D Volume Moving Average for VPA color-coding & overlay line
+        const volMa50Pts = [];
+        let vSum50 = 0;
+        const volMa50Arr = new Array(bars.length).fill(null);
+        for (let i = 0; i < bars.length; i++) {
+          vSum50 += bars[i].volume;
+          if (i >= 50) vSum50 -= bars[i - 50].volume;
+          const vAvg = i >= 49 ? vSum50 / 50 : (i >= 5 ? vSum50 / (i + 1) : bars[i].volume);
+          volMa50Arr[i] = vAvg;
+          if (i >= 10) volMa50Pts.push({ time: bars[i].time, value: Math.round(vAvg) });
+        }
+        vol.setData(bars.map((b, idx) => {
+          const vAvg = volMa50Arr[idx] || 1;
+          const isBoVol = b.close >= b.open && b.volume >= vAvg * 1.40;
+          const isVduVol = idx >= bars.length - 12 && b.volume <= vAvg * 0.65;
+          return {
+            time: b.time,
+            value: b.volume,
+            color: isBoVol ? 'rgba(16,185,129,0.92)' : (isVduVol ? 'rgba(245,158,11,0.75)' : (b.close >= b.open ? 'rgba(16,185,129,0.34)' : 'rgba(244,63,94,0.34)'))
+          };
+        }));
+        const volMaLine = mainChart.addLineSeries({
+          color: 'rgba(226,232,240,0.75)',
+          lineWidth: 1.2,
+          priceScaleId: '',
+          priceLineVisible: false,
+          lastValueVisible: false,
+          crosshairMarkerVisible: false
+        });
+        volMaLine.priceScale().applyOptions({ scaleMargins: { top: 0.78, bottom: 0 } });
+        volMaLine.setData(volMa50Pts);
 
         const sE10 = mainChart.addLineSeries({ color: '#22d3ee', lineWidth: 1.4, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
         const sE21 = mainChart.addLineSeries({ color: '#fbbf24', lineWidth: 1.5, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
@@ -2667,6 +2757,8 @@
           document.getElementById('f-rs').value = '0';
           document.getElementById('f-sort').value = 'RS_DESC';
           document.getElementById('f-mcap').value = '2';
+          document.getElementById('f-volstate').value = 'ALL';
+          document.getElementById('f-pattern-quick').value = 'ALL';
           document.getElementById('f-safe-earnings').checked = false;
           document.getElementById('f-search').value = '';
           expandedRows.clear();
@@ -2674,9 +2766,17 @@
           showToast('已重設為「🏆 冠軍精選（RS 高→低）」');
         });
 
-        ['f-verdict', 'f-matches', 'f-framework', 'f-sector', 'f-pattern', 'f-adr', 'f-stop', 'f-safe-earnings', 'f-rs', 'f-sort', 'f-mcap', 'f-search'].forEach(id => {
+        ['f-verdict', 'f-matches', 'f-framework', 'f-sector', 'f-pattern', 'f-volstate', 'f-adr', 'f-stop', 'f-safe-earnings', 'f-rs', 'f-sort', 'f-mcap', 'f-search'].forEach(id => {
           document.getElementById(id).addEventListener('change', renderAll);
           document.getElementById(id).addEventListener('input', renderAll);
+        });
+        document.getElementById('f-pattern-quick').addEventListener('change', (e) => {
+          document.getElementById('f-pattern').value = e.target.value;
+          renderAll();
+        });
+        document.getElementById('f-pattern').addEventListener('change', (e) => {
+          const pq = document.getElementById('f-pattern-quick');
+          if (pq) pq.value = e.target.value;
         });
 
         // Expandable Row Details + Row Validate + Copy

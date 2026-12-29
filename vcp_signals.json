@@ -2110,8 +2110,8 @@
       "price": 57.96,
       "pivotPrice": 58.72,
       "distToPivotPct": 1.31,
-      "stopLoss": 50.19,
-      "stopDistPct": 14.53,
+      "stopLoss": 50.87,
+      "stopDistPct": 13.37,
       "adrStopLoss": 52.79,
       "spotAdrStopLoss": 52.11,
       "adrStopPct": 10.1,
@@ -2165,8 +2165,8 @@
       "vcpScore": 72,
       "qtsFactorTech": true,
       "passMinerviniVcp": true,
-      "patternName": "M.E.T.A. 10/20EMA Pullback",
-      "buyReason": "強勢領袖縮量回調至 10/20EMA 支撐（⚡ RS 強勢跑贏大市，20D RS斜率 +20.7%），可留意突破前日高點切入。",
+      "patternName": "Power Play / Mini-HTF",
+      "buyReason": "近 8 週急升 +55% 後高位收窄（旗面回調 14.1%），結構 Pivot $58.72。",
       "minerviniScore": 72,
       "minerviniNote": "Stage2=通過 | 收縮比 0.87x | 量比 0.48x | VPA=Neutral | 🟠VDU。",
       "oneilScore": 95,
@@ -2226,21 +2226,31 @@
         "pmVerdictLabel": "✅ 強勢推薦 (⚠️闊SL自調倉)",
         "pmSizing": "建議按風險縮倉 (0.5–1.0% ROC • SL 14.53% 偏闊)",
         "pmMemo": "【PM 參考建議：重點關注】綜合 78 分 | RS 98 (⚡ RS 強勢跑贏大市)，多框架/強勢領袖共振（⚠️ 止蝕 14.53% > 8%，建議縮倉控風險或自調止蝕）。"
-      }
+      },
+      "baseHigh": 58.72,
+      "patternCode": "HTF",
+      "vcpWaves": [
+        8.0
+      ],
+      "vcpWaveText": "1T: -8.0%",
+      "tightPocketPct": 12.9,
+      "volumeState": "COILED_VDU",
+      "volumeStateLabel": "🟠 縮量蓄勢 VDU",
+      "vol3dRatio": 0.42
     },
     {
       "ticker": "APPN",
       "inSP500": false,
       "inNDX100": false,
       "price": 57.1,
-      "pivotPrice": 58.55,
-      "distToPivotPct": 2.54,
-      "stopLoss": 52.38,
-      "stopDistPct": 10.54,
-      "adrStopLoss": 53.57,
+      "pivotPrice": 58.0,
+      "distToPivotPct": 1.58,
+      "stopLoss": 53.51,
+      "stopDistPct": 7.74,
+      "adrStopLoss": 53.07,
       "spotAdrStopLoss": 52.25,
       "adrStopPct": 8.5,
-      "wideStopWarning": true,
+      "wideStopWarning": false,
       "eodVolBreakout": false,
       "volMult50": 0.56,
       "rsSpxSlope20d": -0.0,
@@ -2257,12 +2267,12 @@
       "extendedFlag": false,
       "lowRiskEntry": false,
       "pyramiding": {
-        "b1Low": 58.55,
-        "b1High": 59.14,
-        "b2Low": 59.72,
-        "b2High": 60.01,
-        "b3Low": 60.89,
-        "b3High": 61.48
+        "b1Low": 58.0,
+        "b1High": 58.58,
+        "b2Low": 59.16,
+        "b2High": 59.45,
+        "b3Low": 60.32,
+        "b3High": 60.9
       },
       "adrPct": 4.72,
       "vol1wPct": 3.74,
@@ -2290,8 +2300,8 @@
       "vcpScore": 80,
       "qtsFactorTech": true,
       "passMinerviniVcp": true,
-      "patternName": "RS Leader Trend Base",
-      "buyReason": "處於多頭排列，相對大市超額強度 RS Alpha +98.7，距 52 週新高 2.8%。",
+      "patternName": "Classic 3T VCP (波浪收縮)",
+      "buyReason": "偵測到 3 段遞減收縮（-9.6% → -7.3% → -7.3%），近 3 日量能 0.58x，右側收窄 Pivot $58.0。",
       "minerviniScore": 80,
       "minerviniNote": "Stage2=通過 | 收縮比 0.77x | 量比 0.59x | VPA=Neutral | 🟠VDU。",
       "oneilScore": 85,
@@ -2350,7 +2360,19 @@
         "pmVerdictLabel": "✅ 強勢推薦 (⚠️闊SL自調倉)",
         "pmSizing": "建議按風險縮倉 (0.5–1.0% ROC • SL 10.54% 偏闊)",
         "pmMemo": "【PM 參考建議：重點關注】綜合 83 分 | RS 97 (🟡 RS 整理蓄勢)，多框架/強勢領袖共振（⚠️ 止蝕 10.54% > 8%，建議縮倉控風險或自調止蝕）。"
-      }
+      },
+      "baseHigh": 58.76,
+      "patternCode": "VCP_3T",
+      "vcpWaves": [
+        9.6,
+        7.3,
+        7.3
+      ],
+      "vcpWaveText": "3T: -9.6% → -7.3% → -7.3%",
+      "tightPocketPct": 8.1,
+      "volumeState": "COILED_VDU",
+      "volumeStateLabel": "🟠 縮量蓄勢 VDU",
+      "vol3dRatio": 0.58
     },
     {
       "ticker": "ARQT",
@@ -2474,7 +2496,20 @@
         "pmVerdictLabel": "✅ 強勢推薦 (⚠️闊SL自調倉)",
         "pmSizing": "建議按風險縮倉 (0.5–1.0% ROC • SL 9.95% 偏闊)",
         "pmMemo": "【PM 參考建議：重點關注】綜合 82 分 | RS 90 (⚡ RS 強勢跑贏大市)，多框架/強勢領袖共振（⚠️ 止蝕 9.95% > 8%，建議縮倉控風險或自調止蝕）。"
-      }
+      },
+      "baseHigh": 34.8,
+      "patternCode": "BASE",
+      "vcpWaves": [
+        7.3,
+        6.7,
+        8.4,
+        6.6
+      ],
+      "vcpWaveText": "4T: -7.3% → -6.7% → -8.4% → -6.6%",
+      "tightPocketPct": 7.1,
+      "volumeState": "COILED_VDU",
+      "volumeStateLabel": "🟠 縮量蓄勢 VDU",
+      "vol3dRatio": 0.33
     },
     {
       "ticker": "BB",
@@ -2598,18 +2633,26 @@
         "pmVerdictLabel": "✅ 強勢推薦 (⚠️闊SL自調倉)",
         "pmSizing": "建議按風險縮倉 (0.5–1.0% ROC • SL 22.98% 偏闊)",
         "pmMemo": "【PM 參考建議：重點關注】綜合 81 分 | RS 98 (⚡ RS 強勢跑贏大市)，多框架/強勢領袖共振（⚠️ 止蝕 22.98% > 8%，建議縮倉控風險或自調止蝕）。"
-      }
+      },
+      "baseHigh": 13.62,
+      "patternCode": "BASE",
+      "vcpWaves": [],
+      "vcpWaveText": "近7日波幅 17.5%",
+      "tightPocketPct": 17.5,
+      "volumeState": "NEUTRAL",
+      "volumeStateLabel": "⚪ 整理觀察",
+      "vol3dRatio": 1.09
     },
     {
       "ticker": "QLYS",
       "inSP500": false,
       "inNDX100": false,
       "price": 242.76,
-      "pivotPrice": 247.76,
-      "distToPivotPct": 2.06,
-      "stopLoss": 214.93,
-      "stopDistPct": 13.25,
-      "adrStopLoss": 221.75,
+      "pivotPrice": 255.98,
+      "distToPivotPct": 5.45,
+      "stopLoss": 220.78,
+      "stopDistPct": 13.75,
+      "adrStopLoss": 229.1,
       "spotAdrStopLoss": 217.27,
       "adrStopPct": 10.5,
       "wideStopWarning": true,
@@ -2629,12 +2672,12 @@
       "extendedFlag": false,
       "lowRiskEntry": false,
       "pyramiding": {
-        "b1Low": 247.76,
-        "b1High": 250.24,
-        "b2Low": 252.72,
-        "b2High": 253.95,
-        "b3Low": 257.67,
-        "b3High": 260.15
+        "b1Low": 255.98,
+        "b1High": 258.54,
+        "b2Low": 261.1,
+        "b2High": 262.38,
+        "b3Low": 266.22,
+        "b3High": 268.78
       },
       "adrPct": 5.81,
       "vol1wPct": 4.34,
@@ -2662,8 +2705,8 @@
       "vcpScore": 80,
       "qtsFactorTech": true,
       "passMinerviniVcp": true,
-      "patternName": "High Tight Flag (HTF)",
-      "buyReason": "近 8 週急升 +55% 後於高位強勢橫盤（距新高 5.2%），波幅收縮 0.82x。",
+      "patternName": "Power Play / Mini-HTF",
+      "buyReason": "近 8 週急升 +55% 後高位收窄（旗面回調 15.6%），結構 Pivot $255.98。",
       "minerviniScore": 80,
       "minerviniNote": "Stage2=通過 | 收縮比 0.82x | 量比 0.6x | VPA=Neutral | 🟠VDU。",
       "oneilScore": 90,
@@ -2722,7 +2765,18 @@
         "pmVerdictLabel": "✅ 強勢推薦 (⚠️闊SL自調倉)",
         "pmSizing": "建議按風險縮倉 (0.5–1.0% ROC • SL 13.25% 偏闊)",
         "pmMemo": "【PM 參考建議：重點關注】綜合 81 分 | RS 97 (⚡ RS 強勢跑贏大市)，多框架/強勢領袖共振（⚠️ 止蝕 13.25% > 8%，建議縮倉控風險或自調止蝕）。"
-      }
+      },
+      "baseHigh": 255.98,
+      "patternCode": "HTF",
+      "vcpWaves": [
+        15.6,
+        8.4
+      ],
+      "vcpWaveText": "2T: -15.6% → -8.4%",
+      "tightPocketPct": 10.4,
+      "volumeState": "COILED_VDU",
+      "volumeStateLabel": "🟠 縮量蓄勢 VDU",
+      "vol3dRatio": 0.45
     },
     {
       "ticker": "OKTA",
@@ -2731,8 +2785,8 @@
       "price": 230.97,
       "pivotPrice": 233.83,
       "distToPivotPct": 1.24,
-      "stopLoss": 191.39,
-      "stopDistPct": 18.15,
+      "stopLoss": 208.5,
+      "stopDistPct": 10.83,
       "adrStopLoss": 207.64,
       "spotAdrStopLoss": 205.1,
       "adrStopPct": 11.2,
@@ -2786,7 +2840,7 @@
       "vcpScore": 80,
       "qtsFactorTech": true,
       "passMinerviniVcp": true,
-      "patternName": "High Tight Flag (HTF)",
+      "patternName": "Classic VCP (緊湊縮量)",
       "buyReason": "近 8 週急升 +49% 後於高位強勢橫盤（距新高 5.7%），波幅收縮 0.67x。",
       "minerviniScore": 80,
       "minerviniNote": "Stage2=通過 | 收縮比 0.67x | 量比 0.42x | VPA=Neutral | 🟠VDU。",
@@ -2846,7 +2900,17 @@
         "pmVerdictLabel": "✅ 強勢推薦 (⚠️闊SL自調倉)",
         "pmSizing": "建議按風險縮倉 (0.5–1.0% ROC • SL 18.15% 偏闊)",
         "pmMemo": "【PM 參考建議：重點關注】綜合 81 分 | RS 97 (📈 RS 3月新高加速)，多框架/強勢領袖共振（⚠️ 止蝕 18.15% > 8%，建議縮倉控風險或自調止蝕）。"
-      }
+      },
+      "baseHigh": 244.99,
+      "patternCode": "VCP_3T",
+      "vcpWaves": [
+        21.9
+      ],
+      "vcpWaveText": "1T: -21.9%",
+      "tightPocketPct": 10.4,
+      "volumeState": "COILED_VDU",
+      "volumeStateLabel": "🟠 縮量蓄勢 VDU",
+      "vol3dRatio": 0.33
     },
     {
       "ticker": "NTSK",
@@ -2970,7 +3034,15 @@
         "pmVerdictLabel": "✅ 強勢推薦 (⚠️闊SL自調倉)",
         "pmSizing": "建議按風險縮倉 (0.5–1.0% ROC • SL 21.62% 偏闊)",
         "pmMemo": "【PM 參考建議：重點關注】綜合 78 分 | RS 99 (🔥 RS 52週新高)，多框架/強勢領袖共振（⚠️ 止蝕 21.62% > 8%，建議縮倉控風險或自調止蝕）。"
-      }
+      },
+      "baseHigh": 40.75,
+      "patternCode": "BASE",
+      "vcpWaves": [],
+      "vcpWaveText": "近7日波幅 19.3%",
+      "tightPocketPct": 19.3,
+      "volumeState": "COILED_VDU",
+      "volumeStateLabel": "🟠 縮量蓄勢 VDU",
+      "vol3dRatio": 0.66
     },
     {
       "ticker": "AXGN",
@@ -3093,7 +3165,15 @@
         "pmVerdictLabel": "✅ 強勢推薦 (⚠️闊SL自調倉)",
         "pmSizing": "建議按風險縮倉 (0.5–1.0% ROC • SL 10.19% 偏闊)",
         "pmMemo": "【PM 參考建議：重點關注】綜合 84 分 | RS 97 (⚡ RS 強勢跑贏大市)，多框架/強勢領袖共振（⚠️ 止蝕 10.19% > 8%，建議縮倉控風險或自調止蝕）。"
-      }
+      },
+      "baseHigh": 67.17,
+      "patternCode": "BASE",
+      "vcpWaves": [],
+      "vcpWaveText": "近7日波幅 6.6%",
+      "tightPocketPct": 6.6,
+      "volumeState": "COILED_VDU",
+      "volumeStateLabel": "🟠 縮量蓄勢 VDU",
+      "vol3dRatio": 0.34
     },
     {
       "ticker": "HNGE",
@@ -3216,7 +3296,15 @@
         "pmVerdictLabel": "✅ 強勢推薦 (⚠️闊SL自調倉)",
         "pmSizing": "建議按風險縮倉 (0.5–1.0% ROC • SL 15.32% 偏闊)",
         "pmMemo": "【PM 參考建議：重點關注】綜合 83 分 | RS 98 (⚡ RS 強勢跑贏大市)，多框架/強勢領袖共振（⚠️ 止蝕 15.32% > 8%，建議縮倉控風險或自調止蝕）。"
-      }
+      },
+      "baseHigh": 133.8,
+      "patternCode": "BASE",
+      "vcpWaves": [],
+      "vcpWaveText": "近7日波幅 8.0%",
+      "tightPocketPct": 8.0,
+      "volumeState": "COILED_VDU",
+      "volumeStateLabel": "🟠 縮量蓄勢 VDU",
+      "vol3dRatio": 0.35
     },
     {
       "ticker": "PTGX",
@@ -3281,7 +3369,7 @@
       "qtsFactorTech": true,
       "passMinerviniVcp": false,
       "patternName": "Cup-with-Handle (杯柄形態)",
-      "buyReason": "完成 26.5% 圓底築底並回升至右杯沿，近 10 日形成緊湊手柄（振幅 10.4%，量能萎縮 0.73x）。",
+      "buyReason": "完成 26.5% 圓弧杯底並於上半部築出緊湊杯柄（量能 0.75x），杯柄頂 Pivot $155.12。",
       "minerviniScore": 72,
       "minerviniNote": "Stage2=通過 | 收縮比 1.0x | 量比 0.73x | VPA=Neutral | 🟠VDU。",
       "oneilScore": 83,
@@ -3339,7 +3427,17 @@
         "pmVerdictLabel": "✅ 強勢推薦 (⚠️闊SL自調倉)",
         "pmSizing": "建議按風險縮倉 (0.5–1.0% ROC • SL 10.45% 偏闊)",
         "pmMemo": "【PM 參考建議：重點關注】綜合 83 分 | RS 90 (⚡ RS 強勢跑贏大市)，多框架/強勢領袖共振（⚠️ 止蝕 10.45% > 8%，建議縮倉控風險或自調止蝕）。"
-      }
+      },
+      "baseHigh": 160.81,
+      "patternCode": "CWH",
+      "vcpWaves": [
+        6.4
+      ],
+      "vcpWaveText": "1T: -6.4%",
+      "tightPocketPct": 7.3,
+      "volumeState": "COILED_VDU",
+      "volumeStateLabel": "🟠 縮量蓄勢 VDU",
+      "vol3dRatio": 0.75
     },
     {
       "ticker": "XMTR",
@@ -3462,18 +3560,30 @@
         "pmVerdictLabel": "✅ 強勢推薦 (⚠️闊SL自調倉)",
         "pmSizing": "建議按風險縮倉 (0.5–1.0% ROC • SL 20.68% 偏闊)",
         "pmMemo": "【PM 參考建議：重點關注】綜合 82 分 | RS 96 (⚡ RS 強勢跑贏大市)，多框架/強勢領袖共振（⚠️ 止蝕 20.68% > 8%，建議縮倉控風險或自調止蝕）。"
-      }
+      },
+      "baseHigh": 127.49,
+      "patternCode": "BASE",
+      "vcpWaves": [
+        24.5,
+        7.2,
+        16.2
+      ],
+      "vcpWaveText": "3T: -24.5% → -7.2% → -16.2%",
+      "tightPocketPct": 9.9,
+      "volumeState": "COILED_VDU",
+      "volumeStateLabel": "🟠 縮量蓄勢 VDU",
+      "vol3dRatio": 0.32
     },
     {
       "ticker": "RELY",
       "inSP500": false,
       "inNDX100": false,
       "price": 27.06,
-      "pivotPrice": 28.41,
-      "distToPivotPct": 4.99,
-      "stopLoss": 23.51,
-      "stopDistPct": 17.25,
-      "adrStopLoss": 26.11,
+      "pivotPrice": 28.0,
+      "distToPivotPct": 3.47,
+      "stopLoss": 24.7,
+      "stopDistPct": 11.79,
+      "adrStopLoss": 25.73,
       "spotAdrStopLoss": 24.87,
       "adrStopPct": 8.1,
       "wideStopWarning": true,
@@ -3493,12 +3603,12 @@
       "extendedFlag": false,
       "lowRiskEntry": false,
       "pyramiding": {
-        "b1Low": 28.41,
-        "b1High": 28.69,
-        "b2Low": 28.98,
-        "b2High": 29.12,
-        "b3Low": 29.55,
-        "b3High": 29.83
+        "b1Low": 28.0,
+        "b1High": 28.28,
+        "b2Low": 28.56,
+        "b2High": 28.7,
+        "b3Low": 29.12,
+        "b3High": 29.4
       },
       "adrPct": 4.5,
       "vol1wPct": 4.26,
@@ -3526,8 +3636,8 @@
       "vcpScore": 72,
       "qtsFactorTech": true,
       "passMinerviniVcp": false,
-      "patternName": "M.E.T.A. 10/20EMA Pullback",
-      "buyReason": "強勢領袖縮量回調至 10/20EMA 支撐（⚡ RS 強勢跑贏大市，20D RS斜率 +21.8%），可留意突破前日高點切入。",
+      "patternName": "Double Bottom (W底洗盤)",
+      "buyReason": "完成雙底 W 形且右腳洗盤（Undercut），中軸頂 Pivot $28.0。",
       "minerviniScore": 72,
       "minerviniNote": "Stage2=通過 | 收縮比 0.99x | 量比 0.89x | VPA=Neutral | 🟠VDU。",
       "oneilScore": 90,
@@ -3585,18 +3695,31 @@
         "pmVerdictLabel": "✅ 強勢推薦 (⚠️闊SL自調倉)",
         "pmSizing": "建議按風險縮倉 (0.5–1.0% ROC • SL 17.25% 偏闊)",
         "pmMemo": "【PM 參考建議：重點關注】綜合 82 分 | RS 94 (⚡ RS 強勢跑贏大市)，多框架/強勢領袖共振（⚠️ 止蝕 17.25% > 8%，建議縮倉控風險或自調止蝕）。"
-      }
+      },
+      "baseHigh": 28.41,
+      "patternCode": "W_BASE",
+      "vcpWaves": [
+        29.3,
+        7.2,
+        7.6,
+        8.5
+      ],
+      "vcpWaveText": "4T: -29.3% → -7.2% → -7.6% → -8.5%",
+      "tightPocketPct": 12.6,
+      "volumeState": "COILED_VDU",
+      "volumeStateLabel": "🟠 縮量蓄勢 VDU",
+      "vol3dRatio": 0.69
     },
     {
       "ticker": "SHOP",
       "inSP500": false,
       "inNDX100": false,
       "price": 175.07,
-      "pivotPrice": 184.5,
-      "distToPivotPct": 5.39,
+      "pivotPrice": 180.88,
+      "distToPivotPct": 3.32,
       "stopLoss": 155.1,
-      "stopDistPct": 15.93,
-      "adrStopLoss": 168.26,
+      "stopDistPct": 14.25,
+      "adrStopLoss": 164.96,
       "spotAdrStopLoss": 159.66,
       "adrStopPct": 8.8,
       "wideStopWarning": true,
@@ -3616,12 +3739,12 @@
       "extendedFlag": false,
       "lowRiskEntry": false,
       "pyramiding": {
-        "b1Low": 184.5,
-        "b1High": 186.34,
-        "b2Low": 188.19,
-        "b2High": 189.11,
-        "b3Low": 191.88,
-        "b3High": 193.72
+        "b1Low": 180.88,
+        "b1High": 182.69,
+        "b2Low": 184.5,
+        "b2High": 185.4,
+        "b3Low": 188.12,
+        "b3High": 189.92
       },
       "adrPct": 4.9,
       "vol1wPct": 4.22,
@@ -3649,8 +3772,8 @@
       "vcpScore": 72,
       "qtsFactorTech": true,
       "passMinerviniVcp": false,
-      "patternName": "M.E.T.A. 10/20EMA Pullback",
-      "buyReason": "強勢領袖縮量回調至 10/20EMA 支撐（⚡ RS 強勢跑贏大市，20D RS斜率 +21.4%），可留意突破前日高點切入。",
+      "patternName": "Double Bottom (W底洗盤)",
+      "buyReason": "完成雙底 W 形且右腳洗盤（Undercut），中軸頂 Pivot $180.88。",
       "minerviniScore": 72,
       "minerviniNote": "Stage2=通過 | 收縮比 0.95x | 量比 1.13x | VPA=Neutral | 🟠VDU。",
       "oneilScore": 90,
@@ -3708,7 +3831,20 @@
         "pmVerdictLabel": "✅ 強勢推薦 (⚠️闊SL自調倉)",
         "pmSizing": "建議按風險縮倉 (0.5–1.0% ROC • SL 15.93% 偏闊)",
         "pmMemo": "【PM 參考建議：重點關注】綜合 82 分 | RS 90 (⚡ RS 強勢跑贏大市)，多框架/強勢領袖共振（⚠️ 止蝕 15.93% > 8%，建議縮倉控風險或自調止蝕）。"
-      }
+      },
+      "baseHigh": 184.5,
+      "patternCode": "W_BASE",
+      "vcpWaves": [
+        24.8,
+        6.9,
+        18.5,
+        9.4
+      ],
+      "vcpWaveText": "4T: -24.8% → -6.9% → -18.5% → -9.4%",
+      "tightPocketPct": 15.5,
+      "volumeState": "COILED_VDU",
+      "volumeStateLabel": "🟠 縮量蓄勢 VDU",
+      "vol3dRatio": 0.58
     },
     {
       "ticker": "CRWD",
@@ -3831,21 +3967,34 @@
         "pmVerdictLabel": "✅ 強勢推薦 (⚠️闊SL自調倉)",
         "pmSizing": "建議按風險縮倉 (0.5–1.0% ROC • SL 15.96% 偏闊)",
         "pmMemo": "【PM 參考建議：重點關注】綜合 81 分 | RS 96 (⚡ RS 強勢跑贏大市)，多框架/強勢領袖共振（⚠️ 止蝕 15.96% > 8%，建議縮倉控風險或自調止蝕）。"
-      }
+      },
+      "baseHigh": 286.99,
+      "patternCode": "BASE",
+      "vcpWaves": [
+        21.7,
+        10.4,
+        24.2,
+        20.2
+      ],
+      "vcpWaveText": "4T: -21.7% → -10.4% → -24.2% → -20.2%",
+      "tightPocketPct": 10.8,
+      "volumeState": "COILED_VDU",
+      "volumeStateLabel": "🟠 縮量蓄勢 VDU",
+      "vol3dRatio": 0.42
     },
     {
       "ticker": "RAL",
       "inSP500": false,
       "inNDX100": false,
       "price": 81.03,
-      "pivotPrice": 81.95,
-      "distToPivotPct": 1.14,
-      "stopLoss": 69.39,
-      "stopDistPct": 15.33,
-      "adrStopLoss": 76.71,
+      "pivotPrice": 75.16,
+      "distToPivotPct": -7.24,
+      "stopLoss": 73.26,
+      "stopDistPct": 2.53,
+      "adrStopLoss": 70.35,
       "spotAdrStopLoss": 75.84,
       "adrStopPct": 6.4,
-      "wideStopWarning": true,
+      "wideStopWarning": false,
       "eodVolBreakout": false,
       "volMult50": 0.96,
       "rsSpxSlope20d": 21.2,
@@ -3862,12 +4011,12 @@
       "extendedFlag": false,
       "lowRiskEntry": false,
       "pyramiding": {
-        "b1Low": 81.95,
-        "b1High": 82.77,
-        "b2Low": 83.59,
-        "b2High": 84.0,
-        "b3Low": 85.23,
-        "b3High": 86.05
+        "b1Low": 75.16,
+        "b1High": 75.91,
+        "b2Low": 76.66,
+        "b2High": 77.04,
+        "b3Low": 78.17,
+        "b3High": 78.92
       },
       "adrPct": 3.57,
       "vol1wPct": 2.32,
@@ -3895,8 +4044,8 @@
       "vcpScore": 80,
       "qtsFactorTech": true,
       "passMinerviniVcp": true,
-      "patternName": "M.E.T.A. 10/20EMA Pullback",
-      "buyReason": "強勢領袖縮量回調至 10/20EMA 支撐（🔥 RS 52週新高，20D RS斜率 +21.2%），可留意突破前日高點切入。",
+      "patternName": "Double Bottom (W底洗盤)",
+      "buyReason": "完成雙底 W 形且右腳洗盤（Undercut），中軸頂 Pivot $75.16。",
       "minerviniScore": 80,
       "minerviniNote": "Stage2=通過 | 收縮比 0.73x | 量比 1.01x | VPA=Neutral | 🟠VDU。",
       "oneilScore": 85,
@@ -3954,7 +4103,15 @@
         "pmVerdictLabel": "✅ 強勢推薦 (⚠️闊SL自調倉)",
         "pmSizing": "建議按風險縮倉 (0.5–1.0% ROC • SL 15.33% 偏闊)",
         "pmMemo": "【PM 參考建議：重點關注】綜合 81 分 | RS 93 (🔥 RS 52週新高)，多框架/強勢領袖共振（⚠️ 止蝕 15.33% > 8%，建議縮倉控風險或自調止蝕）。"
-      }
+      },
+      "baseHigh": 81.95,
+      "patternCode": "W_BASE",
+      "vcpWaves": [],
+      "vcpWaveText": "近7日波幅 10.2%",
+      "tightPocketPct": 10.2,
+      "volumeState": "NEUTRAL",
+      "volumeStateLabel": "⚪ 整理觀察",
+      "vol3dRatio": 0.71
     },
     {
       "ticker": "IOT",
@@ -3963,8 +4120,8 @@
       "price": 43.28,
       "pivotPrice": 44.6,
       "distToPivotPct": 3.05,
-      "stopLoss": 39.37,
-      "stopDistPct": 11.73,
+      "stopLoss": 39.05,
+      "stopDistPct": 12.44,
       "adrStopLoss": 40.94,
       "spotAdrStopLoss": 39.73,
       "adrStopPct": 8.2,
@@ -4019,7 +4176,7 @@
       "qtsFactorTech": true,
       "passMinerviniVcp": true,
       "patternName": "Cup-with-Handle (杯柄形態)",
-      "buyReason": "完成 36.5% 圓底築底並回升至右杯沿，近 10 日形成緊湊手柄（振幅 11.6%，量能萎縮 0.78x）。",
+      "buyReason": "完成 36.5% 圓弧杯底並於上半部築出緊湊杯柄（量能 0.58x），杯柄頂 Pivot $44.6。",
       "minerviniScore": 72,
       "minerviniNote": "Stage2=通過 | 收縮比 0.86x | 量比 0.78x | VPA=Neutral | 🟠VDU。",
       "oneilScore": 90,
@@ -4077,18 +4234,31 @@
         "pmVerdictLabel": "✅ 強勢推薦 (⚠️闊SL自調倉)",
         "pmSizing": "建議按風險縮倉 (0.5–1.0% ROC • SL 11.73% 偏闊)",
         "pmMemo": "【PM 參考建議：重點關注】綜合 81 分 | RS 88 (⚡ RS 強勢跑贏大市)，多框架/強勢領袖共振（⚠️ 止蝕 11.73% > 8%，建議縮倉控風險或自調止蝕）。"
-      }
+      },
+      "baseHigh": 45.32,
+      "patternCode": "CWH",
+      "vcpWaves": [
+        9.0,
+        13.4,
+        9.8,
+        7.4
+      ],
+      "vcpWaveText": "4T: -9.0% → -13.4% → -9.8% → -7.4%",
+      "tightPocketPct": 10.1,
+      "volumeState": "COILED_VDU",
+      "volumeStateLabel": "🟠 縮量蓄勢 VDU",
+      "vol3dRatio": 0.58
     },
     {
       "ticker": "S",
       "inSP500": false,
       "inNDX100": false,
       "price": 34.83,
-      "pivotPrice": 35.06,
-      "distToPivotPct": 0.66,
-      "stopLoss": 29.55,
-      "stopDistPct": 15.72,
-      "adrStopLoss": 32.01,
+      "pivotPrice": 35.01,
+      "distToPivotPct": 0.52,
+      "stopLoss": 29.54,
+      "stopDistPct": 15.62,
+      "adrStopLoss": 31.96,
       "spotAdrStopLoss": 31.8,
       "adrStopPct": 8.7,
       "wideStopWarning": true,
@@ -4108,12 +4278,12 @@
       "extendedFlag": false,
       "lowRiskEntry": false,
       "pyramiding": {
-        "b1Low": 35.06,
-        "b1High": 35.41,
-        "b2Low": 35.76,
-        "b2High": 35.94,
-        "b3Low": 36.46,
-        "b3High": 36.81
+        "b1Low": 35.01,
+        "b1High": 35.36,
+        "b2Low": 35.71,
+        "b2High": 35.89,
+        "b3Low": 36.41,
+        "b3High": 36.76
       },
       "adrPct": 4.83,
       "vol1wPct": 3.3,
@@ -4200,7 +4370,15 @@
         "pmVerdictLabel": "✅ 強勢推薦 (⚠️闊SL自調倉)",
         "pmSizing": "建議按風險縮倉 (0.5–1.0% ROC • SL 15.72% 偏闊)",
         "pmMemo": "【PM 參考建議：重點關注】綜合 80 分 | RS 98 (🔥 RS 52週新高)，多框架/強勢領袖共振（⚠️ 止蝕 15.72% > 8%，建議縮倉控風險或自調止蝕）。"
-      }
+      },
+      "baseHigh": 34.95,
+      "patternCode": "BASE",
+      "vcpWaves": [],
+      "vcpWaveText": "近7日波幅 10.1%",
+      "tightPocketPct": 10.1,
+      "volumeState": "COILED_VDU",
+      "volumeStateLabel": "🟠 縮量蓄勢 VDU",
+      "vol3dRatio": 0.44
     },
     {
       "ticker": "NAVN",
@@ -4323,18 +4501,28 @@
         "pmVerdictLabel": "✅ 強勢推薦 (⚠️闊SL自調倉)",
         "pmSizing": "建議按風險縮倉 (0.5–1.0% ROC • SL 13.63% 偏闊)",
         "pmMemo": "【PM 參考建議：重點關注】綜合 80 分 | RS 97 (🟡 RS 整理蓄勢)，多框架/強勢領袖共振（⚠️ 止蝕 13.63% > 8%，建議縮倉控風險或自調止蝕）。"
-      }
+      },
+      "baseHigh": 34.93,
+      "patternCode": "BASE",
+      "vcpWaves": [
+        15.4
+      ],
+      "vcpWaveText": "1T: -15.4%",
+      "tightPocketPct": 13.2,
+      "volumeState": "NEUTRAL",
+      "volumeStateLabel": "⚪ 整理觀察",
+      "vol3dRatio": 0.79
     },
     {
       "ticker": "RBRK",
       "inSP500": false,
       "inNDX100": false,
       "price": 143.73,
-      "pivotPrice": 144.15,
-      "distToPivotPct": 0.29,
+      "pivotPrice": 143.28,
+      "distToPivotPct": -0.31,
       "stopLoss": 98.05,
-      "stopDistPct": 31.98,
-      "adrStopLoss": 127.14,
+      "stopDistPct": 31.57,
+      "adrStopLoss": 126.37,
       "spotAdrStopLoss": 126.77,
       "adrStopPct": 11.8,
       "wideStopWarning": true,
@@ -4354,12 +4542,12 @@
       "extendedFlag": false,
       "lowRiskEntry": false,
       "pyramiding": {
-        "b1Low": 144.15,
-        "b1High": 145.59,
-        "b2Low": 147.03,
-        "b2High": 147.75,
-        "b3Low": 149.92,
-        "b3High": 151.36
+        "b1Low": 143.28,
+        "b1High": 144.71,
+        "b2Low": 146.15,
+        "b2High": 146.86,
+        "b3Low": 149.01,
+        "b3High": 150.44
       },
       "adrPct": 6.56,
       "vol1wPct": 3.55,
@@ -4446,7 +4634,15 @@
         "pmVerdictLabel": "✅ 強勢推薦 (⚠️闊SL自調倉)",
         "pmSizing": "建議按風險縮倉 (0.5–1.0% ROC • SL 31.98% 偏闊)",
         "pmMemo": "【PM 參考建議：重點關注】綜合 80 分 | RS 97 (🔥 RS 52週新高)，多框架/強勢領袖共振（⚠️ 止蝕 31.98% > 8%，建議縮倉控風險或自調止蝕）。"
-      }
+      },
+      "baseHigh": 142.77,
+      "patternCode": "BASE",
+      "vcpWaves": [],
+      "vcpWaveText": "近7日波幅 21.4%",
+      "tightPocketPct": 21.4,
+      "volumeState": "LOW_VOL_BREAKOUT",
+      "volumeStateLabel": "⚠️ 無量假破風險",
+      "vol3dRatio": 0.61
     },
     {
       "ticker": "U",
@@ -4569,18 +4765,28 @@
         "pmVerdictLabel": "✅ 強勢推薦 (⚠️闊SL自調倉)",
         "pmSizing": "建議按風險縮倉 (0.5–1.0% ROC • SL 18.2% 偏闊)",
         "pmMemo": "【PM 參考建議：重點關注】綜合 80 分 | RS 96 (⚡ RS 強勢跑贏大市)，多框架/強勢領袖共振（⚠️ 止蝕 18.2% > 8%，建議縮倉控風險或自調止蝕）。"
-      }
+      },
+      "baseHigh": 56.21,
+      "patternCode": "BASE",
+      "vcpWaves": [
+        19.1
+      ],
+      "vcpWaveText": "1T: -19.1%",
+      "tightPocketPct": 17.8,
+      "volumeState": "COILED_VDU",
+      "volumeStateLabel": "🟠 縮量蓄勢 VDU",
+      "vol3dRatio": 0.65
     },
     {
       "ticker": "TPC",
       "inSP500": false,
       "inNDX100": false,
       "price": 103.71,
-      "pivotPrice": 105.0,
-      "distToPivotPct": 1.24,
+      "pivotPrice": 104.31,
+      "distToPivotPct": 0.58,
       "stopLoss": 92.03,
-      "stopDistPct": 12.35,
-      "adrStopLoss": 98.28,
+      "stopDistPct": 11.77,
+      "adrStopLoss": 97.63,
       "spotAdrStopLoss": 97.07,
       "adrStopPct": 6.4,
       "wideStopWarning": true,
@@ -4600,12 +4806,12 @@
       "extendedFlag": false,
       "lowRiskEntry": false,
       "pyramiding": {
-        "b1Low": 105.0,
-        "b1High": 106.05,
-        "b2Low": 107.1,
-        "b2High": 107.62,
-        "b3Low": 109.2,
-        "b3High": 110.25
+        "b1Low": 104.31,
+        "b1High": 105.35,
+        "b2Low": 106.4,
+        "b2High": 106.92,
+        "b3Low": 108.48,
+        "b3High": 109.53
       },
       "adrPct": 3.56,
       "vol1wPct": 2.85,
@@ -4634,7 +4840,7 @@
       "qtsFactorTech": true,
       "passMinerviniVcp": true,
       "patternName": "Cup-with-Handle (杯柄形態)",
-      "buyReason": "完成 30.3% 圓底築底並回升至右杯沿，近 10 日形成緊湊手柄（振幅 12.1%，量能萎縮 0.7x）。",
+      "buyReason": "完成 28.3% 圓弧杯底並於上半部築出緊湊杯柄（量能 0.56x），杯柄頂 Pivot $104.31。",
       "minerviniScore": 72,
       "minerviniNote": "Stage2=通過 | 收縮比 0.89x | 量比 0.7x | VPA=Neutral | 🟠VDU。",
       "oneilScore": 95,
@@ -4692,7 +4898,15 @@
         "pmVerdictLabel": "✅ 強勢推薦 (⚠️闊SL自調倉)",
         "pmSizing": "建議按風險縮倉 (0.5–1.0% ROC • SL 12.35% 偏闊)",
         "pmMemo": "【PM 參考建議：重點關注】綜合 80 分 | RS 91 (🔥 RS 52週新高)，多框架/強勢領袖共振（⚠️ 止蝕 12.35% > 8%，建議縮倉控風險或自調止蝕）。"
-      }
+      },
+      "baseHigh": 102.1,
+      "patternCode": "CWH",
+      "vcpWaves": [],
+      "vcpWaveText": "近7日波幅 11.3%",
+      "tightPocketPct": 11.3,
+      "volumeState": "COILED_VDU",
+      "volumeStateLabel": "🟠 縮量蓄勢 VDU",
+      "vol3dRatio": 0.56
     },
     {
       "ticker": "AMC",
@@ -4703,9 +4917,9 @@
       "distToPivotPct": 5.03,
       "stopLoss": 3.36,
       "stopDistPct": 15.37,
-      "adrStopLoss": 3.52,
+      "adrStopLoss": 3.53,
       "spotAdrStopLoss": 3.35,
-      "adrStopPct": 11.3,
+      "adrStopPct": 11.2,
       "wideStopWarning": true,
       "eodVolBreakout": false,
       "volMult50": 1.03,
@@ -4815,21 +5029,31 @@
         "pmVerdictLabel": "✅ 強勢推薦 (⚠️闊SL自調倉)",
         "pmSizing": "建議按風險縮倉 (0.5–1.0% ROC • SL 15.37% 偏闊)",
         "pmMemo": "【PM 參考建議：重點關注】綜合 79 分 | RS 98 (⚡ RS 強勢跑贏大市)，多框架/強勢領袖共振（⚠️ 止蝕 15.37% > 8%，建議縮倉控風險或自調止蝕）。"
-      }
+      },
+      "baseHigh": 3.92,
+      "patternCode": "BASE",
+      "vcpWaves": [
+        12.5
+      ],
+      "vcpWaveText": "1T: -12.5%",
+      "tightPocketPct": 13.6,
+      "volumeState": "NEUTRAL",
+      "volumeStateLabel": "⚪ 整理觀察",
+      "vol3dRatio": 0.99
     },
     {
       "ticker": "ANF",
       "inSP500": false,
       "inNDX100": false,
       "price": 193.04,
-      "pivotPrice": 197.5,
-      "distToPivotPct": 2.31,
-      "stopLoss": 172.59,
-      "stopDistPct": 12.61,
-      "adrStopLoss": 182.49,
+      "pivotPrice": 184.94,
+      "distToPivotPct": -4.2,
+      "stopLoss": 176.19,
+      "stopDistPct": 4.73,
+      "adrStopLoss": 170.88,
       "spotAdrStopLoss": 178.37,
       "adrStopPct": 7.6,
-      "wideStopWarning": true,
+      "wideStopWarning": false,
       "eodVolBreakout": false,
       "volMult50": 1.41,
       "rsSpxSlope20d": 2.9,
@@ -4846,12 +5070,12 @@
       "extendedFlag": false,
       "lowRiskEntry": false,
       "pyramiding": {
-        "b1Low": 197.5,
-        "b1High": 199.47,
-        "b2Low": 201.45,
-        "b2High": 202.44,
-        "b3Low": 205.4,
-        "b3High": 207.38
+        "b1Low": 184.94,
+        "b1High": 186.79,
+        "b2Low": 188.64,
+        "b2High": 189.56,
+        "b3Low": 192.34,
+        "b3High": 194.19
       },
       "adrPct": 4.22,
       "vol1wPct": 4.19,
@@ -4879,8 +5103,8 @@
       "vcpScore": 62,
       "qtsFactorTech": true,
       "passMinerviniVcp": false,
-      "patternName": "RS Leader Trend Base",
-      "buyReason": "處於多頭排列，相對大市超額強度 RS Alpha +74.5，距 52 週新高 2.3%。",
+      "patternName": "Classic 3T VCP (波浪收縮)",
+      "buyReason": "偵測到 3 段遞減收縮（-11.9% → -6.4% → -4.3%），近 3 日量能 1.04x，右側收窄 Pivot $184.94。",
       "minerviniScore": 62,
       "minerviniNote": "Stage2=通過 | 收縮比 0.92x | 量比 1.0x | VPA=Bullish。",
       "oneilScore": 100,
@@ -4938,7 +5162,19 @@
         "pmVerdictLabel": "✅ 強勢推薦 (⚠️闊SL自調倉)",
         "pmSizing": "建議按風險縮倉 (0.5–1.0% ROC • SL 12.61% 偏闊)",
         "pmMemo": "【PM 參考建議：重點關注】綜合 79 分 | RS 97 (⭐ RS 領先破頂 (H•))，多框架/強勢領袖共振（⚠️ 止蝕 12.61% > 8%，建議縮倉控風險或自調止蝕）。"
-      }
+      },
+      "baseHigh": 193.48,
+      "patternCode": "VCP_3T",
+      "vcpWaves": [
+        11.9,
+        6.4,
+        4.3
+      ],
+      "vcpWaveText": "3T: -11.9% → -6.4% → -4.3%",
+      "tightPocketPct": 8.7,
+      "volumeState": "NEUTRAL",
+      "volumeStateLabel": "⚪ 整理觀察",
+      "vol3dRatio": 1.04
     },
     {
       "ticker": "PANW",
@@ -4947,8 +5183,8 @@
       "price": 500.11,
       "pivotPrice": 506.91,
       "distToPivotPct": 1.36,
-      "stopLoss": 418.39,
-      "stopDistPct": 17.46,
+      "stopLoss": 449.47,
+      "stopDistPct": 11.33,
       "adrStopLoss": 464.33,
       "spotAdrStopLoss": 458.1,
       "adrStopPct": 8.4,
@@ -5002,8 +5238,8 @@
       "vcpScore": 72,
       "qtsFactorTech": true,
       "passMinerviniVcp": true,
-      "patternName": "M.E.T.A. 10/20EMA Pullback",
-      "buyReason": "強勢領袖縮量回調至 10/20EMA 支撐（🔥 RS 52週新高，20D RS斜率 +34.0%），可留意突破前日高點切入。",
+      "patternName": "Power Play / Mini-HTF",
+      "buyReason": "近 8 週急升 +68% 後高位收窄（旗面回調 17.0%），結構 Pivot $506.91。",
       "minerviniScore": 72,
       "minerviniNote": "Stage2=通過 | 收縮比 0.87x | 量比 0.62x | VPA=Neutral | 🟠VDU。",
       "oneilScore": 95,
@@ -5061,7 +5297,15 @@
         "pmVerdictLabel": "✅ 強勢推薦 (⚠️闊SL自調倉)",
         "pmSizing": "建議按風險縮倉 (0.5–1.0% ROC • SL 17.46% 偏闊)",
         "pmMemo": "【PM 參考建議：重點關注】綜合 78 分 | RS 98 (🔥 RS 52週新高)，多框架/強勢領袖共振（⚠️ 止蝕 17.46% > 8%，建議縮倉控風險或自調止蝕）。"
-      }
+      },
+      "baseHigh": 503.5,
+      "patternCode": "HTF",
+      "vcpWaves": [],
+      "vcpWaveText": "近7日波幅 10.9%",
+      "tightPocketPct": 10.9,
+      "volumeState": "COILED_VDU",
+      "volumeStateLabel": "🟠 縮量蓄勢 VDU",
+      "vol3dRatio": 0.46
     },
     {
       "ticker": "ZETA",
@@ -5184,18 +5428,26 @@
         "pmVerdictLabel": "✅ 強勢推薦 (⚠️闊SL自調倉)",
         "pmSizing": "建議按風險縮倉 (0.5–1.0% ROC • SL 16.85% 偏闊)",
         "pmMemo": "【PM 參考建議：重點關注】綜合 78 分 | RS 96 (🟡 RS 整理蓄勢)，多框架/強勢領袖共振（⚠️ 止蝕 16.85% > 8%，建議縮倉控風險或自調止蝕）。"
-      }
+      },
+      "baseHigh": 39.34,
+      "patternCode": "BASE",
+      "vcpWaves": [],
+      "vcpWaveText": "近7日波幅 10.6%",
+      "tightPocketPct": 10.6,
+      "volumeState": "NEUTRAL",
+      "volumeStateLabel": "⚪ 整理觀察",
+      "vol3dRatio": 0.94
     },
     {
       "ticker": "ZS",
       "inSP500": false,
       "inNDX100": true,
       "price": 289.85,
-      "pivotPrice": 293.87,
-      "distToPivotPct": 1.39,
-      "stopLoss": 246.47,
-      "stopDistPct": 16.13,
-      "adrStopLoss": 267.13,
+      "pivotPrice": 309.58,
+      "distToPivotPct": 6.81,
+      "stopLoss": 260.69,
+      "stopDistPct": 15.79,
+      "adrStopLoss": 281.41,
       "spotAdrStopLoss": 263.47,
       "adrStopPct": 9.1,
       "wideStopWarning": true,
@@ -5215,12 +5467,12 @@
       "extendedFlag": false,
       "lowRiskEntry": false,
       "pyramiding": {
-        "b1Low": 293.87,
-        "b1High": 296.81,
-        "b2Low": 299.75,
-        "b2High": 301.22,
-        "b3Low": 305.62,
-        "b3High": 308.56
+        "b1Low": 309.58,
+        "b1High": 312.68,
+        "b2Low": 315.77,
+        "b2High": 317.32,
+        "b3Low": 321.96,
+        "b3High": 325.06
       },
       "adrPct": 5.07,
       "vol1wPct": 2.72,
@@ -5248,8 +5500,8 @@
       "vcpScore": 80,
       "qtsFactorTech": true,
       "passMinerviniVcp": true,
-      "patternName": "High Tight Flag (HTF)",
-      "buyReason": "近 8 週急升 +72% 後於高位強勢橫盤（距新高 6.4%），波幅收縮 0.78x。",
+      "patternName": "Power Play / Mini-HTF",
+      "buyReason": "近 8 週急升 +72% 後高位收窄（旗面回調 20.0%），結構 Pivot $309.58。",
       "minerviniScore": 80,
       "minerviniNote": "Stage2=通過 | 收縮比 0.78x | 量比 0.33x | VPA=Neutral | 🟠VDU。",
       "oneilScore": 95,
@@ -5307,7 +5559,17 @@
         "pmVerdictLabel": "✅ 強勢推薦 (⚠️闊SL自調倉)",
         "pmSizing": "建議按風險縮倉 (0.5–1.0% ROC • SL 16.13% 偏闊)",
         "pmMemo": "【PM 參考建議：重點關注】綜合 75 分 | RS 96 (⚡ RS 強勢跑贏大市)，多框架/強勢領袖共振（⚠️ 止蝕 16.13% > 8%，建議縮倉控風險或自調止蝕）。"
-      }
+      },
+      "baseHigh": 309.58,
+      "patternCode": "HTF",
+      "vcpWaves": [
+        20.0
+      ],
+      "vcpWaveText": "1T: -20.0%",
+      "tightPocketPct": 10.8,
+      "volumeState": "NEUTRAL",
+      "volumeStateLabel": "⚪ 整理觀察",
+      "vol3dRatio": 0.24
     },
     {
       "ticker": "LSCC",
@@ -5430,18 +5692,26 @@
         "pmVerdictLabel": "✅ 強勢推薦 (⚠️闊SL自調倉)",
         "pmSizing": "建議按風險縮倉 (0.5–1.0% ROC • SL 22.19% 偏闊)",
         "pmMemo": "【PM 參考建議：重點關注】綜合 75 分 | RS 96 (⚡ RS 強勢跑贏大市)，多框架/強勢領袖共振（⚠️ 止蝕 22.19% > 8%，建議縮倉控風險或自調止蝕）。"
-      }
+      },
+      "baseHigh": 190.79,
+      "patternCode": "BASE",
+      "vcpWaves": [],
+      "vcpWaveText": "近7日波幅 9.6%",
+      "tightPocketPct": 9.6,
+      "volumeState": "NEUTRAL",
+      "volumeStateLabel": "⚪ 整理觀察",
+      "vol3dRatio": 1.01
     },
     {
       "ticker": "MANE",
       "inSP500": false,
       "inNDX100": false,
       "price": 149.08,
-      "pivotPrice": 155.45,
-      "distToPivotPct": 4.27,
-      "stopLoss": 125.19,
-      "stopDistPct": 19.47,
-      "adrStopLoss": 143.01,
+      "pivotPrice": 138.25,
+      "distToPivotPct": -7.26,
+      "stopLoss": 120.58,
+      "stopDistPct": 12.78,
+      "adrStopLoss": 127.19,
       "spotAdrStopLoss": 137.15,
       "adrStopPct": 8.0,
       "wideStopWarning": true,
@@ -5461,12 +5731,12 @@
       "extendedFlag": false,
       "lowRiskEntry": false,
       "pyramiding": {
-        "b1Low": 155.45,
-        "b1High": 157.0,
-        "b2Low": 158.56,
-        "b2High": 159.34,
-        "b3Low": 161.67,
-        "b3High": 163.22
+        "b1Low": 138.25,
+        "b1High": 139.63,
+        "b2Low": 141.02,
+        "b2High": 141.71,
+        "b3Low": 143.78,
+        "b3High": 145.16
       },
       "adrPct": 4.45,
       "vol1wPct": 3.32,
@@ -5494,8 +5764,8 @@
       "vcpScore": 72,
       "qtsFactorTech": true,
       "passMinerviniVcp": false,
-      "patternName": "M.E.T.A. 10/20EMA Pullback",
-      "buyReason": "強勢領袖縮量回調至 10/20EMA 支撐（⚡ RS 強勢跑贏大市，20D RS斜率 +12.4%），可留意突破前日高點切入。",
+      "patternName": "Classic 3T VCP (波浪收縮)",
+      "buyReason": "偵測到 3 段遞減收縮（-24.0% → -9.7% → -12.3%），近 3 日量能 0.55x，右側收窄 Pivot $138.25。",
       "minerviniScore": 72,
       "minerviniNote": "Stage2=通過 | 收縮比 0.84x | 量比 0.6x | VPA=Neutral | 🟠VDU。",
       "oneilScore": 85,
@@ -5553,7 +5823,19 @@
         "pmVerdictLabel": "✅ 強勢推薦 (⚠️闊SL自調倉)",
         "pmSizing": "建議按風險縮倉 (0.5–1.0% ROC • SL 19.47% 偏闊)",
         "pmMemo": "【PM 參考建議：重點關注】綜合 74 分 | RS 96 (⚡ RS 強勢跑贏大市)，多框架/強勢領袖共振（⚠️ 止蝕 19.47% > 8%，建議縮倉控風險或自調止蝕）。"
-      }
+      },
+      "baseHigh": 156.63,
+      "patternCode": "VCP_3T",
+      "vcpWaves": [
+        24.0,
+        9.7,
+        12.3
+      ],
+      "vcpWaveText": "3T: -24.0% → -9.7% → -12.3%",
+      "tightPocketPct": 7.4,
+      "volumeState": "LOW_VOL_BREAKOUT",
+      "volumeStateLabel": "⚠️ 無量假破風險",
+      "vol3dRatio": 0.55
     },
     {
       "ticker": "GTLB",
@@ -5676,7 +5958,17 @@
         "pmVerdictLabel": "✅ 強勢推薦 (⚠️闊SL自調倉)",
         "pmSizing": "建議按風險縮倉 (0.5–1.0% ROC • SL 16.73% 偏闊)",
         "pmMemo": "【PM 參考建議：重點關注】綜合 74 分 | RS 95 (⚡ RS 強勢跑贏大市)，多框架/強勢領袖共振（⚠️ 止蝕 16.73% > 8%，建議縮倉控風險或自調止蝕）。"
-      }
+      },
+      "baseHigh": 58.51,
+      "patternCode": "BASE",
+      "vcpWaves": [
+        21.2
+      ],
+      "vcpWaveText": "1T: -21.2%",
+      "tightPocketPct": 11.8,
+      "volumeState": "COILED_VDU",
+      "volumeStateLabel": "🟠 縮量蓄勢 VDU",
+      "vol3dRatio": 0.36
     },
     {
       "ticker": "DUOL",
@@ -5685,8 +5977,8 @@
       "price": 172.68,
       "pivotPrice": 182.0,
       "distToPivotPct": 5.4,
-      "stopLoss": 153.85,
-      "stopDistPct": 15.47,
+      "stopLoss": 163.64,
+      "stopDistPct": 10.09,
       "adrStopLoss": 165.07,
       "spotAdrStopLoss": 156.62,
       "adrStopPct": 9.3,
@@ -5740,8 +6032,8 @@
       "vcpScore": 80,
       "qtsFactorTech": true,
       "passMinerviniVcp": true,
-      "patternName": "High Tight Flag (HTF)",
-      "buyReason": "近 8 週急升 +54% 後於高位強勢橫盤（距新高 10.5%），波幅收縮 0.75x。",
+      "patternName": "Power Play / Mini-HTF",
+      "buyReason": "近 8 週急升 +54% 後高位收窄（旗面回調 15.0%），結構 Pivot $182.0。",
       "minerviniScore": 80,
       "minerviniNote": "Stage2=通過 | 收縮比 0.75x | 量比 0.46x | VPA=Neutral | 🟠VDU。",
       "oneilScore": 88,
@@ -5799,7 +6091,15 @@
         "pmVerdictLabel": "✅ 強勢推薦 (⚠️闊SL自調倉)",
         "pmSizing": "建議按風險縮倉 (0.5–1.0% ROC • SL 15.47% 偏闊)",
         "pmMemo": "【PM 參考建議：重點關注】綜合 74 分 | RS 92 (⚡ RS 強勢跑贏大市)，多框架/強勢領袖共振（⚠️ 止蝕 15.47% > 8%，建議縮倉控風險或自調止蝕）。"
-      }
+      },
+      "baseHigh": 182.0,
+      "patternCode": "HTF",
+      "vcpWaves": [],
+      "vcpWaveText": "近7日波幅 9.6%",
+      "tightPocketPct": 9.6,
+      "volumeState": "COILED_VDU",
+      "volumeStateLabel": "🟠 縮量蓄勢 VDU",
+      "vol3dRatio": 0.4
     },
     {
       "ticker": "GKOS",
@@ -5921,7 +6221,15 @@
         "pmVerdictLabel": "✅ 強勢推薦 (⚠️闊SL自調倉)",
         "pmSizing": "建議按風險縮倉 (0.5–1.0% ROC • SL 9.63% 偏闊)",
         "pmMemo": "【PM 參考建議：重點關注】綜合 82 分 | RS 98 (⚡ RS 強勢跑贏大市)，多框架/強勢領袖共振（⚠️ 止蝕 9.63% > 8%，建議縮倉控風險或自調止蝕）。"
-      }
+      },
+      "baseHigh": 279.67,
+      "patternCode": "BASE",
+      "vcpWaves": [],
+      "vcpWaveText": "近7日波幅 7.7%",
+      "tightPocketPct": 7.7,
+      "volumeState": "COILED_VDU",
+      "volumeStateLabel": "🟠 縮量蓄勢 VDU",
+      "vol3dRatio": 0.33
     },
     {
       "ticker": "SN",
@@ -6043,7 +6351,18 @@
         "pmVerdictLabel": "✅ 強勢推薦 (⚠️闊SL自調倉)",
         "pmSizing": "建議按風險縮倉 (0.5–1.0% ROC • SL 10.9% 偏闊)",
         "pmMemo": "【PM 參考建議：重點關注】綜合 82 分 | RS 97 (🟡 RS 整理蓄勢)，多框架/強勢領袖共振（⚠️ 止蝕 10.9% > 8%，建議縮倉控風險或自調止蝕）。"
-      }
+      },
+      "baseHigh": 269.33,
+      "patternCode": "BASE",
+      "vcpWaves": [
+        12.1,
+        10.5
+      ],
+      "vcpWaveText": "2T: -12.1% → -10.5%",
+      "tightPocketPct": 10.5,
+      "volumeState": "COILED_VDU",
+      "volumeStateLabel": "🟠 縮量蓄勢 VDU",
+      "vol3dRatio": 0.59
     },
     {
       "ticker": "ATEN",
@@ -6165,21 +6484,29 @@
         "pmVerdictLabel": "✅ 強勢推薦 (⚠️闊SL自調倉)",
         "pmSizing": "建議按風險縮倉 (0.5–1.0% ROC • SL 23.79% 偏闊)",
         "pmMemo": "【PM 參考建議：重點關注】綜合 82 分 | RS 97 (📈 RS 3月新高加速)，多框架/強勢領袖共振（⚠️ 止蝕 23.79% > 8%，建議縮倉控風險或自調止蝕）。"
-      }
+      },
+      "baseHigh": 46.79,
+      "patternCode": "BASE",
+      "vcpWaves": [],
+      "vcpWaveText": "近7日波幅 17.3%",
+      "tightPocketPct": 17.3,
+      "volumeState": "COILED_VDU",
+      "volumeStateLabel": "🟠 縮量蓄勢 VDU",
+      "vol3dRatio": 0.73
     },
     {
       "ticker": "FIGS",
       "inSP500": false,
       "inNDX100": false,
       "price": 21.96,
-      "pivotPrice": 23.44,
-      "distToPivotPct": 6.74,
-      "stopLoss": 21.11,
-      "stopDistPct": 9.94,
-      "adrStopLoss": 21.61,
+      "pivotPrice": 22.53,
+      "distToPivotPct": 2.6,
+      "stopLoss": 20.77,
+      "stopDistPct": 7.81,
+      "adrStopLoss": 20.77,
       "spotAdrStopLoss": 20.25,
       "adrStopPct": 7.8,
-      "wideStopWarning": true,
+      "wideStopWarning": false,
       "eodVolBreakout": false,
       "volMult50": 0.92,
       "rsSpxSlope20d": -4.5,
@@ -6196,12 +6523,12 @@
       "extendedFlag": false,
       "lowRiskEntry": false,
       "pyramiding": {
-        "b1Low": 23.44,
-        "b1High": 23.67,
-        "b2Low": 23.91,
-        "b2High": 24.03,
-        "b3Low": 24.38,
-        "b3High": 24.61
+        "b1Low": 22.53,
+        "b1High": 22.76,
+        "b2Low": 22.98,
+        "b2High": 23.09,
+        "b3Low": 23.43,
+        "b3High": 23.66
       },
       "adrPct": 4.34,
       "vol1wPct": 3.58,
@@ -6229,8 +6556,8 @@
       "vcpScore": 72,
       "qtsFactorTech": true,
       "passMinerviniVcp": true,
-      "patternName": "RS Leader Trend Base",
-      "buyReason": "處於多頭排列，相對大市超額強度 RS Alpha +81.6，距 52 週新高 9.5%。",
+      "patternName": "Classic 2T VCP (波浪收縮)",
+      "buyReason": "偵測到 2 段遞減收縮（-11.4% → -7.4%），近 3 日量能 0.7x，右側收窄 Pivot $22.53。",
       "minerviniScore": 72,
       "minerviniNote": "Stage2=通過 | 收縮比 0.89x | 量比 0.68x | VPA=Neutral。",
       "oneilScore": 80,
@@ -6287,7 +6614,18 @@
         "pmVerdictLabel": "✅ 強勢推薦 (⚠️闊SL自調倉)",
         "pmSizing": "建議按風險縮倉 (0.5–1.0% ROC • SL 9.94% 偏闊)",
         "pmMemo": "【PM 參考建議：重點關注】綜合 81 分 | RS 97 (🟡 RS 整理蓄勢)，多框架/強勢領袖共振（⚠️ 止蝕 9.94% > 8%，建議縮倉控風險或自調止蝕）。"
-      }
+      },
+      "baseHigh": 24.26,
+      "patternCode": "VCP_2T",
+      "vcpWaves": [
+        11.4,
+        7.4
+      ],
+      "vcpWaveText": "2T: -11.4% → -7.4%",
+      "tightPocketPct": 7.9,
+      "volumeState": "COILED_VDU",
+      "volumeStateLabel": "🟠 縮量蓄勢 VDU",
+      "vol3dRatio": 0.7
     },
     {
       "ticker": "CRCT",
@@ -6409,7 +6747,15 @@
         "pmVerdictLabel": "✅ 強勢推薦 (⚠️闊SL自調倉)",
         "pmSizing": "建議按風險縮倉 (0.5–1.0% ROC • SL 14.94% 偏闊)",
         "pmMemo": "【PM 參考建議：重點關注】綜合 80 分 | RS 98 (⚡ RS 強勢跑贏大市)，多框架/強勢領袖共振（⚠️ 止蝕 14.94% > 8%，建議縮倉控風險或自調止蝕）。"
-      }
+      },
+      "baseHigh": 10.71,
+      "patternCode": "BASE",
+      "vcpWaves": [],
+      "vcpWaveText": "近7日波幅 7.4%",
+      "tightPocketPct": 7.4,
+      "volumeState": "NEUTRAL",
+      "volumeStateLabel": "⚪ 整理觀察",
+      "vol3dRatio": 0.99
     },
     {
       "ticker": "PRCH",
@@ -6531,18 +6877,28 @@
         "pmVerdictLabel": "✅ 強勢推薦 (⚠️闊SL自調倉)",
         "pmSizing": "建議按風險縮倉 (0.5–1.0% ROC • SL 11.03% 偏闊)",
         "pmMemo": "【PM 參考建議：重點關注】綜合 79 分 | RS 98 (⚡ RS 強勢跑贏大市)，多框架/強勢領袖共振（⚠️ 止蝕 11.03% > 8%，建議縮倉控風險或自調止蝕）。"
-      }
+      },
+      "baseHigh": 24.3,
+      "patternCode": "BASE",
+      "vcpWaves": [
+        6.6
+      ],
+      "vcpWaveText": "1T: -6.6%",
+      "tightPocketPct": 8.6,
+      "volumeState": "COILED_VDU",
+      "volumeStateLabel": "🟠 縮量蓄勢 VDU",
+      "vol3dRatio": 0.47
     },
     {
       "ticker": "REPL",
       "inSP500": false,
       "inNDX100": false,
       "price": 23.24,
-      "pivotPrice": 24.64,
-      "distToPivotPct": 6.02,
-      "stopLoss": 22.65,
-      "stopDistPct": 8.08,
-      "adrStopLoss": 22.42,
+      "pivotPrice": 27.23,
+      "distToPivotPct": 17.17,
+      "stopLoss": 22.87,
+      "stopDistPct": 16.01,
+      "adrStopLoss": 24.78,
       "spotAdrStopLoss": 21.15,
       "adrStopPct": 9.0,
       "wideStopWarning": true,
@@ -6562,12 +6918,12 @@
       "extendedFlag": false,
       "lowRiskEntry": false,
       "pyramiding": {
-        "b1Low": 24.64,
-        "b1High": 24.89,
-        "b2Low": 25.13,
-        "b2High": 25.26,
-        "b3Low": 25.63,
-        "b3High": 25.87
+        "b1Low": 27.23,
+        "b1High": 27.5,
+        "b2Low": 27.77,
+        "b2High": 27.91,
+        "b3Low": 28.32,
+        "b3High": 28.59
       },
       "adrPct": 4.99,
       "vol1wPct": 4.22,
@@ -6595,8 +6951,8 @@
       "vcpScore": 72,
       "qtsFactorTech": true,
       "passMinerviniVcp": true,
-      "patternName": "High Tight Flag (HTF)",
-      "buyReason": "近 8 週急升 +64% 後於高位強勢橫盤（距新高 14.7%），波幅收縮 0.84x。",
+      "patternName": "Power Play / Mini-HTF",
+      "buyReason": "近 8 週急升 +64% 後高位收窄（旗面回調 16.4%），結構 Pivot $27.23。",
       "minerviniScore": 72,
       "minerviniNote": "Stage2=通過 | 收縮比 0.84x | 量比 0.56x | VPA=Neutral | 🟠VDU。",
       "oneilScore": 88,
@@ -6653,7 +7009,18 @@
         "pmVerdictLabel": "✅ 強勢推薦 (⚠️闊SL自調倉)",
         "pmSizing": "建議按風險縮倉 (0.5–1.0% ROC • SL 8.08% 偏闊)",
         "pmMemo": "【PM 參考建議：重點關注】綜合 79 分 | RS 98 (🟡 RS 整理蓄勢)，多框架/強勢領袖共振（⚠️ 止蝕 8.08% > 8%，建議縮倉控風險或自調止蝕）。"
-      }
+      },
+      "baseHigh": 27.23,
+      "patternCode": "HTF",
+      "vcpWaves": [
+        15.5,
+        7.6
+      ],
+      "vcpWaveText": "2T: -15.5% → -7.6%",
+      "tightPocketPct": 6.6,
+      "volumeState": "NEUTRAL",
+      "volumeStateLabel": "⚪ 整理觀察",
+      "vol3dRatio": 0.42
     },
     {
       "ticker": "XERS",
@@ -6775,7 +7142,15 @@
         "pmVerdictLabel": "✅ 強勢推薦 (⚠️闊SL自調倉)",
         "pmSizing": "建議按風險縮倉 (0.5–1.0% ROC • SL 16.8% 偏闊)",
         "pmMemo": "【PM 參考建議：重點關注】綜合 78 分 | RS 98 (⚡ RS 強勢跑贏大市)，多框架/強勢領袖共振（⚠️ 止蝕 16.8% > 8%，建議縮倉控風險或自調止蝕）。"
-      }
+      },
+      "baseHigh": 21.31,
+      "patternCode": "BASE",
+      "vcpWaves": [],
+      "vcpWaveText": "近7日波幅 6.6%",
+      "tightPocketPct": 6.6,
+      "volumeState": "COILED_VDU",
+      "volumeStateLabel": "🟠 縮量蓄勢 VDU",
+      "vol3dRatio": 0.4
     },
     {
       "ticker": "EXTR",
@@ -6897,18 +7272,28 @@
         "pmVerdictLabel": "✅ 強勢推薦 (⚠️闊SL自調倉)",
         "pmSizing": "建議按風險縮倉 (0.5–1.0% ROC • SL 19.42% 偏闊)",
         "pmMemo": "【PM 參考建議：重點關注】綜合 78 分 | RS 96 (⚡ RS 強勢跑贏大市)，多框架/強勢領袖共振（⚠️ 止蝕 19.42% > 8%，建議縮倉控風險或自調止蝕）。"
-      }
+      },
+      "baseHigh": 34.29,
+      "patternCode": "BASE",
+      "vcpWaves": [
+        6.4
+      ],
+      "vcpWaveText": "1T: -6.4%",
+      "tightPocketPct": 12.6,
+      "volumeState": "COILED_VDU",
+      "volumeStateLabel": "🟠 縮量蓄勢 VDU",
+      "vol3dRatio": 0.54
     },
     {
       "ticker": "BIIB",
       "inSP500": true,
       "inNDX100": true,
       "price": 303.62,
-      "pivotPrice": 305.99,
-      "distToPivotPct": 0.78,
+      "pivotPrice": 307.69,
+      "distToPivotPct": 1.34,
       "stopLoss": 286.88,
-      "stopDistPct": 6.25,
-      "adrStopLoss": 287.94,
+      "stopDistPct": 6.76,
+      "adrStopLoss": 289.54,
       "spotAdrStopLoss": 285.71,
       "adrStopPct": 5.9,
       "wideStopWarning": false,
@@ -6928,12 +7313,12 @@
       "extendedFlag": false,
       "lowRiskEntry": true,
       "pyramiding": {
-        "b1Low": 305.99,
-        "b1High": 309.05,
-        "b2Low": 312.11,
-        "b2High": 313.64,
-        "b3Low": 318.23,
-        "b3High": 321.29
+        "b1Low": 307.69,
+        "b1High": 310.77,
+        "b2Low": 313.84,
+        "b2High": 315.38,
+        "b3Low": 320.0,
+        "b3High": 323.07
       },
       "adrPct": 3.29,
       "vol1wPct": 1.56,
@@ -7019,18 +7404,28 @@
         "pmVerdictLabel": "✅ 強烈推薦 (FP 1.0%)",
         "pmSizing": "建議 FP 1.0% (B1 50% → B2 25% → B3 25%)",
         "pmMemo": "【PM 參考建議：重點關注】綜合 77 分 | RS 94 (⚡ RS 強勢跑贏大市)，多框架/強勢領袖共振。"
-      }
+      },
+      "baseHigh": 310.84,
+      "patternCode": "BASE",
+      "vcpWaves": [
+        7.2
+      ],
+      "vcpWaveText": "1T: -7.2%",
+      "tightPocketPct": 3.6,
+      "volumeState": "COILED_VDU",
+      "volumeStateLabel": "🟠 縮量蓄勢 VDU",
+      "vol3dRatio": 0.46
     },
     {
       "ticker": "GH",
       "inSP500": false,
       "inNDX100": false,
       "price": 175.23,
-      "pivotPrice": 180.0,
-      "distToPivotPct": 2.72,
-      "stopLoss": 158.84,
-      "stopDistPct": 11.76,
-      "adrStopLoss": 166.5,
+      "pivotPrice": 173.44,
+      "distToPivotPct": -1.02,
+      "stopLoss": 152.47,
+      "stopDistPct": 12.09,
+      "adrStopLoss": 160.43,
       "spotAdrStopLoss": 162.09,
       "adrStopPct": 7.5,
       "wideStopWarning": true,
@@ -7050,12 +7445,12 @@
       "extendedFlag": false,
       "lowRiskEntry": false,
       "pyramiding": {
-        "b1Low": 180.0,
-        "b1High": 181.8,
-        "b2Low": 183.6,
-        "b2High": 184.5,
-        "b3Low": 187.2,
-        "b3High": 189.0
+        "b1Low": 173.44,
+        "b1High": 175.17,
+        "b2Low": 176.91,
+        "b2High": 177.78,
+        "b3Low": 180.38,
+        "b3High": 182.11
       },
       "adrPct": 4.15,
       "vol1wPct": 2.78,
@@ -7083,8 +7478,8 @@
       "vcpScore": 80,
       "qtsFactorTech": true,
       "passMinerviniVcp": true,
-      "patternName": "High Tight Flag (HTF)",
-      "buyReason": "近 8 週急升 +40% 後於高位強勢橫盤（距新高 8.3%），波幅收縮 0.74x。",
+      "patternName": "Classic 4T VCP (波浪收縮)",
+      "buyReason": "偵測到 4 段遞減收縮（-26.7% → -14.2% → -7.3% → -11.6%），近 3 日量能 0.37x，右側收窄 Pivot $173.44。",
       "minerviniScore": 80,
       "minerviniNote": "Stage2=通過 | 收縮比 0.74x | 量比 0.47x | VPA=Neutral | 🟠VDU。",
       "oneilScore": 83,
@@ -7141,7 +7536,20 @@
         "pmVerdictLabel": "✅ 強勢推薦 (⚠️闊SL自調倉)",
         "pmSizing": "建議按風險縮倉 (0.5–1.0% ROC • SL 11.76% 偏闊)",
         "pmMemo": "【PM 參考建議：重點關注】綜合 76 分 | RS 93 (⚡ RS 強勢跑贏大市)，多框架/強勢領袖共振（⚠️ 止蝕 11.76% > 8%，建議縮倉控風險或自調止蝕）。"
-      }
+      },
+      "baseHigh": 191.05,
+      "patternCode": "VCP_3T",
+      "vcpWaves": [
+        26.7,
+        14.2,
+        7.3,
+        11.6
+      ],
+      "vcpWaveText": "4T: -26.7% → -14.2% → -7.3% → -11.6%",
+      "tightPocketPct": 5.5,
+      "volumeState": "LOW_VOL_BREAKOUT",
+      "volumeStateLabel": "⚠️ 無量假破風險",
+      "vol3dRatio": 0.37
     },
     {
       "ticker": "SGRY",
@@ -7205,8 +7613,8 @@
       "vcpScore": 80,
       "qtsFactorTech": false,
       "passMinerviniVcp": true,
-      "patternName": "M.E.T.A. 10/20EMA Pullback",
-      "buyReason": "強勢領袖縮量回調至 10/20EMA 支撐（🟢 RS 站穩 20MA 上，20D RS斜率 +1.2%），可留意突破前日高點切入。",
+      "patternName": "Flat Base (平底箱體)",
+      "buyReason": "5 週以上平底橫盤（箱體總波幅僅 8.2%，量能 0.52x），箱頂 Pivot $27.88。",
       "minerviniScore": 80,
       "minerviniNote": "Stage2=通過 | 收縮比 0.78x | 量比 0.4x | VPA=Neutral | 🟠VDU。",
       "oneilScore": 85,
@@ -7263,18 +7671,26 @@
         "pmVerdictLabel": "✅ 強勢推薦 (⚠️闊SL自調倉)",
         "pmSizing": "建議按風險縮倉 (0.5–1.0% ROC • SL 8.72% 偏闊)",
         "pmMemo": "【PM 參考建議：重點關注】綜合 75 分 | RS 97 (🟢 RS 站穩 20MA 上)，多框架/強勢領袖共振（⚠️ 止蝕 8.72% > 8%，建議縮倉控風險或自調止蝕）。"
-      }
+      },
+      "baseHigh": 27.85,
+      "patternCode": "FLAT_BASE",
+      "vcpWaves": [],
+      "vcpWaveText": "近7日波幅 7.2%",
+      "tightPocketPct": 7.2,
+      "volumeState": "COILED_VDU",
+      "volumeStateLabel": "🟠 縮量蓄勢 VDU",
+      "vol3dRatio": 0.52
     },
     {
       "ticker": "FRO",
       "inSP500": false,
       "inNDX100": false,
       "price": 52.09,
-      "pivotPrice": 52.32,
-      "distToPivotPct": 0.44,
+      "pivotPrice": 51.89,
+      "distToPivotPct": -0.38,
       "stopLoss": 40.81,
-      "stopDistPct": 22.0,
-      "adrStopLoss": 49.02,
+      "stopDistPct": 21.35,
+      "adrStopLoss": 48.62,
       "spotAdrStopLoss": 48.81,
       "adrStopPct": 6.3,
       "wideStopWarning": true,
@@ -7294,12 +7710,12 @@
       "extendedFlag": false,
       "lowRiskEntry": false,
       "pyramiding": {
-        "b1Low": 52.32,
-        "b1High": 52.84,
-        "b2Low": 53.37,
-        "b2High": 53.63,
-        "b3Low": 54.41,
-        "b3High": 54.94
+        "b1Low": 51.89,
+        "b1High": 52.41,
+        "b2Low": 52.93,
+        "b2High": 53.19,
+        "b3Low": 53.97,
+        "b3High": 54.48
       },
       "adrPct": 3.49,
       "vol1wPct": 3.04,
@@ -7384,7 +7800,20 @@
         "pmVerdictLabel": "✅ 強勢推薦 (⚠️闊SL自調倉)",
         "pmSizing": "建議按風險縮倉 (0.5–1.0% ROC • SL 22.0% 偏闊)",
         "pmMemo": "【PM 參考建議：重點關注】綜合 82 分 | RS 96 (⚡ RS 強勢跑贏大市)，多框架/強勢領袖共振（⚠️ 止蝕 22.0% > 8%，建議縮倉控風險或自調止蝕）。"
-      }
+      },
+      "baseHigh": 56.99,
+      "patternCode": "BASE",
+      "vcpWaves": [
+        26.4,
+        8.6,
+        6.4,
+        18.7
+      ],
+      "vcpWaveText": "4T: -26.4% → -8.6% → -6.4% → -18.7%",
+      "tightPocketPct": 16.2,
+      "volumeState": "LOW_VOL_BREAKOUT",
+      "volumeStateLabel": "⚠️ 無量假破風險",
+      "vol3dRatio": 0.49
     },
     {
       "ticker": "MGNI",
@@ -7505,18 +7934,28 @@
         "pmVerdictLabel": "✅ 強勢推薦 (⚠️闊SL自調倉)",
         "pmSizing": "建議按風險縮倉 (0.5–1.0% ROC • SL 12.63% 偏闊)",
         "pmMemo": "【PM 參考建議：重點關注】綜合 81 分 | RS 97 (⚡ RS 強勢跑贏大市)，多框架/強勢領袖共振（⚠️ 止蝕 12.63% > 8%，建議縮倉控風險或自調止蝕）。"
-      }
+      },
+      "baseHigh": 33.9,
+      "patternCode": "BASE",
+      "vcpWaves": [
+        7.6
+      ],
+      "vcpWaveText": "1T: -7.6%",
+      "tightPocketPct": 7.6,
+      "volumeState": "COILED_VDU",
+      "volumeStateLabel": "🟠 縮量蓄勢 VDU",
+      "vol3dRatio": 0.63
     },
     {
       "ticker": "DHT",
       "inSP500": false,
       "inNDX100": false,
       "price": 24.35,
-      "pivotPrice": 24.44,
-      "distToPivotPct": 0.37,
+      "pivotPrice": 24.11,
+      "distToPivotPct": -0.99,
       "stopLoss": 19.38,
-      "stopDistPct": 20.7,
-      "adrStopLoss": 22.83,
+      "stopDistPct": 19.62,
+      "adrStopLoss": 22.52,
       "spotAdrStopLoss": 22.74,
       "adrStopPct": 6.6,
       "wideStopWarning": true,
@@ -7536,12 +7975,12 @@
       "extendedFlag": false,
       "lowRiskEntry": false,
       "pyramiding": {
-        "b1Low": 24.44,
-        "b1High": 24.68,
-        "b2Low": 24.93,
-        "b2High": 25.05,
-        "b3Low": 25.42,
-        "b3High": 25.66
+        "b1Low": 24.11,
+        "b1High": 24.35,
+        "b2Low": 24.59,
+        "b2High": 24.71,
+        "b3Low": 25.07,
+        "b3High": 25.32
       },
       "adrPct": 3.68,
       "vol1wPct": 2.94,
@@ -7626,18 +8065,31 @@
         "pmVerdictLabel": "✅ 強勢推薦 (⚠️闊SL自調倉)",
         "pmSizing": "建議按風險縮倉 (0.5–1.0% ROC • SL 20.7% 偏闊)",
         "pmMemo": "【PM 參考建議：重點關注】綜合 81 分 | RS 96 (⭐ RS 領先破頂 (H•))，多框架/強勢領袖共振（⚠️ 止蝕 20.7% > 8%，建議縮倉控風險或自調止蝕）。"
-      }
+      },
+      "baseHigh": 25.1,
+      "patternCode": "BASE",
+      "vcpWaves": [
+        24.1,
+        8.8,
+        5.1,
+        17.2
+      ],
+      "vcpWaveText": "4T: -24.1% → -8.8% → -5.1% → -17.2%",
+      "tightPocketPct": 13.9,
+      "volumeState": "LOW_VOL_BREAKOUT",
+      "volumeStateLabel": "⚠️ 無量假破風險",
+      "vol3dRatio": 0.49
     },
     {
       "ticker": "ECO",
       "inSP500": false,
       "inNDX100": false,
       "price": 91.83,
-      "pivotPrice": 91.96,
-      "distToPivotPct": 0.14,
+      "pivotPrice": 91.3,
+      "distToPivotPct": -0.58,
       "stopLoss": 72.04,
-      "stopDistPct": 21.66,
-      "adrStopLoss": 85.8,
+      "stopDistPct": 21.1,
+      "adrStopLoss": 85.18,
       "spotAdrStopLoss": 85.68,
       "adrStopPct": 6.7,
       "wideStopWarning": true,
@@ -7657,12 +8109,12 @@
       "extendedFlag": false,
       "lowRiskEntry": false,
       "pyramiding": {
-        "b1Low": 91.96,
-        "b1High": 92.88,
-        "b2Low": 93.8,
-        "b2High": 94.26,
-        "b3Low": 95.64,
-        "b3High": 96.56
+        "b1Low": 91.3,
+        "b1High": 92.21,
+        "b2Low": 93.13,
+        "b2High": 93.58,
+        "b3Low": 94.95,
+        "b3High": 95.86
       },
       "adrPct": 3.74,
       "vol1wPct": 3.49,
@@ -7747,7 +8199,20 @@
         "pmVerdictLabel": "✅ 強勢推薦 (⚠️闊SL自調倉)",
         "pmSizing": "建議按風險縮倉 (0.5–1.0% ROC • SL 21.66% 偏闊)",
         "pmMemo": "【PM 參考建議：重點關注】綜合 80 分 | RS 98 (⭐ RS 領先破頂 (H•))，多框架/強勢領袖共振（⚠️ 止蝕 21.66% > 8%，建議縮倉控風險或自調止蝕）。"
-      }
+      },
+      "baseHigh": 93.91,
+      "patternCode": "BASE",
+      "vcpWaves": [
+        23.5,
+        8.7,
+        9.6,
+        18.0
+      ],
+      "vcpWaveText": "4T: -23.5% → -8.7% → -9.6% → -18.0%",
+      "tightPocketPct": 15.3,
+      "volumeState": "LOW_VOL_BREAKOUT",
+      "volumeStateLabel": "⚠️ 無量假破風險",
+      "vol3dRatio": 0.45
     },
     {
       "ticker": "LIND",
@@ -7811,8 +8276,8 @@
       "vcpScore": 87,
       "qtsFactorTech": false,
       "passMinerviniVcp": true,
-      "patternName": "Classic 3T VCP (三重收縮)",
-      "buyReason": "波幅收縮至 50日均值 0.08x，成交量乾涸至 0.62x，止蝕距離僅 1.38%。",
+      "patternName": "3-Weeks Tight (三週緊湊)",
+      "buyReason": "連續 3 週收盤高度緊湊（≤1.6%），代表機構鎖倉零拋壓，突破 Pivot $40.66。",
       "minerviniScore": 87,
       "minerviniNote": "Stage2=通過 | 收縮比 0.08x | 量比 0.62x | VPA=Neutral | 🟠VDU。",
       "oneilScore": 72,
@@ -7868,18 +8333,26 @@
         "pmVerdictLabel": "✅ 強烈推薦 (FP 1.0%)",
         "pmSizing": "建議 FP 1.0% (B1 50% → B2 25% → B3 25%)",
         "pmMemo": "【PM 參考建議：重點關注】綜合 80 分 | RS 97 (🟡 RS 整理蓄勢)，多框架/強勢領袖共振。"
-      }
+      },
+      "baseHigh": 40.75,
+      "patternCode": "3WT",
+      "vcpWaves": [],
+      "vcpWaveText": "近7日波幅 0.9%",
+      "tightPocketPct": 0.9,
+      "volumeState": "COILED_VDU",
+      "volumeStateLabel": "🟠 縮量蓄勢 VDU",
+      "vol3dRatio": 0.51
     },
     {
       "ticker": "NLST",
       "inSP500": false,
       "inNDX100": false,
       "price": 6.25,
-      "pivotPrice": 6.32,
-      "distToPivotPct": 1.12,
+      "pivotPrice": 5.25,
+      "distToPivotPct": -16.0,
       "stopLoss": 4.63,
-      "stopDistPct": 26.74,
-      "adrStopLoss": 5.44,
+      "stopDistPct": 11.81,
+      "adrStopLoss": 4.51,
       "spotAdrStopLoss": 5.38,
       "adrStopPct": 14.0,
       "wideStopWarning": true,
@@ -7899,12 +8372,12 @@
       "extendedFlag": false,
       "lowRiskEntry": false,
       "pyramiding": {
-        "b1Low": 6.32,
-        "b1High": 6.38,
-        "b2Low": 6.45,
-        "b2High": 6.48,
-        "b3Low": 6.57,
-        "b3High": 6.64
+        "b1Low": 5.25,
+        "b1High": 5.3,
+        "b2Low": 5.36,
+        "b2High": 5.38,
+        "b3Low": 5.46,
+        "b3High": 5.51
       },
       "adrPct": 9.09,
       "vol1wPct": 8.42,
@@ -7932,8 +8405,8 @@
       "vcpScore": 70,
       "qtsFactorTech": true,
       "passMinerviniVcp": false,
-      "patternName": "M.E.T.A. RS Breakout/Reclaim",
-      "buyReason": "強勢領袖放量收復均線/突破（Vol 3.8x，⚡ RS 強勢跑贏大市，vs SPX 3M +17.9%）。",
+      "patternName": "Classic 4T VCP (波浪收縮)",
+      "buyReason": "偵測到 4 段遞減收縮（-28.9% → -41.2% → -24.0% → -11.4%），近 3 日量能 1.66x，右側收窄 Pivot $5.25。",
       "minerviniScore": 70,
       "minerviniNote": "Stage2=通過 | 收縮比 0.83x | 量比 1.33x | VPA=Strong Bullish | 🔵PPV。",
       "oneilScore": 75,
@@ -7989,7 +8462,20 @@
         "pmVerdictLabel": "✅ 強勢推薦 (⚠️闊SL自調倉)",
         "pmSizing": "建議按風險縮倉 (0.5–1.0% ROC • SL 26.74% 偏闊)",
         "pmMemo": "【PM 參考建議：重點關注】綜合 78 分 | RS 99 (⚡ RS 強勢跑贏大市)，多框架/強勢領袖共振（⚠️ 止蝕 26.74% > 8%，建議縮倉控風險或自調止蝕）。"
-      }
+      },
+      "baseHigh": 7.12,
+      "patternCode": "VCP_3T",
+      "vcpWaves": [
+        28.9,
+        41.2,
+        24.0,
+        11.4
+      ],
+      "vcpWaveText": "4T: -28.9% → -41.2% → -24.0% → -11.4%",
+      "tightPocketPct": 13.7,
+      "volumeState": "BREAKOUT_CONFIRMED",
+      "volumeStateLabel": "🟢 放量真突破",
+      "vol3dRatio": 1.66
     },
     {
       "ticker": "HAE",
@@ -7998,8 +8484,8 @@
       "price": 134.94,
       "pivotPrice": 136.35,
       "distToPivotPct": 1.04,
-      "stopLoss": 124.73,
-      "stopDistPct": 8.52,
+      "stopLoss": 116.65,
+      "stopDistPct": 14.45,
       "adrStopLoss": 129.53,
       "spotAdrStopLoss": 128.19,
       "adrStopPct": 5.0,
@@ -8053,8 +8539,8 @@
       "vcpScore": 70,
       "qtsFactorTech": false,
       "passMinerviniVcp": true,
-      "patternName": "M.E.T.A. 10/20EMA Pullback",
-      "buyReason": "強勢領袖縮量回調至 10/20EMA 支撐（⚡ RS 強勢跑贏大市，20D RS斜率 +9.7%），可留意突破前日高點切入。",
+      "patternName": "Flat Base (平底箱體)",
+      "buyReason": "5 週以上平底橫盤（箱體總波幅僅 14.0%，量能 0.77x），箱頂 Pivot $136.35。",
       "minerviniScore": 70,
       "minerviniNote": "Stage2=通過 | 收縮比 0.79x | 量比 0.76x | VPA=Bearish Supply。",
       "oneilScore": 80,
@@ -8110,18 +8596,26 @@
         "pmVerdictLabel": "✅ 強勢推薦 (⚠️闊SL自調倉)",
         "pmSizing": "建議按風險縮倉 (0.5–1.0% ROC • SL 8.52% 偏闊)",
         "pmMemo": "【PM 參考建議：重點關注】綜合 76 分 | RS 96 (⚡ RS 強勢跑贏大市)，多框架/強勢領袖共振（⚠️ 止蝕 8.52% > 8%，建議縮倉控風險或自調止蝕）。"
-      }
+      },
+      "baseHigh": 136.35,
+      "patternCode": "FLAT_BASE",
+      "vcpWaves": [],
+      "vcpWaveText": "近7日波幅 4.1%",
+      "tightPocketPct": 4.1,
+      "volumeState": "COILED_VDU",
+      "volumeStateLabel": "🟠 縮量蓄勢 VDU",
+      "vol3dRatio": 0.77
     },
     {
       "ticker": "CON",
       "inSP500": false,
       "inNDX100": false,
       "price": 46.1,
-      "pivotPrice": 46.3,
-      "distToPivotPct": 0.43,
+      "pivotPrice": 45.87,
+      "distToPivotPct": -0.5,
       "stopLoss": 41.27,
-      "stopDistPct": 10.86,
-      "adrStopLoss": 43.98,
+      "stopDistPct": 10.03,
+      "adrStopLoss": 43.58,
       "spotAdrStopLoss": 43.79,
       "adrStopPct": 5.0,
       "wideStopWarning": true,
@@ -8141,12 +8635,12 @@
       "extendedFlag": false,
       "lowRiskEntry": false,
       "pyramiding": {
-        "b1Low": 46.3,
-        "b1High": 46.76,
-        "b2Low": 47.23,
-        "b2High": 47.46,
-        "b3Low": 48.15,
-        "b3High": 48.62
+        "b1Low": 45.87,
+        "b1High": 46.33,
+        "b2Low": 46.79,
+        "b2High": 47.02,
+        "b3Low": 47.7,
+        "b3High": 48.16
       },
       "adrPct": 2.55,
       "vol1wPct": 2.19,
@@ -8175,7 +8669,7 @@
       "qtsFactorTech": false,
       "passMinerviniVcp": false,
       "patternName": "Cup-with-Handle (杯柄形態)",
-      "buyReason": "完成 38.1% 圓底築底並回升至右杯沿，近 10 日形成緊湊手柄（振幅 10.5%，量能萎縮 0.72x）。",
+      "buyReason": "完成 35.2% 圓弧杯底並於上半部築出緊湊杯柄（量能 0.67x），杯柄頂 Pivot $45.87。",
       "minerviniScore": 72,
       "minerviniNote": "Stage2=通過 | 收縮比 0.97x | 量比 0.72x | VPA=Neutral | 🟠VDU。",
       "oneilScore": 90,
@@ -8230,18 +8724,26 @@
         "pmVerdictLabel": "✅ 強勢推薦 (⚠️闊SL自調倉)",
         "pmSizing": "建議按風險縮倉 (0.5–1.0% ROC • SL 10.86% 偏闊)",
         "pmMemo": "【PM 參考建議：重點關注】綜合 80 分 | RS 97 (🔥 RS 52週新高)，多框架/強勢領袖共振（⚠️ 止蝕 10.86% > 8%，建議縮倉控風險或自調止蝕）。"
-      }
+      },
+      "baseHigh": 44.2,
+      "patternCode": "CWH",
+      "vcpWaves": [],
+      "vcpWaveText": "近7日波幅 9.6%",
+      "tightPocketPct": 9.6,
+      "volumeState": "LOW_VOL_BREAKOUT",
+      "volumeStateLabel": "⚠️ 無量假破風險",
+      "vol3dRatio": 0.67
     },
     {
       "ticker": "NSIT",
       "inSP500": false,
       "inNDX100": false,
       "price": 175.91,
-      "pivotPrice": 178.23,
-      "distToPivotPct": 1.32,
-      "stopLoss": 153.57,
-      "stopDistPct": 13.84,
-      "adrStopLoss": 161.65,
+      "pivotPrice": 182.12,
+      "distToPivotPct": 3.53,
+      "stopLoss": 162.25,
+      "stopDistPct": 10.91,
+      "adrStopLoss": 165.18,
       "spotAdrStopLoss": 159.55,
       "adrStopPct": 9.3,
       "wideStopWarning": true,
@@ -8261,12 +8763,12 @@
       "extendedFlag": false,
       "lowRiskEntry": false,
       "pyramiding": {
-        "b1Low": 178.23,
-        "b1High": 180.01,
-        "b2Low": 181.79,
-        "b2High": 182.69,
-        "b3Low": 185.36,
-        "b3High": 187.14
+        "b1Low": 182.12,
+        "b1High": 183.94,
+        "b2Low": 185.76,
+        "b2High": 186.67,
+        "b3Low": 189.4,
+        "b3High": 191.23
       },
       "adrPct": 5.19,
       "vol1wPct": 3.9,
@@ -8294,8 +8796,8 @@
       "vcpScore": 80,
       "qtsFactorTech": true,
       "passMinerviniVcp": true,
-      "patternName": "M.E.T.A. 10/20EMA Pullback",
-      "buyReason": "強勢領袖縮量回調至 10/20EMA 支撐（📈 RS 3月新高加速，20D RS斜率 +6.8%），可留意突破前日高點切入。",
+      "patternName": "Double Bottom (W底洗盤)",
+      "buyReason": "完成雙底 W 形且右腳洗盤（Undercut），中軸頂 Pivot $182.12。",
       "minerviniScore": 80,
       "minerviniNote": "Stage2=通過 | 收縮比 0.78x | 量比 0.94x | VPA=Neutral | 🟠VDU。",
       "oneilScore": 85,
@@ -8354,7 +8856,20 @@
         "pmVerdictLabel": "⚡ 建議半倉起步 (HP 0.5%) ⚠️闊SL",
         "pmSizing": "建議 HP 0.5% 縮倉 (SL 13.84% >8% 留意風險)",
         "pmMemo": "【PM 參考建議：分批試探】綜合 73 分 | RS 96，具備動能潛力（⚠️ 止蝕 13.84% > 8%，建議縮倉控風險或自調止蝕），魔鬼代言人提出 2 項留意位。"
-      }
+      },
+      "baseHigh": 182.12,
+      "patternCode": "W_BASE",
+      "vcpWaves": [
+        14.1,
+        13.0,
+        11.9,
+        11.5
+      ],
+      "vcpWaveText": "4T: -14.1% → -13.0% → -11.9% → -11.5%",
+      "tightPocketPct": 8.5,
+      "volumeState": "COILED_VDU",
+      "volumeStateLabel": "🟠 縮量蓄勢 VDU",
+      "vol3dRatio": 0.39
     },
     {
       "ticker": "RBLX",
@@ -8477,18 +8992,26 @@
         "pmVerdictLabel": "⚡ 建議半倉起步 (HP 0.5%) ⚠️闊SL",
         "pmSizing": "建議 HP 0.5% 縮倉 (SL 15.41% >8% 留意風險)",
         "pmMemo": "【PM 參考建議：分批試探】綜合 73 分 | RS 95，具備動能潛力（⚠️ 止蝕 15.41% > 8%，建議縮倉控風險或自調止蝕），魔鬼代言人提出 1 項留意位。"
-      }
+      },
+      "baseHigh": 79.62,
+      "patternCode": "BASE",
+      "vcpWaves": [],
+      "vcpWaveText": "近7日波幅 12.4%",
+      "tightPocketPct": 12.4,
+      "volumeState": "COILED_VDU",
+      "volumeStateLabel": "🟠 縮量蓄勢 VDU",
+      "vol3dRatio": 0.98
     },
     {
       "ticker": "YOU",
       "inSP500": false,
       "inNDX100": false,
       "price": 58.12,
-      "pivotPrice": 58.13,
-      "distToPivotPct": 0.02,
+      "pivotPrice": 57.49,
+      "distToPivotPct": -1.08,
       "stopLoss": 50.54,
-      "stopDistPct": 13.06,
-      "adrStopLoss": 51.79,
+      "stopDistPct": 12.09,
+      "adrStopLoss": 51.22,
       "spotAdrStopLoss": 51.78,
       "adrStopPct": 10.9,
       "wideStopWarning": true,
@@ -8508,12 +9031,12 @@
       "extendedFlag": false,
       "lowRiskEntry": false,
       "pyramiding": {
-        "b1Low": 58.13,
-        "b1High": 58.71,
-        "b2Low": 59.29,
-        "b2High": 59.58,
-        "b3Low": 60.46,
-        "b3High": 61.04
+        "b1Low": 57.49,
+        "b1High": 58.06,
+        "b2Low": 58.64,
+        "b2High": 58.93,
+        "b3Low": 59.79,
+        "b3High": 60.36
       },
       "adrPct": 6.04,
       "vol1wPct": 5.65,
@@ -8600,18 +9123,31 @@
         "pmVerdictLabel": "⚡ 建議半倉起步 (HP 0.5%) ⚠️闊SL",
         "pmSizing": "建議 HP 0.5% 縮倉 (SL 13.06% >8% 留意風險)",
         "pmMemo": "【PM 參考建議：分批試探】綜合 72 分 | RS 92，具備動能潛力（⚠️ 止蝕 13.06% > 8%，建議縮倉控風險或自調止蝕），魔鬼代言人提出 2 項留意位。"
-      }
+      },
+      "baseHigh": 66.02,
+      "patternCode": "BASE",
+      "vcpWaves": [
+        9.1,
+        12.6,
+        9.6,
+        13.9
+      ],
+      "vcpWaveText": "4T: -9.1% → -12.6% → -9.6% → -13.9%",
+      "tightPocketPct": 9.8,
+      "volumeState": "NEUTRAL",
+      "volumeStateLabel": "⚪ 整理觀察",
+      "vol3dRatio": 0.98
     },
     {
       "ticker": "MPWR",
       "inSP500": true,
       "inNDX100": false,
       "price": 1444.68,
-      "pivotPrice": 1545.93,
-      "distToPivotPct": 7.01,
-      "stopLoss": 1273.48,
-      "stopDistPct": 17.62,
-      "adrStopLoss": 1409.89,
+      "pivotPrice": 1513.49,
+      "distToPivotPct": 4.76,
+      "stopLoss": 1374.93,
+      "stopDistPct": 9.15,
+      "adrStopLoss": 1380.3,
       "spotAdrStopLoss": 1317.55,
       "adrStopPct": 8.8,
       "wideStopWarning": true,
@@ -8631,12 +9167,12 @@
       "extendedFlag": false,
       "lowRiskEntry": false,
       "pyramiding": {
-        "b1Low": 1545.93,
-        "b1High": 1561.39,
-        "b2Low": 1576.85,
-        "b2High": 1584.58,
-        "b3Low": 1607.77,
-        "b3High": 1623.23
+        "b1Low": 1513.49,
+        "b1High": 1528.62,
+        "b2Low": 1543.76,
+        "b2High": 1551.33,
+        "b3Low": 1574.03,
+        "b3High": 1589.16
       },
       "adrPct": 4.89,
       "vol1wPct": 4.2,
@@ -8664,8 +9200,8 @@
       "vcpScore": 52,
       "qtsFactorTech": true,
       "passMinerviniVcp": false,
-      "patternName": "M.E.T.A. 10/20EMA Pullback",
-      "buyReason": "強勢領袖縮量回調至 10/20EMA 支撐（⚡ RS 強勢跑贏大市，20D RS斜率 +12.2%），可留意突破前日高點切入。",
+      "patternName": "Double Bottom (W底洗盤)",
+      "buyReason": "完成雙底 W 形且右腳洗盤（Undercut），中軸頂 Pivot $1513.49。",
       "minerviniScore": 52,
       "minerviniNote": "Stage2=部分 | 收縮比 0.94x | 量比 0.67x | VPA=Neutral | 🟠VDU。",
       "oneilScore": 68,
@@ -8723,18 +9259,28 @@
         "pmVerdictLabel": "⚡ 建議半倉起步 (HP 0.5%) ⚠️闊SL",
         "pmSizing": "建議 HP 0.5% 縮倉 (SL 17.62% >8% 留意風險)",
         "pmMemo": "【PM 參考建議：分批試探】綜合 72 分 | RS 88，具備動能潛力（⚠️ 止蝕 17.62% > 8%，建議縮倉控風險或自調止蝕），魔鬼代言人提出 1 項留意位。"
-      }
+      },
+      "baseHigh": 1545.93,
+      "patternCode": "W_BASE",
+      "vcpWaves": [
+        10.6
+      ],
+      "vcpWaveText": "1T: -10.6%",
+      "tightPocketPct": 10.6,
+      "volumeState": "COILED_VDU",
+      "volumeStateLabel": "🟠 縮量蓄勢 VDU",
+      "vol3dRatio": 0.45
     },
     {
       "ticker": "LB",
       "inSP500": false,
       "inNDX100": false,
       "price": 84.89,
-      "pivotPrice": 85.0,
-      "distToPivotPct": 0.13,
-      "stopLoss": 68.16,
-      "stopDistPct": 19.81,
-      "adrStopLoss": 77.27,
+      "pivotPrice": 84.38,
+      "distToPivotPct": -0.6,
+      "stopLoss": 73.35,
+      "stopDistPct": 13.07,
+      "adrStopLoss": 76.7,
       "spotAdrStopLoss": 77.17,
       "adrStopPct": 9.1,
       "wideStopWarning": true,
@@ -8754,12 +9300,12 @@
       "extendedFlag": false,
       "lowRiskEntry": false,
       "pyramiding": {
-        "b1Low": 85.0,
-        "b1High": 85.85,
-        "b2Low": 86.7,
-        "b2High": 87.12,
-        "b3Low": 88.4,
-        "b3High": 89.25
+        "b1Low": 84.38,
+        "b1High": 85.22,
+        "b2Low": 86.07,
+        "b2High": 86.49,
+        "b3Low": 87.76,
+        "b3High": 88.6
       },
       "adrPct": 5.05,
       "vol1wPct": 4.2,
@@ -8787,8 +9333,8 @@
       "vcpScore": 52,
       "qtsFactorTech": true,
       "passMinerviniVcp": false,
-      "patternName": "M.E.T.A. 10/20EMA Pullback",
-      "buyReason": "強勢領袖縮量回調至 10/20EMA 支撐（📈 RS 3月新高加速，20D RS斜率 +8.4%），可留意突破前日高點切入。",
+      "patternName": "Double Bottom (W底洗盤)",
+      "buyReason": "完成雙底 W 形且右腳洗盤（Undercut），中軸頂 Pivot $84.38。",
       "minerviniScore": 52,
       "minerviniNote": "Stage2=部分 | 收縮比 1.0x | 量比 0.75x | VPA=Neutral | 🟠VDU。",
       "oneilScore": 75,
@@ -8846,21 +9392,34 @@
         "pmVerdictLabel": "⚡ 建議半倉起步 (HP 0.5%) ⚠️闊SL",
         "pmSizing": "建議 HP 0.5% 縮倉 (SL 19.81% >8% 留意風險)",
         "pmMemo": "【PM 參考建議：分批試探】綜合 72 分 | RS 87，具備動能潛力（⚠️ 止蝕 19.81% > 8%，建議縮倉控風險或自調止蝕），魔鬼代言人提出 3 項留意位。"
-      }
+      },
+      "baseHigh": 91.41,
+      "patternCode": "W_BASE",
+      "vcpWaves": [
+        16.1,
+        27.3,
+        8.6,
+        21.5
+      ],
+      "vcpWaveText": "4T: -16.1% → -27.3% → -8.6% → -21.5%",
+      "tightPocketPct": 12.2,
+      "volumeState": "LOW_VOL_BREAKOUT",
+      "volumeStateLabel": "⚠️ 無量假破風險",
+      "vol3dRatio": 0.41
     },
     {
       "ticker": "DNTH",
       "inSP500": false,
       "inNDX100": false,
       "price": 99.32,
-      "pivotPrice": 107.8,
-      "distToPivotPct": 8.54,
+      "pivotPrice": 104.01,
+      "distToPivotPct": 4.72,
       "stopLoss": 97.08,
-      "stopDistPct": 9.94,
-      "adrStopLoss": 95.62,
+      "stopDistPct": 6.66,
+      "adrStopLoss": 92.26,
       "spotAdrStopLoss": 88.1,
       "adrStopPct": 11.3,
-      "wideStopWarning": true,
+      "wideStopWarning": false,
       "eodVolBreakout": false,
       "volMult50": 0.63,
       "rsSpxSlope20d": -3.6,
@@ -8877,12 +9436,12 @@
       "extendedFlag": false,
       "lowRiskEntry": false,
       "pyramiding": {
-        "b1Low": 107.8,
-        "b1High": 108.88,
-        "b2Low": 109.96,
-        "b2High": 110.49,
-        "b3Low": 112.11,
-        "b3High": 113.19
+        "b1Low": 104.01,
+        "b1High": 105.05,
+        "b2Low": 106.09,
+        "b2High": 106.61,
+        "b3Low": 108.17,
+        "b3High": 109.21
       },
       "adrPct": 6.26,
       "vol1wPct": 3.75,
@@ -8910,8 +9469,8 @@
       "vcpScore": 52,
       "qtsFactorTech": true,
       "passMinerviniVcp": false,
-      "patternName": "High Tight Flag (HTF)",
-      "buyReason": "近 8 週急升 +47% 後於高位強勢橫盤（距新高 15.7%），波幅收縮 0.84x。",
+      "patternName": "Classic 4T VCP (波浪收縮)",
+      "buyReason": "偵測到 4 段遞減收縮（-8.7% → -12.0% → -23.7% → -6.2%），近 3 日量能 0.57x，右側收窄 Pivot $104.01。",
       "minerviniScore": 52,
       "minerviniNote": "Stage2=部分 | 收縮比 0.84x | 量比 0.58x | VPA=Neutral | 🟠VDU。",
       "oneilScore": 68,
@@ -8969,7 +9528,20 @@
         "pmVerdictLabel": "⚡ 建議半倉起步 (HP 0.5%) ⚠️闊SL",
         "pmSizing": "建議 HP 0.5% 縮倉 (SL 9.94% >8% 留意風險)",
         "pmMemo": "【PM 參考建議：分批試探】綜合 71 分 | RS 93，具備動能潛力（⚠️ 止蝕 9.94% > 8%，建議縮倉控風險或自調止蝕），魔鬼代言人提出 1 項留意位。"
-      }
+      },
+      "baseHigh": 109.79,
+      "patternCode": "VCP_3T",
+      "vcpWaves": [
+        8.7,
+        12.0,
+        23.7,
+        6.2
+      ],
+      "vcpWaveText": "4T: -8.7% → -12.0% → -23.7% → -6.2%",
+      "tightPocketPct": 8.9,
+      "volumeState": "COILED_VDU",
+      "volumeStateLabel": "🟠 縮量蓄勢 VDU",
+      "vol3dRatio": 0.57
     },
     {
       "ticker": "AZTA",
@@ -8978,8 +9550,8 @@
       "price": 50.07,
       "pivotPrice": 51.98,
       "distToPivotPct": 3.81,
-      "stopLoss": 44.83,
-      "stopDistPct": 13.76,
+      "stopLoss": 43.89,
+      "stopDistPct": 15.56,
       "adrStopLoss": 48.29,
       "spotAdrStopLoss": 46.52,
       "adrStopPct": 7.1,
@@ -9033,8 +9605,8 @@
       "vcpScore": 80,
       "qtsFactorTech": true,
       "passMinerviniVcp": true,
-      "patternName": "High Tight Flag (HTF)",
-      "buyReason": "近 8 週急升 +48% 後於高位強勢橫盤（距新高 3.7%），波幅收縮 0.73x。",
+      "patternName": "Flat Base (平底箱體)",
+      "buyReason": "5 週以上平底橫盤（箱體總波幅僅 15.1%，量能 0.59x），箱頂 Pivot $51.98。",
       "minerviniScore": 80,
       "minerviniNote": "Stage2=通過 | 收縮比 0.73x | 量比 0.64x | VPA=Neutral | 🟠VDU。",
       "oneilScore": 95,
@@ -9091,7 +9663,17 @@
         "pmVerdictLabel": "⚡ 建議半倉起步 (HP 0.5%) ⚠️闊SL",
         "pmSizing": "建議 HP 0.5% 縮倉 (SL 13.76% >8% 留意風險)",
         "pmMemo": "【PM 參考建議：分批試探】綜合 73 分 | RS 97，具備動能潛力（⚠️ 止蝕 13.76% > 8%，建議縮倉控風險或自調止蝕），魔鬼代言人提出 1 項留意位。"
-      }
+      },
+      "baseHigh": 51.98,
+      "patternCode": "FLAT_BASE",
+      "vcpWaves": [
+        5.6
+      ],
+      "vcpWaveText": "1T: -5.6%",
+      "tightPocketPct": 5.8,
+      "volumeState": "COILED_VDU",
+      "volumeStateLabel": "🟠 縮量蓄勢 VDU",
+      "vol3dRatio": 0.59
     },
     {
       "ticker": "ACHC",
@@ -9213,7 +9795,20 @@
         "pmVerdictLabel": "⚡ 建議半倉起步 (HP 0.5%) ⚠️闊SL",
         "pmSizing": "建議 HP 0.5% 縮倉 (SL 12.95% >8% 留意風險)",
         "pmMemo": "【PM 參考建議：分批試探】綜合 73 分 | RS 95，具備動能潛力（⚠️ 止蝕 12.95% > 8%，建議縮倉控風險或自調止蝕），魔鬼代言人提出 1 項留意位。"
-      }
+      },
+      "baseHigh": 39.7,
+      "patternCode": "BASE",
+      "vcpWaves": [
+        7.1,
+        13.5,
+        7.7,
+        15.6
+      ],
+      "vcpWaveText": "4T: -7.1% → -13.5% → -7.7% → -15.6%",
+      "tightPocketPct": 9.6,
+      "volumeState": "COILED_VDU",
+      "volumeStateLabel": "🟠 縮量蓄勢 VDU",
+      "vol3dRatio": 0.3
     },
     {
       "ticker": "SAIL",
@@ -9335,7 +9930,17 @@
         "pmVerdictLabel": "⚡ 建議半倉起步 (HP 0.5%) ⚠️闊SL",
         "pmSizing": "建議 HP 0.5% 縮倉 (SL 19.27% >8% 留意風險)",
         "pmMemo": "【PM 參考建議：分批試探】綜合 71 分 | RS 96，具備動能潛力（⚠️ 止蝕 19.27% > 8%，建議縮倉控風險或自調止蝕），魔鬼代言人提出 1 項留意位。"
-      }
+      },
+      "baseHigh": 28.9,
+      "patternCode": "BASE",
+      "vcpWaves": [
+        5.2
+      ],
+      "vcpWaveText": "1T: -5.2%",
+      "tightPocketPct": 17.6,
+      "volumeState": "COILED_VDU",
+      "volumeStateLabel": "🟠 縮量蓄勢 VDU",
+      "vol3dRatio": 0.51
     },
     {
       "ticker": "VRDN",
@@ -9343,7 +9948,7 @@
       "inNDX100": false,
       "price": 40.49,
       "pivotPrice": 41.44,
-      "distToPivotPct": 2.36,
+      "distToPivotPct": 2.35,
       "stopLoss": 37.75,
       "stopDistPct": 8.9,
       "adrStopLoss": 38.58,
@@ -9457,7 +10062,18 @@
         "pmVerdictLabel": "⚡ 建議半倉起步 (HP 0.5%) ⚠️闊SL",
         "pmSizing": "建議 HP 0.5% 縮倉 (SL 8.9% >8% 留意風險)",
         "pmMemo": "【PM 參考建議：分批試探】綜合 70 分 | RS 97，具備動能潛力（⚠️ 止蝕 8.9% > 8%，建議縮倉控風險或自調止蝕），魔鬼代言人提出 1 項留意位。"
-      }
+      },
+      "baseHigh": 41.42,
+      "patternCode": "BASE",
+      "vcpWaves": [
+        5.7,
+        4.7
+      ],
+      "vcpWaveText": "2T: -5.7% → -4.7%",
+      "tightPocketPct": 5.8,
+      "volumeState": "COILED_VDU",
+      "volumeStateLabel": "🟠 縮量蓄勢 VDU",
+      "vol3dRatio": 0.33
     },
     {
       "ticker": "SEPN",
@@ -9579,7 +10195,15 @@
         "pmVerdictLabel": "⚡ 建議半倉起步 (HP 0.5%) ⚠️闊SL",
         "pmSizing": "建議 HP 0.5% 縮倉 (SL 13.41% >8% 留意風險)",
         "pmMemo": "【PM 參考建議：分批試探】綜合 70 分 | RS 96，具備動能潛力（⚠️ 止蝕 13.41% > 8%，建議縮倉控風險或自調止蝕），魔鬼代言人提出 1 項留意位。"
-      }
+      },
+      "baseHigh": 55.0,
+      "patternCode": "BASE",
+      "vcpWaves": [],
+      "vcpWaveText": "近7日波幅 6.7%",
+      "tightPocketPct": 6.7,
+      "volumeState": "COILED_VDU",
+      "volumeStateLabel": "🟠 縮量蓄勢 VDU",
+      "vol3dRatio": 0.53
     },
     {
       "ticker": "CHKP",
@@ -9644,7 +10268,7 @@
       "qtsFactorTech": true,
       "passMinerviniVcp": true,
       "patternName": "Cup-with-Handle (杯柄形態)",
-      "buyReason": "完成 35.1% 圓底築底並回升至右杯沿，近 10 日形成緊湊手柄（振幅 13.2%，量能萎縮 0.59x）。",
+      "buyReason": "完成 31.3% 圓弧杯底並於上半部築出緊湊杯柄（量能 0.53x），杯柄頂 Pivot $187.66。",
       "minerviniScore": 72,
       "minerviniNote": "Stage2=通過 | 收縮比 0.86x | 量比 0.59x | VPA=Neutral | 🟠VDU。",
       "oneilScore": 95,
@@ -9701,21 +10325,31 @@
         "pmVerdictLabel": "⚡ 建議半倉起步 (HP 0.5%) ⚠️闊SL",
         "pmSizing": "建議 HP 0.5% 縮倉 (SL 13.51% >8% 留意風險)",
         "pmMemo": "【PM 參考建議：分批試探】綜合 70 分 | RS 91，具備動能潛力（⚠️ 止蝕 13.51% > 8%，建議縮倉控風險或自調止蝕），魔鬼代言人提出 1 項留意位。"
-      }
+      },
+      "baseHigh": 177.29,
+      "patternCode": "CWH",
+      "vcpWaves": [
+        12.3
+      ],
+      "vcpWaveText": "1T: -12.3%",
+      "tightPocketPct": 13.1,
+      "volumeState": "COILED_VDU",
+      "volumeStateLabel": "🟠 縮量蓄勢 VDU",
+      "vol3dRatio": 0.53
     },
     {
       "ticker": "MOH",
       "inSP500": false,
       "inNDX100": false,
       "price": 230.78,
-      "pivotPrice": 231.83,
-      "distToPivotPct": 0.45,
-      "stopLoss": 202.97,
-      "stopDistPct": 12.45,
-      "adrStopLoss": 214.91,
+      "pivotPrice": 224.59,
+      "distToPivotPct": -2.68,
+      "stopLoss": 214.11,
+      "stopDistPct": 4.67,
+      "adrStopLoss": 208.19,
       "spotAdrStopLoss": 213.93,
       "adrStopPct": 7.3,
-      "wideStopWarning": true,
+      "wideStopWarning": false,
       "eodVolBreakout": false,
       "volMult50": 0.55,
       "rsSpxSlope20d": 11.8,
@@ -9732,12 +10366,12 @@
       "extendedFlag": false,
       "lowRiskEntry": false,
       "pyramiding": {
-        "b1Low": 231.83,
-        "b1High": 234.15,
-        "b2Low": 236.47,
-        "b2High": 237.63,
-        "b3Low": 241.1,
-        "b3High": 243.42
+        "b1Low": 224.59,
+        "b1High": 226.84,
+        "b2Low": 229.08,
+        "b2High": 230.2,
+        "b3Low": 233.57,
+        "b3High": 235.82
       },
       "adrPct": 4.06,
       "vol1wPct": 3.01,
@@ -9765,8 +10399,8 @@
       "vcpScore": 80,
       "qtsFactorTech": true,
       "passMinerviniVcp": true,
-      "patternName": "Cup-with-Handle (杯柄形態)",
-      "buyReason": "完成 27.3% 圓底築底並回升至右杯沿，近 10 日形成緊湊手柄（振幅 12.1%，量能萎縮 0.61x）。",
+      "patternName": "Classic 4T VCP (波浪收縮)",
+      "buyReason": "偵測到 4 段遞減收縮（-18.3% → -5.1% → -7.7% → -4.2%），近 3 日量能 0.56x，右側收窄 Pivot $224.59。",
       "minerviniScore": 80,
       "minerviniNote": "Stage2=通過 | 收縮比 0.81x | 量比 0.61x | VPA=Neutral | 🟠VDU。",
       "oneilScore": 90,
@@ -9823,7 +10457,20 @@
         "pmVerdictLabel": "⚡ 建議半倉起步 (HP 0.5%) ⚠️闊SL",
         "pmSizing": "建議 HP 0.5% 縮倉 (SL 12.45% >8% 留意風險)",
         "pmMemo": "【PM 參考建議：分批試探】綜合 70 分 | RS 90，具備動能潛力（⚠️ 止蝕 12.45% > 8%，建議縮倉控風險或自調止蝕），魔鬼代言人提出 1 項留意位。"
-      }
+      },
+      "baseHigh": 234.31,
+      "patternCode": "VCP_3T",
+      "vcpWaves": [
+        18.3,
+        5.1,
+        7.7,
+        4.2
+      ],
+      "vcpWaveText": "4T: -18.3% → -5.1% → -7.7% → -4.2%",
+      "tightPocketPct": 6.4,
+      "volumeState": "LOW_VOL_BREAKOUT",
+      "volumeStateLabel": "⚠️ 無量假破風險",
+      "vol3dRatio": 0.56
     },
     {
       "ticker": "ORKA",
@@ -9945,21 +10592,29 @@
         "pmVerdictLabel": "⚡ 建議半倉起步 (HP 0.5%) ⚠️闊SL",
         "pmSizing": "建議 HP 0.5% 縮倉 (SL 17.65% >8% 留意風險)",
         "pmMemo": "【PM 參考建議：分批試探】綜合 68 分 | RS 98，具備動能潛力（⚠️ 止蝕 17.65% > 8%，建議縮倉控風險或自調止蝕），魔鬼代言人提出 2 項留意位。"
-      }
+      },
+      "baseHigh": 124.44,
+      "patternCode": "BASE",
+      "vcpWaves": [],
+      "vcpWaveText": "近7日波幅 7.1%",
+      "tightPocketPct": 7.1,
+      "volumeState": "COILED_VDU",
+      "volumeStateLabel": "🟠 縮量蓄勢 VDU",
+      "vol3dRatio": 0.66
     },
     {
       "ticker": "ADPT",
       "inSP500": false,
       "inNDX100": false,
       "price": 31.59,
-      "pivotPrice": 33.62,
-      "distToPivotPct": 6.43,
-      "stopLoss": 29.47,
-      "stopDistPct": 12.34,
-      "adrStopLoss": 30.93,
+      "pivotPrice": 30.74,
+      "distToPivotPct": -2.69,
+      "stopLoss": 30.54,
+      "stopDistPct": 0.65,
+      "adrStopLoss": 28.28,
       "spotAdrStopLoss": 29.06,
       "adrStopPct": 8.0,
-      "wideStopWarning": true,
+      "wideStopWarning": false,
       "eodVolBreakout": false,
       "volMult50": 0.49,
       "rsSpxSlope20d": 7.6,
@@ -9976,12 +10631,12 @@
       "extendedFlag": false,
       "lowRiskEntry": false,
       "pyramiding": {
-        "b1Low": 33.62,
-        "b1High": 33.96,
-        "b2Low": 34.29,
-        "b2High": 34.46,
-        "b3Low": 34.96,
-        "b3High": 35.3
+        "b1Low": 30.74,
+        "b1High": 31.05,
+        "b2Low": 31.35,
+        "b2High": 31.51,
+        "b3Low": 31.97,
+        "b3High": 32.28
       },
       "adrPct": 4.44,
       "vol1wPct": 2.93,
@@ -10009,8 +10664,8 @@
       "vcpScore": 85,
       "qtsFactorTech": true,
       "passMinerviniVcp": true,
-      "patternName": "Double Inside Bar (日線VCP共振)",
-      "buyReason": "出現連續兩支 Inside Bar 極致壓縮（止蝕 12.34%），一旦水平突破 $33.62 具高爆發盈虧比。",
+      "patternName": "Double Bottom (W底洗盤)",
+      "buyReason": "完成雙底 W 形且右腳洗盤（Undercut），中軸頂 Pivot $30.74。",
       "minerviniScore": 85,
       "minerviniNote": "Stage2=通過 | 收縮比 0.8x | 量比 0.55x | VPA=Neutral | 🟠VDU。",
       "oneilScore": 80,
@@ -10067,7 +10722,17 @@
         "pmVerdictLabel": "⚡ 建議半倉起步 (HP 0.5%) ⚠️闊SL",
         "pmSizing": "建議 HP 0.5% 縮倉 (SL 12.34% >8% 留意風險)",
         "pmMemo": "【PM 參考建議：分批試探】綜合 68 分 | RS 96，具備動能潛力（⚠️ 止蝕 12.34% > 8%，建議縮倉控風險或自調止蝕），魔鬼代言人提出 1 項留意位。"
-      }
+      },
+      "baseHigh": 33.62,
+      "patternCode": "W_BASE",
+      "vcpWaves": [
+        8.7
+      ],
+      "vcpWaveText": "1T: -8.7%",
+      "tightPocketPct": 8.7,
+      "volumeState": "LOW_VOL_BREAKOUT",
+      "volumeStateLabel": "⚠️ 無量假破風險",
+      "vol3dRatio": 0.39
     },
     {
       "ticker": "HPQ",
@@ -10189,18 +10854,31 @@
         "pmVerdictLabel": "⚡ 建議半倉起步 (HP 0.5%) ⚠️闊SL",
         "pmSizing": "建議 HP 0.5% 縮倉 (SL 20.33% >8% 留意風險)",
         "pmMemo": "【PM 參考建議：分批試探】綜合 67 分 | RS 93，具備動能潛力（⚠️ 止蝕 20.33% > 8%，建議縮倉控風險或自調止蝕），魔鬼代言人提出 1 項留意位。"
-      }
+      },
+      "baseHigh": 35.87,
+      "patternCode": "BASE",
+      "vcpWaves": [
+        21.3,
+        10.2,
+        7.3,
+        18.6
+      ],
+      "vcpWaveText": "4T: -21.3% → -10.2% → -7.3% → -18.6%",
+      "tightPocketPct": 14.7,
+      "volumeState": "COILED_VDU",
+      "volumeStateLabel": "🟠 縮量蓄勢 VDU",
+      "vol3dRatio": 0.62
     },
     {
       "ticker": "LIFE",
       "inSP500": false,
       "inNDX100": false,
       "price": 46.58,
-      "pivotPrice": 47.5,
-      "distToPivotPct": 1.98,
+      "pivotPrice": 46.88,
+      "distToPivotPct": 0.64,
       "stopLoss": 37.31,
-      "stopDistPct": 21.45,
-      "adrStopLoss": 42.42,
+      "stopDistPct": 20.41,
+      "adrStopLoss": 41.86,
       "spotAdrStopLoss": 41.6,
       "adrStopPct": 10.7,
       "wideStopWarning": true,
@@ -10220,12 +10898,12 @@
       "extendedFlag": false,
       "lowRiskEntry": false,
       "pyramiding": {
-        "b1Low": 47.5,
-        "b1High": 47.98,
-        "b2Low": 48.45,
-        "b2High": 48.69,
-        "b3Low": 49.4,
-        "b3High": 49.88
+        "b1Low": 46.88,
+        "b1High": 47.35,
+        "b2Low": 47.82,
+        "b2High": 48.05,
+        "b3Low": 48.76,
+        "b3High": 49.22
       },
       "adrPct": 5.96,
       "vol1wPct": 3.83,
@@ -10310,18 +10988,30 @@
         "pmVerdictLabel": "⚡ 建議半倉起步 (HP 0.5%) ⚠️闊SL",
         "pmSizing": "建議 HP 0.5% 縮倉 (SL 21.45% >8% 留意風險)",
         "pmMemo": "【PM 參考建議：分批試探】綜合 73 分 | RS 99，具備動能潛力（⚠️ 止蝕 21.45% > 8%，建議縮倉控風險或自調止蝕），魔鬼代言人提出 2 項留意位。"
-      }
+      },
+      "baseHigh": 49.98,
+      "patternCode": "BASE",
+      "vcpWaves": [
+        35.0,
+        26.3,
+        13.7
+      ],
+      "vcpWaveText": "3T: -35.0% → -26.3% → -13.7%",
+      "tightPocketPct": 13.9,
+      "volumeState": "COILED_VDU",
+      "volumeStateLabel": "🟠 縮量蓄勢 VDU",
+      "vol3dRatio": 0.36
     },
     {
       "ticker": "AMPL",
       "inSP500": false,
       "inNDX100": false,
       "price": 18.91,
-      "pivotPrice": 19.64,
-      "distToPivotPct": 3.86,
+      "pivotPrice": 19.5,
+      "distToPivotPct": 3.12,
       "stopLoss": 17.8,
-      "stopDistPct": 9.37,
-      "adrStopLoss": 17.91,
+      "stopDistPct": 8.72,
+      "adrStopLoss": 17.78,
       "spotAdrStopLoss": 17.25,
       "adrStopPct": 8.8,
       "wideStopWarning": true,
@@ -10341,12 +11031,12 @@
       "extendedFlag": false,
       "lowRiskEntry": false,
       "pyramiding": {
-        "b1Low": 19.64,
-        "b1High": 19.84,
-        "b2Low": 20.03,
-        "b2High": 20.13,
-        "b3Low": 20.43,
-        "b3High": 20.62
+        "b1Low": 19.5,
+        "b1High": 19.7,
+        "b2Low": 19.89,
+        "b2High": 19.99,
+        "b3Low": 20.28,
+        "b3High": 20.48
       },
       "adrPct": 4.87,
       "vol1wPct": 2.83,
@@ -10374,8 +11064,8 @@
       "vcpScore": 72,
       "qtsFactorTech": true,
       "passMinerviniVcp": true,
-      "patternName": "M.E.T.A. 10/20EMA Pullback",
-      "buyReason": "強勢領袖縮量回調至 10/20EMA 支撐（🟡 RS 整理蓄勢，20D RS斜率 +5.4%），可留意突破前日高點切入。",
+      "patternName": "Classic 2T VCP (波浪收縮)",
+      "buyReason": "偵測到 2 段遞減收縮（-13.2% → -8.3%），近 3 日量能 0.44x，右側收窄 Pivot $19.5。",
       "minerviniScore": 72,
       "minerviniNote": "Stage2=通過 | 收縮比 0.89x | 量比 0.57x | VPA=Neutral | 🟠VDU。",
       "oneilScore": 72,
@@ -10431,7 +11121,18 @@
         "pmVerdictLabel": "⚡ 建議半倉起步 (HP 0.5%) ⚠️闊SL",
         "pmSizing": "建議 HP 0.5% 縮倉 (SL 9.37% >8% 留意風險)",
         "pmMemo": "【PM 參考建議：分批試探】綜合 72 分 | RS 97，具備動能潛力（⚠️ 止蝕 9.37% > 8%，建議縮倉控風險或自調止蝕），魔鬼代言人提出 1 項留意位。"
-      }
+      },
+      "baseHigh": 20.55,
+      "patternCode": "VCP_2T",
+      "vcpWaves": [
+        13.2,
+        8.3
+      ],
+      "vcpWaveText": "2T: -13.2% → -8.3%",
+      "tightPocketPct": 6.7,
+      "volumeState": "COILED_VDU",
+      "volumeStateLabel": "🟠 縮量蓄勢 VDU",
+      "vol3dRatio": 0.44
     },
     {
       "ticker": "ATEX",
@@ -10440,8 +11141,8 @@
       "price": 102.9,
       "pivotPrice": 113.83,
       "distToPivotPct": 10.62,
-      "stopLoss": 95.69,
-      "stopDistPct": 15.94,
+      "stopLoss": 95.7,
+      "stopDistPct": 15.93,
       "adrStopLoss": 97.89,
       "spotAdrStopLoss": 88.49,
       "adrStopPct": 14.0,
@@ -10551,7 +11252,17 @@
         "pmVerdictLabel": "⚡ 建議半倉起步 (HP 0.5%) ⚠️闊SL",
         "pmSizing": "建議 HP 0.5% 縮倉 (SL 15.94% >8% 留意風險)",
         "pmMemo": "【PM 參考建議：分批試探】綜合 72 分 | RS 98，具備動能潛力（⚠️ 止蝕 15.94% > 8%，建議縮倉控風險或自調止蝕），魔鬼代言人提出 1 項留意位。"
-      }
+      },
+      "baseHigh": 115.99,
+      "patternCode": "BASE",
+      "vcpWaves": [
+        30.4
+      ],
+      "vcpWaveText": "1T: -30.4%",
+      "tightPocketPct": 10.8,
+      "volumeState": "NEUTRAL",
+      "volumeStateLabel": "⚪ 整理觀察",
+      "vol3dRatio": 0.54
     }
   ],
   "shortCandidates": [

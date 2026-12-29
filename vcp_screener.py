@@ -1274,6 +1274,312 @@ def compute_rsi_and_macd(close):
     return round(rsi14, 1), macd_bullish
 
 
+def analyze_canonical_base_pattern(
+    high: pd.Series,
+    low: pd.Series,
+    close: pd.Series,
+    vol: pd.Series,
+    cur_close: float,
+    cur_vol: float,
+    avg_vol_50: float,
+    closing_range: float,
+    vdu_ratio: float,
+    is_pocket_pivot: bool,
+    is_bgu: bool,
+    is_monster_gap: bool,
+    double_inside_bar: bool,
+    surge_40d: float,
+    dist_high_pct: float,
+    contraction_ratio: float,
+    range_10d_pct: float,
+    dist_ema21: float,
+    ema10: float,
+    ema21: float,
+    sma50: float,
+):
+    """
+    Canonical TraderLion / Jack Corsellis / IBD / Minervini multi-pattern,
+    structural Pivot, and 4-state Volume-Price analyzer.
+    """
+    n = len(close)
+    highs = high.values.astype(float)
+    lows = low.values.astype(float)
+    closes = close.values.astype(float)
+    vols = vol.values.astype(float)
+
+    vol50 = max(1.0, float(avg_vol_50))
+    vol_today_x = round(cur_vol / vol50, 2)
+    vol_3d_x = round(float(vols[-3:].mean()) / vol50, 2) if n >= 3 else vol_today_x
+    vol_5d_x = round(float(vols[-5:].mean()) / vol50, 2) if n >= 5 else vol_today_x
+
+    # 1. Structural Swing-Wave VCP Contractions over last ~70 bars
+    win = min(75, max(20, n - 2))
+    sh = highs[-win:]
+    sl = lows[-win:]
+    sv = vols[-win:]
+    m = len(sh)
+    peak_val = float(sh[:-2].max()) if m > 3 else float(sh.max())
+    peak_idx = max(i for i in range(max(1, m - 2)) if sh[i] == peak_val)
+
+    swings = [("H", peak_idx, peak_val)]
+    for i in range(peak_idx + 2, m - 1):
+        if sh[i] >= sh[max(peak_idx, i - 2):i].max() and sh[i] >= sh[i + 1:min(m, i + 3)].max():
+            swings.append(("H", i, float(sh[i])))
+        if sl[i] <= sl[max(peak_idx, i - 2):i].min() and sl[i] <= sl[i + 1:min(m, i + 3)].min():
+            swings.append(("L", i, float(sl[i])))
+
+    waves = []
+    cur_h = (peak_idx, peak_val)
+    cur_l = None
+    for typ, idx, val in swings[1:]:
+        if typ == "L":
+            if cur_l is None or val < cur_l[1]:
+                cur_l = (idx, val)
+        elif typ == "H":
+            if cur_l is not None:
+                depth = (cur_h[1] - cur_l[1]) / cur_h[1] * 100.0 if cur_h[1] > 0 else 0.0
+                if depth >= 2.5:
+                    w_vol = float(sv[cur_h[0]:cur_l[0] + 1].mean()) / vol50
+                    waves.append({"hi": round(cur_h[1], 2), "lo": round(cur_l[1], 2), "depth": round(depth, 1), "vol_x": round(w_vol, 2)})
+                cur_h = (idx, val)
+                cur_l = None
+            elif val > cur_h[1]:
+                cur_h = (idx, val)
+    if cur_l is not None and len(waves) < 5:
+        depth = (cur_h[1] - cur_l[1]) / cur_h[1] * 100.0 if cur_h[1] > 0 else 0.0
+        if depth >= 2.0:
+            w_vol = float(sv[cur_h[0]:cur_l[0] + 1].mean()) / vol50
+            waves.append({"hi": round(cur_h[1], 2), "lo": round(cur_l[1], 2), "depth": round(depth, 1), "vol_x": round(w_vol, 2)})
+
+    if len(waves) > 4:
+        waves = waves[-4:]
+    wave_depths = [w["depth"] for w in waves]
+    tight_7d_hi = float(sh[-7:-1].max()) if m >= 7 else float(sh[:-1].max())
+    tight_7d_lo = float(sl[-7:].min()) if m >= 7 else float(sl.min())
+    tight_7d_pct = round(((tight_7d_hi - tight_7d_lo) / tight_7d_hi) * 100.0, 1) if tight_7d_hi > 0 else 0.0
+
+    vcp_contracting = False
+    if len(wave_depths) >= 2 and wave_depths[-1] < wave_depths[0] * 0.80 and wave_depths[-1] <= 12.5:
+        vcp_contracting = True
+    elif len(wave_depths) >= 1 and tight_7d_pct <= 8.5 and tight_7d_pct < wave_depths[0] * 0.68:
+        vcp_contracting = True
+
+    # 2. Detect Canonical O'Neil / Minervini / TraderLion Base Patterns
+    default_piv = round(float(highs[-11:-1].max()) if n >= 11 else float(highs.max()), 2)
+    default_sl = round(float(lows[-10:].min()) * 0.995, 2)
+    struct_pivot = default_piv
+    struct_sl = default_sl
+    base_high = round(peak_val, 2)
+    pattern_code = "BASE"
+    pattern_name = ""
+    pattern_detail = ""
+
+    # (A) High Tight Flag (HTF / Power Play): 4-8w surge >= 50% (strict >= 90%), tight flag <= 22%
+    flag_hi = float(highs[-20:-1].max()) if n >= 21 else default_piv
+    flag_lo = float(lows[-15:].min()) if n >= 15 else default_sl
+    flag_depth = (flag_hi - flag_lo) / flag_hi * 100.0 if flag_hi > 0 else 99.0
+    is_htf = bool(surge_40d >= 0.50 and dist_high_pct <= 22.0 and flag_depth <= 22.0 and range_10d_pct <= 0.22 and contraction_ratio <= 0.88)
+
+    # (B) Double Bottom (W-Base): >= 7 weeks (35-95 bars), 2nd low undercuts 1st low, middle peak in upper half
+    is_w_base = False
+    w_mid_peak = 0.0
+    w_r_low = 0.0
+    if n >= 50:
+        w_win = min(90, n - 2)
+        wh = highs[-w_win:-1]
+        wl = lows[-w_win:-1]
+        wn = len(wl)
+        split = wn // 2
+        if split >= 12:
+            l1_idx = int(wl[:split].argmin())
+            l1_val = float(wl[l1_idx])
+            l2_rel = int(wl[split:].argmin())
+            l2_idx = split + l2_rel
+            l2_val = float(wl[l2_idx])
+            if l2_idx - l1_idx >= 12 and l2_idx < wn - 2:
+                mid_seg = wh[l1_idx:l2_idx + 1]
+                m_val = float(mid_seg.max())
+                b_hi = float(wh.max())
+                b_lo = min(l1_val, l2_val)
+                b_depth = (b_hi - b_lo) / b_hi if b_hi > 0 else 1.0
+                mid_pos = (m_val - b_lo) / max(1e-6, b_hi - b_lo)
+                if 0.12 <= b_depth <= 0.42 and l2_val <= l1_val * 1.015 and mid_pos >= 0.48 and cur_close >= m_val * 0.92 and cur_close <= m_val * 1.08:
+                    is_w_base = True
+                    w_mid_peak = round(m_val, 2)
+                    w_r_low = round(l2_val * 0.995, 2)
+                    base_high = round(b_hi, 2)
+
+    # (C) Cup with Handle (CWH): 35-130 bars U-cup (12%-38% depth) + handle in upper half (3%-15% depth) + VDU
+    is_cwh = False
+    cwh_pivot = 0.0
+    cwh_sl = 0.0
+    cup_depth_pct = 0.0
+    if n >= 55:
+        c_win = min(130, n - 2)
+        ch = highs[-c_win:-1]
+        cl = lows[-c_win:-1]
+        cn = len(ch)
+        h_len = min(15, max(5, cn // 6))
+        cup_h = ch[:-h_len]
+        cup_l = cl[:-h_len]
+        hdl_h = ch[-h_len:]
+        hdl_l = cl[-h_len:]
+        if len(cup_h) >= 25:
+            cup_hi = float(cup_h.max())
+            cup_lo = float(cup_l.min())
+            cup_depth = (cup_hi - cup_lo) / cup_hi if cup_hi > 0 else 0.0
+            cup_mid = (cup_hi + cup_lo) / 2.0
+            hdl_hi = float(hdl_h.max())
+            hdl_lo = float(hdl_l.min())
+            hdl_depth = (hdl_hi - hdl_lo) / hdl_hi if hdl_hi > 0 else 1.0
+            if (0.12 <= cup_depth <= 0.38 and hdl_hi >= cup_hi * 0.88 and hdl_lo >= cup_mid and
+                    0.025 <= hdl_depth <= 0.15 and cur_close >= hdl_lo and (vdu_ratio <= 0.92 or vol_3d_x <= 0.85)):
+                is_cwh = True
+                cwh_pivot = round(hdl_hi, 2)
+                cwh_sl = round(hdl_lo * 0.995, 2)
+                cup_depth_pct = round(cup_depth * 100.0, 1)
+                base_high = round(cup_hi, 2)
+
+    # (D) 3-Weeks Tight (3WT): 3 consecutive weekly closes within <= 1.6%
+    is_3wt = False
+    wt_pivot = 0.0
+    wt_sl = 0.0
+    if n >= 20:
+        wk_closes = [float(closes[-1]), float(closes[-6]), float(closes[-11])]
+        w_min, w_max = min(wk_closes), max(wk_closes)
+        if w_min > 0 and ((w_max - w_min) / w_min) <= 0.016 and cur_close >= ema21 * 0.99:
+            is_3wt = True
+            wt_pivot = round(float(highs[-16:-1].max()), 2)
+            wt_sl = round(float(lows[-15:].min()) * 0.995, 2)
+
+    # (E) Flat Base: >= 5 weeks (25 bars) horizontal box <= 15.5% range above 50SMA
+    is_flat_base = False
+    fb_pivot = 0.0
+    fb_sl = 0.0
+    fb_range_pct = 0.0
+    if n >= 27:
+        fb_hi = float(highs[-26:-1].max())
+        fb_lo = float(lows[-26:-1].min())
+        fb_rng = (fb_hi - fb_lo) / fb_hi if fb_hi > 0 else 1.0
+        if fb_rng <= 0.155 and cur_close >= sma50 * 0.99 and (vdu_ratio <= 0.95 or vol_3d_x <= 0.85):
+            is_flat_base = True
+            fb_pivot = round(fb_hi, 2)
+            fb_sl = round(fb_lo * 0.995, 2)
+            fb_range_pct = round(fb_rng * 100.0, 1)
+
+    if is_monster_gap or is_bgu:
+        pattern_code = "BGU"
+        pattern_name = "Monster Gap" if is_monster_gap else "Buyable Gap Up (BGU)"
+        struct_pivot = round(float(highs[-1]), 2)
+        struct_sl = round(float(lows[-1]) * 0.995, 2)
+    elif is_htf:
+        pattern_code = "HTF"
+        pattern_name = "High Tight Flag (HTF)" if surge_40d >= 0.90 else "Power Play / Mini-HTF"
+        struct_pivot = round(flag_hi, 2)
+        struct_sl = round(max(flag_lo, tight_7d_lo) * 0.995, 2)
+        pattern_detail = f"近 8 週急升 +{round(surge_40d * 100)}% 後高位收窄（旗面回調 {round(flag_depth, 1)}%），結構 Pivot ${struct_pivot}。"
+    elif is_cwh:
+        pattern_code = "CWH"
+        pattern_name = "Cup-with-Handle (杯柄形態)"
+        struct_pivot = cwh_pivot
+        struct_sl = cwh_sl
+        pattern_detail = f"完成 {cup_depth_pct}% 圓弧杯底並於上半部築出緊湊杯柄（量能 {vol_3d_x}x），杯柄頂 Pivot ${struct_pivot}。"
+    elif is_w_base:
+        pattern_code = "W_BASE"
+        pattern_name = "Double Bottom (W底洗盤)"
+        struct_pivot = w_mid_peak
+        struct_sl = round(max(w_r_low, tight_7d_lo * 0.995), 2)
+        pattern_detail = f"完成雙底 W 形且右腳洗盤（Undercut），中軸頂 Pivot ${struct_pivot}。"
+    elif vcp_contracting and len(wave_depths) >= 2:
+        t_cnt = len(wave_depths)
+        pattern_code = "VCP_3T" if t_cnt >= 3 else "VCP_2T"
+        pattern_name = f"Classic {t_cnt}T VCP (波浪收縮)"
+        struct_pivot = round(waves[-1]["hi"], 2)
+        struct_sl = round(min(waves[-1]["lo"], tight_7d_lo) * 0.995, 2)
+        wave_str = " → ".join(f"-{d}%" for d in wave_depths)
+        pattern_detail = f"偵測到 {t_cnt} 段遞減收縮（{wave_str}），近 3 日量能 {vol_3d_x}x，右側收窄 Pivot ${struct_pivot}。"
+    elif is_3wt:
+        pattern_code = "3WT"
+        pattern_name = "3-Weeks Tight (三週緊湊)"
+        struct_pivot = wt_pivot
+        struct_sl = wt_sl
+        pattern_detail = f"連續 3 週收盤高度緊湊（≤1.6%），代表機構鎖倉零拋壓，突破 Pivot ${struct_pivot}。"
+    elif is_flat_base:
+        pattern_code = "FLAT_BASE"
+        pattern_name = "Flat Base (平底箱體)"
+        struct_pivot = fb_pivot
+        struct_sl = fb_sl
+        pattern_detail = f"5 週以上平底橫盤（箱體總波幅僅 {fb_range_pct}%，量能 {vol_3d_x}x），箱頂 Pivot ${struct_pivot}。"
+    elif double_inside_bar:
+        pattern_code = "VCP_2T"
+        pattern_name = "Double Inside Bar (日線VCP共振)"
+        struct_pivot = round(float(highs[-3]), 2) if n >= 3 else default_piv
+        struct_sl = round(float(lows[-3]) * 0.995, 2) if n >= 3 else default_sl
+    elif contraction_ratio <= 0.68 and vdu_ratio <= 0.80:
+        pattern_code = "VCP_3T"
+        pattern_name = "Classic VCP (緊湊縮量)"
+        struct_pivot = round(tight_7d_hi, 2)
+        struct_sl = round(tight_7d_lo * 0.995, 2)
+    elif abs(dist_ema21) <= 3.0 and range_10d_pct <= 0.09:
+        pattern_code = "FLAT_BASE"
+        pattern_name = "21EMA Tight Shelf"
+        struct_pivot = round(tight_7d_hi, 2)
+        struct_sl = round(tight_7d_lo * 0.995, 2)
+
+    if struct_pivot <= 0 or struct_pivot < cur_close * 0.72 or struct_pivot > cur_close * 1.30:
+        struct_pivot = default_piv
+    if struct_sl <= 0 or struct_sl >= struct_pivot * 0.995:
+        struct_sl = round(min(default_sl, struct_pivot * 0.94), 2)
+
+    # 3. 4-State TraderLion / IBD Volume-Price State Classification
+    dist_struct_pct = round(((cur_close / struct_pivot) - 1.0) * 100.0, 2) if struct_pivot > 0 else 0.0
+    t1_vol_x = waves[0]["vol_x"] if waves else 1.0
+    is_dry_vs_t1 = bool(vol_3d_x <= t1_vol_x * 0.75) if t1_vol_x > 0 else False
+    is_vdu_pocket = bool((vol_3d_x <= 0.78 or vol_5d_x <= 0.78 or vol_today_x <= 0.72 or is_dry_vs_t1))
+
+    if cur_close >= struct_pivot * 0.995 and vol_today_x >= 1.40 and closing_range >= 0.55:
+        volume_state = "BREAKOUT_CONFIRMED"
+        volume_state_label = "🟢 放量真突破"
+    elif cur_close >= struct_pivot * 1.003 and vol_today_x < 1.00:
+        volume_state = "LOW_VOL_BREAKOUT"
+        volume_state_label = "⚠️ 無量假破風險"
+    elif is_pocket_pivot and cur_close >= struct_pivot * 0.93:
+        volume_state = "POCKET_PIVOT"
+        volume_state_label = "🔵 機構點火 PPV"
+    elif -5.5 <= dist_struct_pct <= 1.8 and is_vdu_pocket:
+        volume_state = "COILED_VDU"
+        volume_state_label = "🟠 縮量蓄勢 VDU"
+    else:
+        volume_state = "NEUTRAL"
+        volume_state_label = "⚪ 整理觀察"
+
+    wave_text = ""
+    if wave_depths:
+        wave_text = f"{len(wave_depths)}T: " + " → ".join(f"-{d}%" for d in wave_depths)
+    elif tight_7d_pct > 0:
+        wave_text = f"近7日波幅 {tight_7d_pct}%"
+
+    return {
+        "pivotPrice": struct_pivot,
+        "baseHigh": base_high,
+        "stopLoss": struct_sl,
+        "patternCode": pattern_code,
+        "patternName": pattern_name,
+        "patternDetail": pattern_detail,
+        "vcpWaves": wave_depths,
+        "vcpWaveText": wave_text,
+        "tightPocketPct": tight_7d_pct,
+        "volumeState": volume_state,
+        "volumeStateLabel": volume_state_label,
+        "vol3dRatio": vol_3d_x,
+        "isCwh": is_cwh,
+        "isWBase": is_w_base,
+        "isHtf": is_htf,
+        "is3wt": is_3wt,
+        "isFlatBase": is_flat_base,
+    }
+
+
 def evaluate_stock_and_collect_breadth(df, sym, sp500_set, ndx100_set, spy_ret_3m, spy_ret_6m, spy_close_norm, b_acc, universe_rs_raw, universe_ad_raw, ndx_ret_3m=0.05, soxx_ret_3m=0.05):
     close = extract_series(df, "Close")
     high = extract_series(df, "High")
@@ -1671,22 +1977,41 @@ def evaluate_stock_and_collect_breadth(df, sym, sp500_set, ndx100_set, spy_ret_3
         (meta_pullback_hit or meta_reclaim_or_bo)
     )
 
-    # Pass 2 Verified Leak-Free Signal: EOD Volume-Confirmed Breakout (Vol >= 1.15x & CR >= 50%)
-    eod_vol_breakout = bool(
-        cur_close >= safe_float(high.iloc[-11:-1].max(), cur_close) * 0.995 and
-        cur_vol >= avg_vol_50 * 1.15 and
-        closing_range >= 0.50
+    low_40d_early = safe_float(low.tail(40).min(), cur_close)
+    surge_40d_early = (high_52w / low_40d_early - 1.0) if low_40d_early > 0 else 0.0
+    dist_high_early = abs(pct_from_high)
+    dist_ema21_early = ((cur_close - ema21) / ema21) * 100.0 if ema21 > 0 else 0.0
+
+    pat_info = analyze_canonical_base_pattern(
+        high=high, low=low, close=close, vol=vol,
+        cur_close=cur_close, cur_vol=cur_vol, avg_vol_50=avg_vol_50,
+        closing_range=closing_range, vdu_ratio=vdu_ratio,
+        is_pocket_pivot=is_pocket_pivot, is_bgu=is_bgu, is_monster_gap=is_monster_gap,
+        double_inside_bar=double_inside_bar, surge_40d=surge_40d_early,
+        dist_high_pct=dist_high_early, contraction_ratio=contraction_ratio,
+        range_10d_pct=range_10d_pct, dist_ema21=dist_ema21_early,
+        ema10=ema10, ema21=ema21, sma50=sma50,
     )
 
-    pivot_price = round(safe_float(high.tail(10).max(), cur_close), 2)
+    pivot_price = pat_info["pivotPrice"]
+    base_high_price = pat_info["baseHigh"]
     dist_to_pivot_pct = round(((pivot_price / cur_close) - 1.0) * 100.0, 2) if cur_close > 0 else 0.0
-    stop_loss = round(safe_float(low.tail(10).min(), cur_close * 0.94) * 0.995, 2)
+    stop_loss = pat_info["stopLoss"]
     stop_dist_pct = round(((pivot_price - stop_loss) / pivot_price) * 100.0, 2) if pivot_price > 0 else 5.0
-    # Volatility-normalized 1.8x ADR stop anchored to PIVOT (consistent with Pivot breakout entry & stop_dist_pct!)
+    # Volatility-normalized 1.8x ADR stop anchored to STRUCTURAL PIVOT
     adr_stop_pct = round(min(14.0, max(5.0, adr_pct * 1.8)), 1)
     adr_stop_loss = round(pivot_price * (1.0 - adr_stop_pct / 100.0), 2)
     spot_adr_stop_loss = round(cur_close * (1.0 - adr_stop_pct / 100.0), 2)
     wide_stop_warning = bool(stop_dist_pct > 8.0)
+
+    # Pass 2 Verified Leak-Free Signal: EOD Volume-Confirmed Breakout (anchored to structural Pivot!)
+    eod_vol_breakout = bool(
+        pat_info["volumeState"] == "BREAKOUT_CONFIRMED" or (
+            cur_close >= pivot_price * 0.995 and
+            cur_vol >= avg_vol_50 * 1.15 and
+            closing_range >= 0.50
+        )
+    )
 
     # Store compact diagnostic snapshot for Single-Stock Framework Validator (covers ALL liquid US stocks, including Stage 3/4!)
     if is_liquid_validator and "validatorRaw" in b_acc:
@@ -1756,37 +2081,13 @@ def evaluate_stock_and_collect_breadth(df, sym, sp500_set, ndx100_set, spy_ret_3
         "b3High": round(pivot_price * 1.05, 2)
     }
 
-    is_cwh = False
-    cup_depth = 0.0
-    if len(close) >= 130:
-        base_high = safe_float(high.tail(130).max(), cur_close)
-        base_low = safe_float(low.tail(130).min(), cur_close)
-        cup_depth = (base_high - base_low) / base_high if base_high > 0 else 0.0
-        right_rim_high = safe_float(high.tail(25).max(), cur_close)
-        if 0.12 <= cup_depth <= 0.40 and right_rim_high >= base_high * 0.94 and dist_high_pct <= 15.0 and range_10d_pct <= 0.15 and vdu_ratio <= 0.90:
-            is_cwh = True
-
-    if is_monster_gap or is_bgu:
-        pattern_name = "Monster Gap" if is_monster_gap else "Buyable Gap Up (BGU)"
-        buy_reason = f"業績/催化劑跳空 +{round(gap_pct, 1)}% 配合放量（{round(cur_vol / max(1, avg_vol_50), 1)}x 50日均量），站穩 50SMA 上方。"
-    elif surge_40d >= 0.40 and dist_high_pct <= 20.0 and range_10d_pct <= 0.25 and contraction_ratio <= 0.85:
-        pattern_name = "Power Play (≥100%)" if surge_40d >= 1.0 else "High Tight Flag (HTF)"
-        buy_reason = f"近 8 週急升 +{round(surge_40d * 100)}% 後於高位強勢橫盤（距新高 {round(dist_high_pct, 1)}%），波幅收縮 {round(contraction_ratio, 2)}x。"
-    elif is_cwh:
-        pattern_name = "Cup-with-Handle (杯柄形態)"
-        buy_reason = f"完成 {round(cup_depth * 100, 1)}% 圓底築底並回升至右杯沿，近 10 日形成緊湊手柄（振幅 {round(range_10d_pct * 100, 1)}%，量能萎縮 {round(vdu_ratio, 2)}x）。"
-    elif double_inside_bar:
-        pattern_name = "Double Inside Bar (日線VCP共振)"
-        buy_reason = f"出現連續兩支 Inside Bar 極致壓縮（止蝕 {stop_dist_pct}%），一旦水平突破 ${pivot_price} 具高爆發盈虧比。"
-    elif contraction_ratio <= 0.68 and vdu_ratio <= 0.80 and stop_dist_pct <= 6.5:
-        pattern_name = "Classic 3T VCP (三重收縮)"
-        buy_reason = f"波幅收縮至 50日均值 {round(contraction_ratio, 2)}x，成交量乾涸至 {round(vdu_ratio, 2)}x，止蝕距離僅 {stop_dist_pct}%。"
-    elif abs(dist_ema21) <= 3.0 and range_10d_pct <= 0.09:
-        pattern_name = "21EMA Tight Shelf"
-        buy_reason = f"股價緊貼上升 21EMA（偏離 {round(dist_ema21, 1)}%）築出窄幅平台。"
+    is_cwh = pat_info["isCwh"]
+    if pat_info["patternName"]:
+        pattern_name = pat_info["patternName"]
+        buy_reason = pat_info["patternDetail"] or f"{pattern_name}，結構 Pivot ${pivot_price}，{pat_info['volumeStateLabel']}（3D量 {pat_info['vol3dRatio']}x）。"
     elif meta_rs_tech and meta_pullback_hit:
         pattern_name = "M.E.T.A. 10/20EMA Pullback"
-        buy_reason = f"強勢領袖縮量回調至 10/20EMA 支撐（{rs_trend_label}，20D RS斜率 {rs_spx_slope_20d:+.1f}%），可留意突破前日高點切入。"
+        buy_reason = f"強勢領袖縮量回調至 10/20EMA 支撐（{rs_trend_label}，20D RS斜率 {rs_spx_slope_20d:+.1f}%），結構 Pivot ${pivot_price}。"
     elif meta_rs_tech and meta_reclaim_or_bo:
         pattern_name = "M.E.T.A. RS Breakout/Reclaim"
         buy_reason = f"強勢領袖放量收復均線/突破（Vol {round(cur_vol / max(1, avg_vol_50), 2)}x，{rs_trend_label}，vs SPX 3M {rs_vs_spx_3m:+.1f}%）。"
@@ -1815,7 +2116,15 @@ def evaluate_stock_and_collect_breadth(df, sym, sp500_set, ndx100_set, spy_ret_3
     long_cand = {
         "price": round(cur_close, 2),
         "pivotPrice": pivot_price,
+        "baseHigh": base_high_price,
         "distToPivotPct": dist_to_pivot_pct,
+        "patternCode": pat_info["patternCode"],
+        "vcpWaves": pat_info["vcpWaves"],
+        "vcpWaveText": pat_info["vcpWaveText"],
+        "tightPocketPct": pat_info["tightPocketPct"],
+        "volumeState": pat_info["volumeState"],
+        "volumeStateLabel": pat_info["volumeStateLabel"],
+        "vol3dRatio": pat_info["vol3dRatio"],
         "stopLoss": stop_loss,
         "stopDistPct": stop_dist_pct,
         "adrStopLoss": adr_stop_loss,
