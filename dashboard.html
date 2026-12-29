@@ -512,7 +512,7 @@
             <!-- 3-Tier Scientific Stop-Loss Suggestions (1-Click Apply) -->
             <div id="order-sl-suggestions" class="hidden rounded-xl bg-slate-100/80 dark:bg-slate-950/75 border border-slate-200 dark:border-slate-800 p-3 space-y-2 text-xs">
               <div class="flex flex-wrap items-center justify-between gap-1">
-                <span class="text-[11px] font-extrabold text-slate-700 dark:text-slate-200">🎯 3 檔科學止蝕建議（點選一鍵套用）</span>
+                <span class="text-[11px] font-extrabold text-slate-700 dark:text-slate-200">📍 真實 K 線圖支撐止蝕建議（ADR 僅作寬窄校驗 • 點選一鍵套用）</span>
                 <span id="order-sl-meta" class="text-[10px] font-mono text-slate-500 dark:text-slate-400"></span>
               </div>
               <div id="order-sl-btns" class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 font-mono tabular-nums"></div>
@@ -1140,6 +1140,7 @@ TSLA, 345.80
       const DEFAULT_GITHUB_EOD_URL = 'https://raw.githubusercontent.com/ricopigpig/VCP-SCREENERv1/main/prices_eod.json';
       const DEFAULT_SIGNALS_URL = 'https://raw.githubusercontent.com/ricopigpig/VCP-SCREENERv1/main/vcp_signals.json';
       const DEFAULT_VAL_DB_URL = 'https://raw.githubusercontent.com/ricopigpig/VCP-SCREENERv1/main/stock_validator_db.json';
+      const DEFAULT_CHARTS_OHLCV_URL = 'https://raw.githubusercontent.com/ricopigpig/VCP-SCREENERv1/main/charts_ohlcv.json';
       const DEAD_DEFAULT_GAS = 'AKfycbz00mdn_3Z6EEKxnXpQztXkD1q10v5MuzQXY4b3t4GJQp9Tr4WRr_N1qjmBig2_VPkD';
       const getDefaultFeedConfig = () => ({
         provider: 'github_eod',
@@ -1152,6 +1153,7 @@ TSLA, 345.80
       let benchmarkMacroCache = null;
       let signalsCandidatesMap = {};
       let validatorDbMap = {};
+      let chartsOhlcvMap = {};
       let lastSyncMeta = (() => {
         try { return JSON.parse(localStorage.getItem(SYNC_META_KEY) || 'null'); } catch (e) { return null; }
       })();
@@ -1450,10 +1452,111 @@ TSLA, 345.80
             if (vd && vd.stocks) {
               validatorDbMap = vd.stocks;
               if (activeTab === 'entry') updatePositionCalculator();
+              break;
+            }
+          } catch (e) {}
+        }
+        // Lazy-load charts_ohlcv.json for 100% real Chart-Observed Support SL levels
+        const cTargets = [];
+        if (window.location.hostname.endsWith('github.io') || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+          cTargets.push('./charts_ohlcv.json?t=' + Date.now());
+        }
+        cTargets.push(DEFAULT_CHARTS_OHLCV_URL + '?t=' + Date.now());
+        for (let i = 0; i < cTargets.length; i++) {
+          try {
+            const cr = await fetchWithTimeout(cTargets[i], { cache: 'no-store' }, 8000);
+            if (!cr.ok) continue;
+            const cd = await cr.json();
+            if (cd && cd.ohlcv) {
+              chartsOhlcvMap = cd.ohlcv;
+              if (activeTab === 'entry') updatePositionCalculator();
               return;
             }
           } catch (e) {}
         }
+      }
+
+      function computeChartObservedStops(rawBars, entry, isShort, adrPct) {
+        if (!rawBars || rawBars.length < 15 || !(entry > 0)) return null;
+        const n = rawBars.length;
+        const adr = Math.max(0.5, Number(adrPct) || 3.5);
+        const dates = rawBars.map(r => String(r[0]));
+        const opens = rawBars.map(r => Number(r[1]));
+        const highs = rawBars.map(r => Number(r[2]));
+        const lows = rawBars.map(r => Number(r[3]));
+        const closes = rawBars.map(r => Number(r[4]));
+        const vols = rawBars.map(r => Number(r[5] || 0));
+        const vSlice = vols.slice(Math.max(0, n - 50));
+        const avgVol50 = vSlice.reduce((a, b) => a + b, 0) / Math.max(1, vSlice.length);
+
+        const emaCalc = (p) => {
+          if (n < p) return null;
+          let s = 0; for (let i = 0; i < p; i++) s += closes[i];
+          let e = s / p; const k = 2 / (p + 1);
+          for (let i = p; i < n; i++) e = closes[i] * k + e * (1 - k);
+          return e;
+        };
+        const e10 = emaCalc(10), e21 = emaCalc(21);
+        const s50 = n >= 50 ? closes.slice(n - 50).reduce((a, b) => a + b, 0) / 50 : null;
+        const fmtDt = (d) => d ? d.slice(5) : '';
+        const evalLevel = (tag, px, detail) => {
+          const cleanPx = Number(px.toFixed(2));
+          const distPct = Math.abs(entry - cleanPx) / entry * 100;
+          const adrMult = distPct / adr;
+          let status = 'ok', badge = '✅ 黃金支撐';
+          if (distPct > 10.0) { status = 'danger'; badge = '🚨 >10% 過闊'; }
+          else if (distPct > 8.0) { status = 'warn'; badge = '⚠️ >8% 偏闊'; }
+          else if (adrMult < 0.95) { status = 'warn'; badge = '⚠️ <1×ADR 易震'; }
+          return { tag, px: cleanPx, distPct: Number(distPct.toFixed(1)), adrMult: Number(adrMult.toFixed(2)), detail, status, badge };
+        };
+        const levels = [];
+        const validSide = (p) => isShort ? (p > entry * 1.003 && p < entry * 1.20) : (p < entry * 0.997 && p > entry * 0.80);
+
+        let r5Idx = n - 1;
+        for (let i = Math.max(0, n - 5); i < n; i++) {
+          if (!isShort ? (lows[i] < lows[r5Idx]) : (highs[i] > highs[r5Idx])) r5Idx = i;
+        }
+        const r5Px = isShort ? highs[r5Idx] * 1.003 : lows[r5Idx] * 0.997;
+        if (validSide(r5Px)) levels.push(evalLevel('📍 近5日 Tight Low', r5Px, fmtDt(dates[r5Idx]) + (isShort ? ' 高點' : ' 低點')));
+
+        let instIdx = -1, bestVol = 0;
+        for (let i = Math.max(0, n - 25); i < n; i++) {
+          const rng = highs[i] - lows[i];
+          const cr = rng > 0 ? (closes[i] - lows[i]) / rng : 0.5;
+          const isQual = !isShort
+            ? (closes[i] > opens[i] && cr >= 0.50 && validSide(lows[i] * 0.997))
+            : (closes[i] < opens[i] && cr <= 0.50 && validSide(highs[i] * 1.003));
+          if (isQual && vols[i] > bestVol) { bestVol = vols[i]; instIdx = i; }
+        }
+        if (instIdx >= 0) {
+          const instPx = isShort ? highs[instIdx] * 1.003 : lows[instIdx] * 0.997;
+          const vMult = avgVol50 > 0 ? (vols[instIdx] / avgVol50).toFixed(1) + 'x量' : '';
+          levels.push(evalLevel(isShort ? '📍 放量陰燭頂' : '📍 放量陽燭底', instPx, fmtDt(dates[instIdx]) + ' ' + vMult));
+        }
+
+        let swIdx = -1;
+        for (let i = n - 3; i >= Math.max(2, n - 35); i--) {
+          const isSwing = !isShort
+            ? (lows[i] <= lows[i - 1] && lows[i] <= lows[i - 2] && lows[i] <= lows[i + 1] && lows[i] <= lows[i + 2] && validSide(lows[i] * 0.997))
+            : (highs[i] >= highs[i - 1] && highs[i] >= highs[i - 2] && highs[i] >= highs[i + 1] && highs[i] >= highs[i + 2] && validSide(highs[i] * 1.003));
+          if (isSwing) {
+            const candPx = isShort ? highs[i] * 1.003 : lows[i] * 0.997;
+            if (!levels.some(lv => Math.abs(lv.px - candPx) / entry < 0.008)) { swIdx = i; break; }
+          }
+        }
+        if (swIdx >= 0) {
+          const swPx = isShort ? highs[swIdx] * 1.003 : lows[swIdx] * 0.997;
+          levels.push(evalLevel(isShort ? '📍 真實波段高點' : '📍 真實波段低點', swPx, fmtDt(dates[swIdx]) + ' Swing'));
+        }
+
+        const maCands = [{ name: '10EMA', v: e10 }, { name: '21EMA', v: e21 }, { name: '50SMA', v: s50 }]
+          .filter(m => m.v && validSide(isShort ? m.v * 1.005 : m.v * 0.995));
+        if (maCands.length) {
+          const idealMa = maCands.find(m => { const d = Math.abs(entry - m.v) / entry * 100; return d >= 2.0 && d <= 8.5; }) || maCands[0];
+          const maPx = isShort ? idealMa.v * 1.005 : idealMa.v * 0.995;
+          levels.push(evalLevel('📉 ' + idealMa.name + ' 均線', maPx, idealMa.name + ' $' + idealMa.v.toFixed(1)));
+        }
+        return levels.length ? levels : null;
       }
 
       function saveFeedConfig() {
@@ -2005,54 +2108,51 @@ TSLA, 345.80
         const s200Ref = Number((valRec && valRec.s200) || 0);
         const pivRef = Number((sigRec && sigRec.pivotPrice) || (valRec && valRec.piv) || 0);
 
-        // Render 3-Tier 1-Click SL Preset Buttons when Entry Price > 0
+        // Render Real Chart-Observed Support SL Buttons (falls back honestly to MA/ADR only if ticker has no OHLCV)
         const slSugBox = document.getElementById('order-sl-suggestions');
         const slSugBtns = document.getElementById('order-sl-btns');
         const slMetaEl = document.getElementById('order-sl-meta');
         if (slSugBox && slSugBtns) {
           if (entry > 0) {
             slSugBox.classList.remove('hidden');
+            const rawBars = symRaw ? chartsOhlcvMap[symRaw] : null;
+            const chartStops = rawBars ? computeChartObservedStops(rawBars, entry, isShort, adrPct) : null;
             if (slMetaEl) {
-              slMetaEl.textContent = (symRaw ? (symRaw + ' · ') : '') + 'ADR ' + adrPct.toFixed(1) + '%' + (livePx > 0 ? (' · 現價 $' + livePx.toFixed(2)) : '');
+              slMetaEl.textContent = (symRaw ? (symRaw + ' · ') : '') + 'ADR ' + adrPct.toFixed(1) + '%' + (livePx > 0 ? (' · 現價 $' + livePx.toFixed(2)) : '') + (chartStops ? ' · ✅ 真實 K 線支撐' : ' · 庫外股(均線/ADR參考)');
             }
-            const dir = isShort ? 1 : -1;
-            const tightBase = (!isShort && structSlRef > 0 && structSlRef < entry && structSlRef > entry * 0.80)
-              ? structSlRef
-              : (isShort && structSlRef > entry && structSlRef < entry * 1.20 ? structSlRef : Number((entry * (1 + dir * Math.min(0.06, Math.max(0.025, adrPct / 100))).toFixed(4)).toFixed(2)));
-            const tightPct = Math.abs(entry - tightBase) / entry * 100;
-            const tightAdrM = adrPct > 0 ? (tightPct / adrPct) : 1.0;
-
-            const balPct = Math.min(12.0, Math.max(4.0, adrPct * 1.6));
-            const balBase = Number((entry * (1 + dir * (balPct / 100))).toFixed(2));
-
-            const stag1Pct = Math.min(6.0, Math.max(3.0, adrPct * 1.0));
-            const stag1 = Number((entry * (1 + dir * (stag1Pct / 100))).toFixed(2));
-            const stag2 = isShort ? Math.max(tightBase, balBase) : Math.min(tightBase, balBase);
-            const stagAvg = Number(((stag1 + stag2) / 2).toFixed(2));
-            const stagAvgPct = Math.abs(entry - stagAvg) / entry * 100;
-
-            const btns = [
-              { label: '⚡ 緊湊 Tight', px: tightBase, sub: tightPct.toFixed(1) + '% (' + tightAdrM.toFixed(1) + '×ADR)', cls: 'border-cyan-500/40 bg-cyan-500/10 text-cyan-700 dark:text-cyan-300' },
-              { label: '⭐ 防震 1.6×ADR', px: balBase, sub: balPct.toFixed(1) + '% 推薦', cls: 'border-emerald-500/50 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' },
-              { label: '🛡️ 分批 50/50', px: stagAvg, sub: '$' + stag1.toFixed(1) + '/$' + stag2.toFixed(1) + ' (' + stagAvgPct.toFixed(1) + '%)', cls: 'border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-300' }
-            ];
-            if (!isShort && e21Ref > 0 && e21Ref < entry && (entry - e21Ref) / entry <= 0.12) {
-              const e21Sl = Number((e21Ref * 0.99).toFixed(2));
-              const e21Pct = ((entry - e21Sl) / entry) * 100;
-              btns.push({ label: '📉 21EMA 防線', px: e21Sl, sub: e21Pct.toFixed(1) + '% (21E $' + e21Ref + ')', cls: 'border-indigo-500/40 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300' });
+            if (chartStops && chartStops.length) {
+              slSugBtns.innerHTML = chartStops.map(s => {
+                const cls = s.status === 'ok'
+                  ? 'border-emerald-500/50 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                  : (s.status === 'danger' ? 'border-rose-500/45 bg-rose-500/10 text-rose-700 dark:text-rose-300' : 'border-amber-500/45 bg-amber-500/10 text-amber-700 dark:text-amber-300');
+                return `<button type="button" data-apply-sl="${s.px}" class="btn-apply-sl-preset p-2 rounded-lg border text-left hover:brightness-110 transition cursor-pointer ${cls}">
+                  <div class="flex items-center justify-between gap-1 text-[9px] font-extrabold"><span class="truncate">${s.tag}</span><span class="opacity-75 shrink-0">${s.detail}</span></div>
+                  <div class="text-xs font-extrabold text-slate-900 dark:text-white mt-0.5">$${s.px.toFixed(2)} <span class="text-[9.5px] opacity-85">(-${s.distPct}%)</span></div>
+                  <div class="text-[8.5px] opacity-90 truncate">${s.adrMult}×ADR · ${s.badge}</div>
+                </button>`;
+              }).join('');
             } else {
-              const adr18Pct = Math.min(14.0, Math.max(5.0, adrPct * 1.8));
-              const adr18Px = Number((entry * (1 + dir * (adr18Pct / 100))).toFixed(2));
-              btns.push({ label: '📏 1.8×ADR 寬防', px: adr18Px, sub: adr18Pct.toFixed(1) + '% 寬幅', cls: 'border-slate-500/40 bg-slate-500/10 text-slate-700 dark:text-slate-300' });
+              const dir = isShort ? 1 : -1;
+              const balPct = Math.min(12.0, Math.max(4.0, adrPct * 1.6));
+              const balBase = Number((entry * (1 + dir * (balPct / 100))).toFixed(2));
+              const btns = [];
+              if (!isShort && structSlRef > 0 && structSlRef < entry && structSlRef > entry * 0.80) {
+                const sp = ((entry - structSlRef) / entry * 100).toFixed(1);
+                btns.push({ label: '📍 結構低點', px: structSlRef, sub: '-' + sp + '% (無本地K線)', cls: 'border-cyan-500/40 bg-cyan-500/10 text-cyan-700 dark:text-cyan-300' });
+              }
+              if (!isShort && e21Ref > 0 && e21Ref < entry && (entry - e21Ref) / entry <= 0.12) {
+                const e21Sl = Number((e21Ref * 0.995).toFixed(2));
+                btns.push({ label: '📉 21EMA 均線', px: e21Sl, sub: '-' + ((entry - e21Sl) / entry * 100).toFixed(1) + '% (21E $' + e21Ref + ')', cls: 'border-indigo-500/40 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300' });
+              }
+              btns.push({ label: '📐 1.6×ADR 參考', px: balBase, sub: '-' + balPct.toFixed(1) + '% (公式參考)', cls: 'border-emerald-500/45 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300' });
+              slSugBtns.innerHTML = btns.map(b =>
+                `<button type="button" data-apply-sl="${b.px}" class="btn-apply-sl-preset p-2 rounded-lg border text-left hover:brightness-110 transition cursor-pointer ${b.cls}">
+                  <div class="text-[9.5px] font-extrabold">${b.label}</div>
+                  <div class="text-xs font-extrabold text-slate-900 dark:text-white mt-0.5">$${b.px.toFixed(2)}</div>
+                  <div class="text-[9px] opacity-85 truncate">${b.sub}</div>
+                </button>`
+              ).join('');
             }
-
-            slSugBtns.innerHTML = btns.map(b =>
-              `<button type="button" data-apply-sl="${b.px}" class="btn-apply-sl-preset p-2 rounded-lg border text-left hover:brightness-110 transition cursor-pointer ${b.cls}">
-                <div class="text-[9.5px] font-extrabold">${b.label}</div>
-                <div class="text-xs font-extrabold text-slate-900 dark:text-white mt-0.5">$${b.px.toFixed(2)}</div>
-                <div class="text-[9px] opacity-85 truncate">${b.sub}</div>
-              </button>`
-            ).join('');
           } else {
             slSugBox.classList.add('hidden');
           }
