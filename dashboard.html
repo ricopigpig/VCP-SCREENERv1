@@ -170,7 +170,7 @@
             <span>Overview (總覽與資金曲線)</span>
           </button>
           <button data-tab="entry" class="tab-btn px-3.5 py-2 rounded-xl border border-transparent text-xs sm:text-sm font-semibold transition cursor-pointer flex items-center gap-2 text-slate-500 dark:text-slate-400">
-            <span>1% VCP 落盤 (Order Ticket)</span>
+            <span>落盤 (Order Ticket)</span>
           </button>
           <button data-tab="holdings" class="tab-btn px-3.5 py-2 rounded-xl border border-transparent text-xs sm:text-sm font-semibold transition cursor-pointer flex items-center gap-2 text-slate-500 dark:text-slate-400">
             <span>Active Holdings (持倉與風險)</span>
@@ -211,7 +211,7 @@
             <h2 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">Workspace Ready — Clean Slate (全新空白帳戶)</h2>
           </div>
           <p class="text-xs text-slate-600 dark:text-slate-400">
-            Step 1: 於頂部輸入 <strong>Initial Capital (初始本金)</strong> → Step 2: 進入 <strong>1% VCP 落盤</strong> 計算倉位並開倉 → 系統將實時追蹤 Equity Curve、Portfolio Heat 與 Drawdown。亦可載入示範組合體驗完整 PRO 歸因分析。
+            Step 1: 於頂部輸入 <strong>Initial Capital (初始本金)</strong> → Step 2: 進入 <strong>落盤</strong> 計算倉位並開倉 → 系統將實時追蹤 Equity Curve、Portfolio Heat 與 Drawdown。亦可載入示範組合體驗完整 PRO 歸因分析。
           </p>
         </div>
         <div class="flex items-center gap-2 shrink-0">
@@ -219,7 +219,7 @@
             Load Demo (示範組合)
           </button>
           <button type="button" id="btn-banner-entry" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition cursor-pointer">
-            前往 1% VCP 落盤 →
+            前往 落盤 →
           </button>
         </div>
       </div>
@@ -393,7 +393,7 @@
           <div id="overview-allocation-list" class="flex-1 overflow-y-auto max-h-[210px] space-y-2 pr-1"></div>
 
           <button type="button" id="btn-goto-entry" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition cursor-pointer">
-            + 前往 1% VCP 落盤 (New Order Ticket)
+            + 前往 落盤 (New Order Ticket)
           </button>
         </div>
       </div>
@@ -408,7 +408,7 @@
         <div class="lg:col-span-7 glass-card rounded-2xl p-5 sm:p-6 space-y-5">
           <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4">
             <div>
-              <h2 class="text-lg font-bold text-slate-900 dark:text-white">1% VCP 落盤 — Risk-Based Order Ticket</h2>
+              <h2 class="text-lg font-bold text-slate-900 dark:text-white">落盤 — Risk-Based Order Ticket</h2>
               <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Long / Short 雙向動態倉位計算 • HP (0.5%) / FP (1.0%) 風險上限 • 內置 VCP 盤前檢核與目標價階梯</p>
             </div>
             <span id="vcp-score-pill" class="px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-600 dark:text-slate-300 tabular-nums">
@@ -507,6 +507,15 @@
                 <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Initial Stop-Loss (止蝕價 $) *</label>
                 <input id="in-stop-loss" type="number" step="any" min="0" required="" placeholder="0.00" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm font-semibold text-slate-900 dark:text-white tabular-nums focus:border-emerald-500 focus:outline-none">
               </div>
+            </div>
+
+            <!-- 3-Tier Scientific Stop-Loss Suggestions (1-Click Apply) -->
+            <div id="order-sl-suggestions" class="hidden rounded-xl bg-slate-100/80 dark:bg-slate-950/75 border border-slate-200 dark:border-slate-800 p-3 space-y-2 text-xs">
+              <div class="flex flex-wrap items-center justify-between gap-1">
+                <span class="text-[11px] font-extrabold text-slate-700 dark:text-slate-200">🎯 3 檔科學止蝕建議（點選一鍵套用）</span>
+                <span id="order-sl-meta" class="text-[10px] font-mono text-slate-500 dark:text-slate-400"></span>
+              </div>
+              <div id="order-sl-btns" class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 font-mono tabular-nums"></div>
             </div>
 
             <!-- Share Quantity -->
@@ -612,6 +621,9 @@
                 <span id="act-projected-heat" class="text-sm font-bold text-sky-600 dark:text-sky-300 tabular-nums">0.00% → 0.00%</span>
               </div>
             </div>
+
+            <!-- Iron Discipline Pre-Trade Risk Firewall (All Principle Violations) -->
+            <div id="order-risk-firewall" class="space-y-2 pt-1"></div>
 
             <div id="warn-wide-sl" class="hidden p-3 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-800 dark:text-amber-200 text-xs leading-relaxed">
               ⚠️ <strong>Wide Stop Reminder (止蝕距離 &gt; 8%)：</strong> 當前止蝕為 <span id="warn-wide-sl-pct" class="font-bold tabular-nums">0%</span>。系統<strong>不攔截落盤</strong>，但已自動按比例縮減建議股數以維持風險不變，請留意隔夜跳空風險。
@@ -1127,6 +1139,7 @@ TSLA, 345.80
 
       const DEFAULT_GITHUB_EOD_URL = 'https://raw.githubusercontent.com/ricopigpig/VCP-SCREENERv1/main/prices_eod.json';
       const DEFAULT_SIGNALS_URL = 'https://raw.githubusercontent.com/ricopigpig/VCP-SCREENERv1/main/vcp_signals.json';
+      const DEFAULT_VAL_DB_URL = 'https://raw.githubusercontent.com/ricopigpig/VCP-SCREENERv1/main/stock_validator_db.json';
       const DEAD_DEFAULT_GAS = 'AKfycbz00mdn_3Z6EEKxnXpQztXkD1q10v5MuzQXY4b3t4GJQp9Tr4WRr_N1qjmBig2_VPkD';
       const getDefaultFeedConfig = () => ({
         provider: 'github_eod',
@@ -1137,6 +1150,8 @@ TSLA, 345.80
       });
       let githubEodCache = { ts: 0, updatedAt: '', count: 0, prices: null };
       let benchmarkMacroCache = null;
+      let signalsCandidatesMap = {};
+      let validatorDbMap = {};
       let lastSyncMeta = (() => {
         try { return JSON.parse(localStorage.getItem(SYNC_META_KEY) || 'null'); } catch (e) { return null; }
       })();
@@ -1412,7 +1427,29 @@ TSLA, 345.80
             const data = await res.json();
             if (data && data.macro && data.macro.qtLight) {
               benchmarkMacroCache = data.macro;
+              signalsCandidatesMap = {};
+              (data.candidates || []).forEach(c => { if (c && c.ticker) signalsCandidatesMap[String(c.ticker).toUpperCase()] = c; });
+              (data.shortCandidates || []).forEach(s => { if (s && s.ticker && !signalsCandidatesMap[String(s.ticker).toUpperCase()]) signalsCandidatesMap[String(s.ticker).toUpperCase()] = s; });
               renderBenchmarkTimingBars();
+              if (activeTab === 'entry') updatePositionCalculator();
+              break;
+            }
+          } catch (e) {}
+        }
+        // Also lazy-load 3,000+ stock_validator_db.json for Order Ticket ADR / MA / Risk Firewall checks
+        const vTargets = [];
+        if (window.location.hostname.endsWith('github.io') || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+          vTargets.push('./stock_validator_db.json?t=' + Date.now());
+        }
+        vTargets.push(DEFAULT_VAL_DB_URL + '?t=' + Date.now());
+        for (let i = 0; i < vTargets.length; i++) {
+          try {
+            const vr = await fetchWithTimeout(vTargets[i], { cache: 'no-store' }, 8000);
+            if (!vr.ok) continue;
+            const vd = await vr.json();
+            if (vd && vd.stocks) {
+              validatorDbMap = vd.stocks;
+              if (activeTab === 'entry') updatePositionCalculator();
               return;
             }
           } catch (e) {}
@@ -1955,6 +1992,166 @@ TSLA, 345.80
         document.getElementById('warn-leverage').classList.toggle('hidden', !showLev);
         document.getElementById('warn-total-exp').textContent = fmtPct(newTotalExp);
 
+        // ==================== 3-TIER SCIENTIFIC SL SUGGESTIONS + 9-POINT IRON DISCIPLINE RISK FIREWALL ====================
+        const symRaw = (document.getElementById('in-ticker').value || '').trim().toUpperCase();
+        const sigRec = symRaw ? signalsCandidatesMap[symRaw] : null;
+        const valRec = symRaw ? validatorDbMap[symRaw] : null;
+        const eodPx = (symRaw && githubEodCache.prices && githubEodCache.prices[symRaw]) ? Number(githubEodCache.prices[symRaw]) : 0;
+        const livePx = Number((sigRec && sigRec.price) || (valRec && valRec.p) || eodPx || 0);
+        const adrPct = Number((sigRec && sigRec.adrPct) || (valRec && valRec.adr) || 3.5);
+        const structSlRef = Number((sigRec && (isShort ? sigRec.shortStop : sigRec.stopLoss)) || (valRec && valRec.sl) || 0);
+        const e21Ref = Number((valRec && valRec.e21) || 0);
+        const s50Ref = Number((valRec && valRec.s50) || 0);
+        const s200Ref = Number((valRec && valRec.s200) || 0);
+        const pivRef = Number((sigRec && sigRec.pivotPrice) || (valRec && valRec.piv) || 0);
+
+        // Render 3-Tier 1-Click SL Preset Buttons when Entry Price > 0
+        const slSugBox = document.getElementById('order-sl-suggestions');
+        const slSugBtns = document.getElementById('order-sl-btns');
+        const slMetaEl = document.getElementById('order-sl-meta');
+        if (slSugBox && slSugBtns) {
+          if (entry > 0) {
+            slSugBox.classList.remove('hidden');
+            if (slMetaEl) {
+              slMetaEl.textContent = (symRaw ? (symRaw + ' · ') : '') + 'ADR ' + adrPct.toFixed(1) + '%' + (livePx > 0 ? (' · 現價 $' + livePx.toFixed(2)) : '');
+            }
+            const dir = isShort ? 1 : -1;
+            const tightBase = (!isShort && structSlRef > 0 && structSlRef < entry && structSlRef > entry * 0.80)
+              ? structSlRef
+              : (isShort && structSlRef > entry && structSlRef < entry * 1.20 ? structSlRef : Number((entry * (1 + dir * Math.min(0.06, Math.max(0.025, adrPct / 100))).toFixed(4)).toFixed(2)));
+            const tightPct = Math.abs(entry - tightBase) / entry * 100;
+            const tightAdrM = adrPct > 0 ? (tightPct / adrPct) : 1.0;
+
+            const balPct = Math.min(12.0, Math.max(4.0, adrPct * 1.6));
+            const balBase = Number((entry * (1 + dir * (balPct / 100))).toFixed(2));
+
+            const stag1Pct = Math.min(6.0, Math.max(3.0, adrPct * 1.0));
+            const stag1 = Number((entry * (1 + dir * (stag1Pct / 100))).toFixed(2));
+            const stag2 = isShort ? Math.max(tightBase, balBase) : Math.min(tightBase, balBase);
+            const stagAvg = Number(((stag1 + stag2) / 2).toFixed(2));
+            const stagAvgPct = Math.abs(entry - stagAvg) / entry * 100;
+
+            const btns = [
+              { label: '⚡ 緊湊 Tight', px: tightBase, sub: tightPct.toFixed(1) + '% (' + tightAdrM.toFixed(1) + '×ADR)', cls: 'border-cyan-500/40 bg-cyan-500/10 text-cyan-700 dark:text-cyan-300' },
+              { label: '⭐ 防震 1.6×ADR', px: balBase, sub: balPct.toFixed(1) + '% 推薦', cls: 'border-emerald-500/50 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' },
+              { label: '🛡️ 分批 50/50', px: stagAvg, sub: '$' + stag1.toFixed(1) + '/$' + stag2.toFixed(1) + ' (' + stagAvgPct.toFixed(1) + '%)', cls: 'border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-300' }
+            ];
+            if (!isShort && e21Ref > 0 && e21Ref < entry && (entry - e21Ref) / entry <= 0.12) {
+              const e21Sl = Number((e21Ref * 0.99).toFixed(2));
+              const e21Pct = ((entry - e21Sl) / entry) * 100;
+              btns.push({ label: '📉 21EMA 防線', px: e21Sl, sub: e21Pct.toFixed(1) + '% (21E $' + e21Ref + ')', cls: 'border-indigo-500/40 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300' });
+            } else {
+              const adr18Pct = Math.min(14.0, Math.max(5.0, adrPct * 1.8));
+              const adr18Px = Number((entry * (1 + dir * (adr18Pct / 100))).toFixed(2));
+              btns.push({ label: '📏 1.8×ADR 寬防', px: adr18Px, sub: adr18Pct.toFixed(1) + '% 寬幅', cls: 'border-slate-500/40 bg-slate-500/10 text-slate-700 dark:text-slate-300' });
+            }
+
+            slSugBtns.innerHTML = btns.map(b =>
+              `<button type="button" data-apply-sl="${b.px}" class="btn-apply-sl-preset p-2 rounded-lg border text-left hover:brightness-110 transition cursor-pointer ${b.cls}">
+                <div class="text-[9.5px] font-extrabold">${b.label}</div>
+                <div class="text-xs font-extrabold text-slate-900 dark:text-white mt-0.5">$${b.px.toFixed(2)}</div>
+                <div class="text-[9px] opacity-85 truncate">${b.sub}</div>
+              </button>`
+            ).join('');
+          } else {
+            slSugBox.classList.add('hidden');
+          }
+        }
+
+        // Build 9-Point Iron Discipline Risk Firewall Warnings
+        const fwEl = document.getElementById('order-risk-firewall');
+        if (fwEl) {
+          const alerts = [];
+          const m = benchmarkMacroCache;
+          const ql = (m && m.qtLight) || null;
+          const light = (ql && ql.light) || 'YELLOW';
+          const maxSddCap = light === 'GREEN' ? 3.0 : (light === 'RED' ? 1.0 : 2.0);
+          const lightLbl = light === 'GREEN' ? '🟢 綠燈' : (light === 'RED' ? '🔴 紅燈' : '🟡 黃燈');
+          const sigExpCap = (m && m.ftdExposureSignal && m.ftdExposureSignal.suggestedExposurePct) || (m && m.recommendedExposurePct) || (light === 'GREEN' ? 85 : (light === 'RED' ? 15 : 45));
+
+          // 1. Invalid stop direction
+          if (entry > 0 && sl > 0 && !validStop) {
+            alerts.push({ sev: 'critical', tag: '🚨 止蝕方向錯誤', msg: isShort ? `做空單止蝕 ($${sl}) 必須高於入場價 ($${entry})！` : `做多單止蝕 ($${sl}) 必須低於入場價 ($${entry})！` });
+          }
+
+          // 2. Stop Loss ALREADY Triggered by Live Market Price!
+          if (validStop && livePx > 0) {
+            if (!isShort && livePx <= sl) {
+              alerts.push({ sev: 'critical', tag: '🚨 止蝕已被觸發 (STOP TRIGGERED)', msg: `${symRaw} 最新現價 $${livePx.toFixed(2)} 已經跌穿你設定嘅止蝕位 $${sl.toFixed(2)}！此單一落盤即違反止蝕紀律，切勿開倉！` });
+            } else if (isShort && livePx >= sl) {
+              alerts.push({ sev: 'critical', tag: '🚨 空單止蝕已被觸發', msg: `${symRaw} 最新現價 $${livePx.toFixed(2)} 已經升穿你設定嘅空單止蝕位 $${sl.toFixed(2)}！` });
+            }
+          }
+
+          // 3. SL% Too Wide (>10% Red Line / >8% Minervini Alert) or Too Tight (<1.0x ADR Shakeout Risk)
+          if (validStop) {
+            const slPct100 = slDistPct * 100;
+            if (slPct100 > 10.0) {
+              alerts.push({ sev: 'critical', tag: `🚨 止蝕嚴重過闊 (${slPct100.toFixed(1)}% > 10% 紅線)`, msg: `違反 Mark Minervini 雙位數虧損紅線！建議改用上方「⭐ 防震 1.6×ADR」或「🛡️ 分批 50/50 止蝕」，並嚴格按風險縮倉。` });
+            } else if (slPct100 > 8.0) {
+              alerts.push({ sev: 'warn', tag: `⚠️ 止蝕偏闊 (${slPct100.toFixed(1)}% > 8%)`, msg: `超過標準 8% 警線，建議考慮使用「🛡️ 分批 50/50」把平均止蝕壓回 6–7% 以內。` });
+            } else if (adrPct > 0 && slPct100 < Math.max(1.8, adrPct * 0.95)) {
+              alerts.push({ sev: 'warn', tag: `⚠️ 止蝕過窄 (${slPct100.toFixed(1)}% < 1.0×ADR ${adrPct.toFixed(1)}%)`, msg: `此股正常一日上下波幅已達 ${adrPct.toFixed(1)}%，止蝕過窄極易被正常日內震倉掃走！除非你在盯 5m 分鐘圖，否則建議放寬至 1.5×–1.6×ADR 並縮減股數。` });
+            }
+          }
+
+          // 4. Projected SDD vs Market Regime MAX SDD Cap
+          if (metrics.totalCapital > 0) {
+            const curSddAbs = Math.abs((metrics.sddPct || 0) * 100);
+            const projSddAbs = curSddAbs + (actualRiskPct * 100);
+            if (projSddAbs > maxSddCap + 0.05) {
+              alerts.push({ sev: 'critical', tag: `🚨 SDD 爆標警報 (-${curSddAbs.toFixed(2)}% → -${projSddAbs.toFixed(2)}%)`, msg: `落盤後預計總 SDD 將超出大市「${lightLbl}」MAX SDD 上限 (-${maxSddCap.toFixed(1)}%)！請先調高現有盈利持倉嘅 Trail SL 釋放 SDD，或轉用 HP (0.5%) 半倉。` });
+            } else if (projSddAbs > maxSddCap * 0.85 && actualRiskPct > 0) {
+              alerts.push({ sev: 'warn', tag: `⚠️ SDD 逼近上限 (-${projSddAbs.toFixed(2)}% / -${maxSddCap.toFixed(1)}%)`, msg: `落盤後剩餘風險額度僅餘 ${(maxSddCap - projSddAbs).toFixed(2)}%，請確保此單屬 A+ 多框架共振形態。` });
+            }
+          }
+
+          // 5. Market Uncertainty / Stock Exposure Cap Violation
+          if (metrics.totalCapital > 0 && posValue > 0 && !isShort) {
+            const newExp100 = newTotalExp * 100;
+            if (light === 'RED') {
+              alerts.push({ sev: 'critical', tag: `🚨 紅燈熊市警戒 (建議現金泊 SGOV)`, msg: `大市處於 🔴 紅燈高風險環境，強烈建議暫停新開做多倉位，落盤後股票總敞口將達 ${newExp100.toFixed(1)}%（上限 ${sigExpCap}%）。` });
+            } else if (newExp100 > sigExpCap + 2) {
+              alerts.push({ sev: 'warn', tag: `⚠️ 股票總敞口超出市況上限 (${newExp100.toFixed(1)}% > ${sigExpCap}%)`, msg: `當前大市（${lightLbl}）建議總倉位不超過 ${sigExpCap}%，繼續加倉將令大市回調時承受過高波動。` });
+            }
+          }
+
+          // 6. Single Stock Over-Concentration (>25% NAV)
+          if (posWeight > 0.2501) {
+            alerts.push({ sev: 'warn', tag: `⚠️ 單一持股過重 (${(posWeight * 100).toFixed(1)}% > 25% NAV)`, msg: `單隻股票佔比超過總資金 25%，容易受突發消息或隔夜跳空重創帳戶，建議分倉上限控制在 20%–25% 以內。` });
+          }
+
+          // 7. Stock-Specific Technical & Catalyst Red Flags (Death Cross, Below 50MA, Earnings <14d, Extended >+5% Pivot)
+          if (!isShort && symRaw) {
+            if (s50Ref > 0 && s200Ref > 0 && s50Ref < s200Ref) {
+              alerts.push({ sev: 'critical', tag: `💀 死亡交叉警告 (${symRaw} 50S < 200S)`, msg: `50SMA ($${s50Ref}) 低於 200SMA ($${s200Ref})，屬 Stage 4 空頭結構，嚴禁逆勢抄底做多！` });
+            } else if (s50Ref > 0 && livePx > 0 && livePx < s50Ref) {
+              alerts.push({ sev: 'warn', tag: `⚠️ 股價低於 50MA 生命線`, msg: `${symRaw} 現價 $${livePx.toFixed(2)} 處於 50SMA ($${s50Ref}) 下方，未收復均線前勝率偏低。` });
+            }
+            if (sigRec && sigRec.earningsSafe === false) {
+              alerts.push({ sev: 'critical', tag: `⚠️ 14 日內業績跳空風險 (${sigRec.daysToEarnings} 日後)`, msg: `${symRaw} 臨近業績公佈，隔夜裂口可能直接穿過止蝕位造成雙倍虧損！建議縮至試探倉或業績後再買。` });
+            }
+            if (pivRef > 0 && entry > pivRef * 1.055) {
+              const extPct = ((entry / pivRef) - 1) * 100;
+              alerts.push({ sev: 'warn', tag: `🔥 追高延伸警告 (+${extPct.toFixed(1)}% 高於 Pivot $${pivRef})`, msg: `入場價已超出標準 B1–B3 買入區（Pivot +5%），追高極易在回調測試時被洗出場！` });
+            }
+          }
+
+          if (alerts.length > 0) {
+            fwEl.innerHTML = `<div class="text-[10px] font-extrabold text-rose-500 dark:text-rose-300 tracking-wide">🛡️ 交易紀律違規警報 (${alerts.length} 項需注意)</div>` +
+              alerts.map(a => {
+                const cls = a.sev === 'critical'
+                  ? 'bg-rose-500/15 border-rose-500/50 text-rose-800 dark:text-rose-200'
+                  : 'bg-amber-500/15 border-amber-500/45 text-amber-800 dark:text-amber-200';
+                return `<div class="p-2.5 rounded-xl border text-[11px] leading-relaxed ${cls}"><strong>${a.tag}：</strong>${a.msg}</div>`;
+              }).join('');
+          } else if (validStop && inputShares > 0 && !exceeded) {
+            fwEl.innerHTML = `<div class="p-2.5 rounded-xl border border-emerald-500/45 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold">✅ 全數通過 QTS / Minervini 交易紀律檢查（SDD / 敞口 / 止蝕寬度 / 單筆風險合規）</div>`;
+          } else {
+            fwEl.innerHTML = '';
+          }
+        }
+
         // R-Target Ladder
         const sharesForLadder = inputShares > 0 ? inputShares : maxShares;
         [2, 3, 5].forEach(mult => {
@@ -1973,7 +2170,7 @@ TSLA, 345.80
       function renderHoldings(metrics = computePortfolioMetrics()) {
         const tbody = document.getElementById('holdings-tbody');
         if (state.holdings.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="13" class="py-10 text-center text-slate-400">No Active Holdings (目前無持倉) — 請前往「1% VCP 落盤」建立新倉位</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="13" class="py-10 text-center text-slate-400">No Active Holdings (目前無持倉) — 請前往「落盤」建立新倉位</td></tr>`;
           ['overview-profit-banner', 'holdings-profit-banner', 'badge-profit-alerts'].forEach(id => {
             const el = document.getElementById(id);
             if (el) el.classList.add('hidden');
@@ -2939,8 +3136,18 @@ TSLA, 345.80
             if (e.key === 'Enter') { e.preventDefault(); applyQuickCap(); }
           });
         }
-        ['in-buy-price', 'in-stop-loss', 'in-shares'].forEach(id => {
+        ['in-ticker', 'in-buy-price', 'in-stop-loss', 'in-shares'].forEach(id => {
           document.getElementById(id).addEventListener('input', updatePositionCalculator);
+        });
+        document.getElementById('order-sl-btns').addEventListener('click', (e) => {
+          const btn = e.target.closest('.btn-apply-sl-preset');
+          if (!btn) return;
+          const slVal = parseFloat(btn.dataset.applySl);
+          if (slVal > 0) {
+            document.getElementById('in-stop-loss').value = slVal.toFixed(2);
+            updatePositionCalculator();
+            showToast('已套用建議止蝕價 $' + slVal.toFixed(2), 'info');
+          }
         });
 
         document.getElementById('btn-apply-max-shares').addEventListener('click', () => {

@@ -2469,7 +2469,21 @@
 
         const limCap = Number((piv * 1.01).toFixed(2));
         const riskPct = piv > 0 ? Number((((piv - smartStop) / piv) * 100).toFixed(1)) : 6.0;
-        const limitOrderText = sym + ' Stop-Limit Buy | Trigger(Pivot): $' + piv + ' | Limit Cap(+1%): $' + limCap + ' | Stop-Loss: $' + smartStop + ' (-' + riskPct + '%)';
+        // 3-Tier Scientific SL Blueprint (Tight VCP Low vs 1.5x-1.8x ADR Balanced vs 50/50 Staggered)
+        const tightSl = Number((sl || (piv * 0.95)).toFixed(2));
+        const tightPct = piv > 0 ? Number((((piv - tightSl) / piv) * 100).toFixed(1)) : 5.0;
+        const tightAdrMult = adr > 0 ? Number((tightPct / adr).toFixed(2)) : 1.0;
+        const tightWarn = tightAdrMult < 1.0 ? '⚠️ <1×ADR 易震倉' : (tightPct > 8.0 ? '⚠️ >8% 偏闊' : '✓ 結構合理');
+
+        const balPct = Number(Math.min(12.0, Math.max(4.0, (adr || 3.5) * 1.6)).toFixed(1));
+        const balSl = Number((piv * (1 - balPct / 100)).toFixed(2));
+
+        const stagA = Number((piv * (1 - Math.min(6.0, Math.max(3.0, (adr || 3.5) * 1.0)) / 100)).toFixed(2));
+        const stagB = Number(Math.min(tightSl, balSl).toFixed(2));
+        const stagAvgSl = Number(((stagA + stagB) / 2).toFixed(2));
+        const stagAvgPct = piv > 0 ? Number((((piv - stagAvgSl) / piv) * 100).toFixed(1)) : 6.0;
+
+        const limitOrderText = sym + ' Stop-Limit Buy | Trigger(Pivot): $' + piv + ' | Limit Cap(+1%): $' + limCap + ' | Balanced SL(1.6xADR): $' + balSl + ' (-' + balPct + '%) | Tight SL: $' + tightSl + ' (-' + tightPct + '%) | Staggered 50/50: $' + stagA + '/$' + stagB + ' (avg -' + stagAvgPct + '%)';
         const hasLocalBars = Boolean(chartsOhlcvData && chartsOhlcvData.ohlcv && chartsOhlcvData.ohlcv[sym] && chartsOhlcvData.ohlcv[sym].length >= 5);
 
         // ==================== 3-MINUTE STRENGTH & CATALYST BRIEF (LAYER 1 + LAYER 2) ====================
@@ -2599,9 +2613,26 @@
                   '<div class="grid grid-cols-3 gap-2 text-center font-mono tabular-nums">' +
                     '<div class="p-2 rounded-xl bg-slate-900 border border-slate-800"><div class="text-[9px] text-slate-400">觸發價 (Pivot)</div><div class="text-xs font-extrabold text-emerald-400 mt-0.5">$' + piv + '</div></div>' +
                     '<div class="p-2 rounded-xl bg-slate-900 border border-slate-800"><div class="text-[9px] text-slate-400">限價上限 (+1%)</div><div class="text-xs font-extrabold text-sky-300 mt-0.5">$' + limCap + '</div></div>' +
-                    '<div class="p-2 rounded-xl bg-slate-900 border border-slate-800"><div class="text-[9px] text-slate-400">建議止蝕 (-' + riskPct + '%)</div><div class="text-xs font-extrabold text-amber-300 mt-0.5">$' + smartStop + '</div></div>' +
+                    '<div class="p-2 rounded-xl bg-slate-900 border border-slate-800"><div class="text-[9px] text-slate-400">ADR 日均波幅</div><div class="text-xs font-extrabold text-slate-200 mt-0.5">' + adr + '%</div></div>' +
                   '</div>' +
-                  '<div class="text-[10px] text-slate-400">現價 $' + price + '（距 Pivot ' + (distPivVal >= 0 ? '+' : '') + distPivVal + '%）• 突破當日請確認放量 ≥ 1.4x 或 5m Flow Vol 達標。</div>' +
+                  '<div class="grid grid-cols-3 gap-1.5 text-[10px] font-mono tabular-nums">' +
+                    '<a href="' + (dashUrl + (dashUrl.includes('?') ? '&' : '?') + 'side=LONG&ticker=' + encodeURIComponent(sym) + '&entry=' + encodeURIComponent(piv) + '&stop=' + encodeURIComponent(tightSl) + '&setup=' + encodeURIComponent(pPatName)) + '" target="_blank" rel="noopener noreferrer" class="p-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 block transition" title="點此帶入緊湊結構止蝕去落盤">' +
+                      '<div class="text-[9px] font-bold text-cyan-300">⚡ 緊湊 (Tight)</div>' +
+                      '<div class="font-extrabold text-white mt-0.5">$' + tightSl + ' <span class="text-slate-400">(-' + tightPct + '%)</span></div>' +
+                      '<div class="text-[8.5px] ' + (tightAdrMult < 1.0 || tightPct > 8.0 ? 'text-amber-300' : 'text-emerald-400') + '">' + tightAdrMult + '×ADR · ' + tightWarn + '</div>' +
+                    '</a>' +
+                    '<a href="' + (dashUrl + (dashUrl.includes('?') ? '&' : '?') + 'side=LONG&ticker=' + encodeURIComponent(sym) + '&entry=' + encodeURIComponent(piv) + '&stop=' + encodeURIComponent(balSl) + '&setup=' + encodeURIComponent(pPatName)) + '" target="_blank" rel="noopener noreferrer" class="p-2 rounded-xl bg-emerald-950/35 hover:bg-emerald-950/55 border border-emerald-500/45 block transition" title="推薦：點此帶入 1.6×ADR 防震止蝕去落盤">' +
+                      '<div class="text-[9px] font-bold text-emerald-300">⭐ 防震 (1.6×ADR)</div>' +
+                      '<div class="font-extrabold text-white mt-0.5">$' + balSl + ' <span class="text-emerald-300">(-' + balPct + '%)</span></div>' +
+                      '<div class="text-[8.5px] text-emerald-400">日線波段推薦 ↗</div>' +
+                    '</a>' +
+                    '<a href="' + (dashUrl + (dashUrl.includes('?') ? '&' : '?') + 'side=LONG&ticker=' + encodeURIComponent(sym) + '&entry=' + encodeURIComponent(piv) + '&stop=' + encodeURIComponent(stagAvgSl) + '&setup=' + encodeURIComponent(pPatName)) + '" target="_blank" rel="noopener noreferrer" class="p-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-amber-500/35 block transition" title="50% 放 $' + stagA + ' + 50% 放 $' + stagB + '，點此帶入均價止蝕去落盤">' +
+                      '<div class="text-[9px] font-bold text-amber-300">🛡️ 分批 (50/50)</div>' +
+                      '<div class="font-extrabold text-white mt-0.5">$' + stagAvgSl + ' <span class="text-amber-300">(-' + stagAvgPct + '%)</span></div>' +
+                      '<div class="text-[8.5px] text-slate-400">$' + stagA + ' / $' + stagB + '</div>' +
+                    '</a>' +
+                  '</div>' +
+                  '<div class="text-[10px] text-slate-400">現價 $' + price + '（距 Pivot ' + (distPivVal >= 0 ? '+' : '') + distPivVal + '%）• 點擊上方任何 1 檔止蝕卡片即自動帶入 VCP Pro Terminal 落盤！</div>' +
                 '</div>' +
               '</div>' +
             '</div>' +
