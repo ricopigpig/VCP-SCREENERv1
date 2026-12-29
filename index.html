@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>QTS Alpha Radar — 4-Step Top-Down Screener &amp; Validator</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lightweight-charts@4.2.1/dist/lightweight-charts.standalone.production.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -495,16 +496,93 @@
     </section>
   </main>
 
+  <!-- ==================== PLAN C: DUAL-ENGINE INTERACTIVE CHART MODAL ==================== -->
+  <div id="chart-modal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+    <div id="chart-modal-card" class="w-full max-w-6xl max-h-[95vh] flex flex-col rounded-2xl bg-[#0b101d] border border-slate-700/80 shadow-2xl overflow-hidden">
+      <!-- Header -->
+      <div class="px-4 py-3 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 bg-slate-950/80">
+        <div class="flex flex-wrap items-center gap-2 min-w-0">
+          <span id="chart-modal-sym" class="text-lg font-extrabold text-white tracking-tight">—</span>
+          <span id="chart-modal-name" class="text-xs text-slate-400 truncate max-w-[200px] sm:max-w-[300px]"></span>
+          <span id="chart-modal-meta" class="px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-500/35 text-amber-300 text-[10px] font-bold"></span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <div class="inline-flex rounded-xl bg-slate-900 border border-slate-700/80 p-0.5 text-[11px]">
+            <button id="btn-chart-mode-qts" type="button" class="px-2.5 py-1 rounded-lg bg-emerald-500 text-slate-950 font-extrabold cursor-pointer transition">⚡ QTS 互動 K 線</button>
+            <button id="btn-chart-mode-tv" type="button" class="px-2.5 py-1 rounded-lg text-slate-300 hover:text-white font-bold cursor-pointer transition">📺 TradingView 原生圖表</button>
+          </div>
+          <button id="btn-close-chart-modal" type="button" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white font-bold cursor-pointer flex items-center justify-center" title="關閉 (Esc)">✕</button>
+        </div>
+      </div>
+
+      <!-- Notice Banner (for fallback or data date) -->
+      <div id="chart-modal-notice" class="hidden px-4 py-1.5 bg-sky-950/50 border-b border-sky-500/30 text-[11px] text-sky-200 font-semibold"></div>
+
+      <!-- QTS Controls & Live OHLCV Crosshair Readout -->
+      <div id="chart-qts-controls" class="px-4 py-2 border-b border-slate-800/80 bg-slate-900/60 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" data-ov="e10" class="btn-chart-ov px-2 py-0.5 rounded-md border font-bold cursor-pointer bg-cyan-500/20 border-cyan-400/50 text-cyan-300">10EMA</button>
+          <button type="button" data-ov="e21" class="btn-chart-ov px-2 py-0.5 rounded-md border font-bold cursor-pointer bg-amber-500/20 border-amber-400/50 text-amber-300">21EMA</button>
+          <button type="button" data-ov="s50" class="btn-chart-ov px-2 py-0.5 rounded-md border font-bold cursor-pointer bg-sky-500/20 border-sky-400/50 text-sky-300">50SMA</button>
+          <button type="button" data-ov="s200" class="btn-chart-ov px-2 py-0.5 rounded-md border font-bold cursor-pointer bg-rose-500/20 border-rose-400/50 text-rose-300">200SMA</button>
+          <button type="button" data-ov="levels" class="btn-chart-ov px-2 py-0.5 rounded-md border font-bold cursor-pointer bg-emerald-500/20 border-emerald-400/50 text-emerald-300">Pivot/止蝕</button>
+          <button type="button" data-ov="rs" class="btn-chart-ov px-2 py-0.5 rounded-md border font-bold cursor-pointer bg-violet-500/20 border-violet-400/50 text-violet-300">RS vs SPY</button>
+          <button id="btn-chart-fit" type="button" class="px-2 py-0.5 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 font-bold cursor-pointer" title="重置縮放視角">↺ 適應全圖</button>
+        </div>
+        <div id="chart-ohlc-readout" class="font-mono tabular-nums text-[11px] text-slate-300">載入 K 線中...</div>
+      </div>
+
+      <!-- Chart Canvas / TradingView Iframe Area -->
+      <div class="flex-1 overflow-y-auto p-3 space-y-2 bg-[#060911]">
+        <div id="chart-qts-wrap" class="space-y-2">
+          <div id="chart-main-container" class="w-full h-[350px] sm:h-[410px] rounded-xl border border-slate-800/90 bg-[#060911] overflow-hidden relative"></div>
+          <div id="chart-rs-wrap" class="space-y-1">
+            <div class="flex items-center justify-between px-1 text-[10px]">
+              <span class="font-bold text-violet-300">📊 Relative Strength Line vs SPY <span class="text-slate-400 font-normal">(紫線 RS 基準=100 • 藍線 RS 20MA，上升代表跑贏大市)</span></span>
+              <span id="chart-rs-readout" class="font-mono tabular-nums text-slate-400"></span>
+            </div>
+            <div id="chart-rs-container" class="w-full h-[120px] rounded-xl border border-slate-800/90 bg-[#060911] overflow-hidden relative"></div>
+          </div>
+        </div>
+        <div id="chart-tv-wrap" class="hidden w-full h-[500px] sm:h-[560px] rounded-xl border border-slate-800/90 bg-[#060911] overflow-hidden">
+          <iframe id="chart-tv-iframe" class="w-full h-full border-0" allowtransparency="true" allowfullscreen loading="lazy"></iframe>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="px-4 py-2.5 border-t border-slate-800 bg-slate-950/90 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div id="chart-footer-levels" class="flex flex-wrap items-center gap-2 font-mono tabular-nums text-[11px] text-slate-300"></div>
+        <div class="flex items-center gap-2">
+          <a id="chart-btn-dashboard" href="./dashboard.html" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs">📊 一鍵落盤 ↗</a>
+          <a id="chart-btn-tv-ext" href="https://www.tradingview.com/" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 font-bold text-xs">TradingView 新視窗 ↗</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
     (function () {
       const URL_STORAGE_KEY = 'vcp_screener_json_url_v1';
       const DASH_STORAGE_KEY = 'vcp_dashboard_url_v1';
       const DEFAULT_CLOUD_URL = 'https://raw.githubusercontent.com/ricopigpig/VCP-SCREENERv1/main/vcp_signals.json';
       const DEFAULT_VALIDATOR_DB_URL = 'https://raw.githubusercontent.com/ricopigpig/VCP-SCREENERv1/main/stock_validator_db.json';
+      const DEFAULT_CHARTS_OHLCV_URL = 'https://raw.githubusercontent.com/ricopigpig/VCP-SCREENERv1/main/charts_ohlcv.json';
       const DEFAULT_DASH_URL = './dashboard.html';
 
       let screenerData = null; // ZERO fake placeholder stocks! Shows honest loading/error if fetch fails.
       let validatorDb = { updatedAt: '', count: 0, stocks: {} };
+      let chartsOhlcvData = null;
+      let chartsOhlcvPromise = null;
+      const chartState = {
+        sym: null,
+        mode: 'QTS',
+        mainChart: null,
+        rsChart: null,
+        series: {},
+        priceLines: [],
+        resizeObs: null,
+        overlays: { e10: true, e21: true, s50: true, s200: true, levels: true, rs: true }
+      };
       let activeMode = 'LONG'; // LONG | VALIDATOR | SHORT
       let activePreset = 'CHAMPION'; // Default to Pass 2 Champion preset for instant focus!
       let activeEtfFilter = null;
@@ -732,7 +810,7 @@
 
           return '<div class="rounded-xl bg-slate-950/80 border border-slate-800 p-3 space-y-2">' +
             '<div class="flex flex-wrap items-center justify-between gap-1.5">' +
-              '<div class="flex items-center gap-2"><span class="text-xs font-extrabold text-white">' + title + '</span><span class="text-[10px] font-mono text-sky-300 font-bold">' + sym + ' ' + pxTxt + '</span></div>' +
+              '<div class="flex items-center gap-2"><span class="text-xs font-extrabold text-white">' + title + '</span><span class="text-[10px] font-mono text-sky-300 font-bold">' + sym + ' ' + pxTxt + '</span><button type="button" data-chart-sym="' + sym + '" class="btn-open-chart px-1.5 py-0.5 rounded bg-indigo-500/20 hover:bg-indigo-500/35 text-indigo-300 border border-indigo-500/35 text-[9px] font-bold cursor-pointer" title="打開互動 K 線圖">📈 K線</button></div>' +
               '<div class="flex items-center gap-1">' + maPills + '</div>' +
             '</div>' +
             '<div class="px-2.5 py-1.5 rounded-lg border text-[11px] flex flex-wrap items-center justify-between gap-1 ' + ftdCls + '">' +
@@ -1006,7 +1084,7 @@
             '<td class="py-2.5 px-3 text-right tabular-nums"><div class="text-amber-300 font-bold">+' + s.stopDistPct + '%</div><div class="text-[10px] text-emerald-300">' + s.rewardRisk + 'R</div></td>' +
             '<td class="py-2.5 px-3 text-right tabular-nums font-bold text-emerald-400">$' + Number(s.supportTarget).toFixed(2) + '</td>' +
             '<td class="py-2.5 px-3 text-right tabular-nums"><div class="text-rose-300 font-bold">' + s.pctFromHigh + '%</div><div class="text-[10px] text-slate-400">RS ' + (s.rsRating || '—') + '</div></td>' +
-            '<td class="py-2.5 px-3 text-center"><div class="inline-flex gap-1"><a href="' + dashHref + '" target="_blank" rel="noopener noreferrer" class="px-2 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/35 text-[10px] font-bold">📊 空單落盤 ↗</a><a href="' + tvUrl + '" target="_blank" rel="noopener noreferrer" class="px-2 py-1 rounded-lg bg-slate-800 text-sky-300 text-[10px] font-bold">TV ↗</a></div></td>' +
+            '<td class="py-2.5 px-3 text-center"><div class="inline-flex gap-1"><button type="button" data-chart-sym="' + esc(s.ticker) + '" class="btn-open-chart px-2 py-1 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/35 text-indigo-300 border border-indigo-500/35 text-[10px] font-bold cursor-pointer" title="打開 QTS 互動 K 線圖">📈</button><a href="' + dashHref + '" target="_blank" rel="noopener noreferrer" class="px-2 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/35 text-[10px] font-bold">📊 空單落盤 ↗</a><a href="' + tvUrl + '" target="_blank" rel="noopener noreferrer" class="px-2 py-1 rounded-lg bg-slate-800 text-sky-300 text-[10px] font-bold">TV ↗</a></div></td>' +
           '</tr>';
         }).join('');
       }
@@ -1212,6 +1290,7 @@
               '</td>' +
               '<td class="py-2.5 px-2.5 text-center sticky right-0 z-10 bg-slate-900/95 border-l border-slate-800/80">' +
                 '<div class="inline-flex items-center gap-1">' +
+                  '<button type="button" data-chart-sym="' + esc(c.ticker) + '" class="btn-open-chart btn-stop-prop px-2 py-1 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/35 text-indigo-300 border border-indigo-500/35 text-[10px] font-bold cursor-pointer" title="打開 QTS 互動 K 線圖">📈</button>' +
                   '<button type="button" data-toggle-sym="' + esc(c.ticker) + '" class="btn-toggle-detail px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-[10px] font-bold cursor-pointer">' + (isOpen ? '▾ 收起' : '▸ 詳情') + '</button>' +
                   '<button type="button" data-val-sym="' + esc(c.ticker) + '" class="btn-row-validate px-2 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/35 text-[10px] font-bold cursor-pointer">🔍</button>' +
                   '<a href="' + dashHref + '" target="_blank" rel="noopener noreferrer" class="btn-stop-prop px-2 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/35 text-[10px] font-bold">📊 落盤 ↗</a>' +
@@ -1229,7 +1308,8 @@
                     '<div class="flex flex-wrap gap-1">' + (c.frameworks || []).map(f => '<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[10px] font-bold">' + esc(f) + '</span>').join('') + '</div>' +
                     (pyr ? '<div class="font-mono text-[10px] text-sky-300 bg-slate-950 p-2 rounded-lg border border-slate-800">B1 $' + pyr.b1Low + '–' + pyr.b1High + ' (50%) • B2 $' + pyr.b2Low + '–' + pyr.b2High + ' (25%) • B3 $' + pyr.b3Low + '–' + pyr.b3High + ' (25%)</div>' : '') +
                     '<div class="flex gap-1.5 pt-1">' +
-                      '<a href="' + tvUrl + '" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-sky-500/15 text-sky-300 border border-sky-500/30 font-bold text-[10px]">📈 TradingView ↗</a>' +
+                      '<button type="button" data-chart-sym="' + esc(c.ticker) + '" class="btn-open-chart btn-stop-prop px-2.5 py-1 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/35 text-indigo-300 border border-indigo-500/35 font-bold text-[10px] cursor-pointer">📈 QTS 互動圖表</button>' +
+                      '<a href="' + tvUrl + '" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-sky-500/15 text-sky-300 border border-sky-500/30 font-bold text-[10px]">TradingView ↗</a>' +
                       '<button type="button" data-copy="' + esc(copyPayload) + '" class="btn-copy-ticket px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-bold text-[10px] cursor-pointer">📋 複製 B1–B3</button>' +
                     '</div>' +
                   '</div>' +
@@ -1460,8 +1540,9 @@
                 '<div class="text-xs opacity-90">' + esc(vWhy) + '</div>' +
               '</div>' +
               '<div class="flex flex-wrap gap-2 shrink-0">' +
+                '<button type="button" data-chart-sym="' + esc(sym) + '" class="btn-open-chart px-3 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white font-extrabold text-xs cursor-pointer">📈 互動圖表</button>' +
                 '<a href="' + adrHref + '" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs">📊 落盤 ($' + smartStop + ') ↗</a>' +
-                '<a href="' + tvHref + '" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-300 font-bold text-xs">📈 TV ↗</a>' +
+                '<a href="' + tvHref + '" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-300 font-bold text-xs">TV ↗</a>' +
               '</div>' +
             '</div>' +
             stockTaHtml +
@@ -1491,6 +1572,408 @@
               '</details>'
             ) : '') +
           '</div>';
+      }
+
+      // ==================== PLAN C: DUAL-ENGINE INTERACTIVE CHART ENGINE ====================
+      async function loadChartsOhlcv() {
+        if (chartsOhlcvData) return chartsOhlcvData;
+        if (chartsOhlcvPromise) return chartsOhlcvPromise;
+        chartsOhlcvPromise = (async () => {
+          const targets = [];
+          if (window.location.hostname.endsWith('github.io') || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+            targets.push('./charts_ohlcv.json?t=' + Date.now());
+          }
+          targets.push(DEFAULT_CHARTS_OHLCV_URL + '?t=' + Date.now());
+          for (let i = 0; i < targets.length; i++) {
+            try {
+              const res = await fetch(targets[i], { cache: 'no-store' });
+              if (!res.ok) continue;
+              const d = await res.json();
+              if (d && d.ohlcv && typeof d.ohlcv === 'object') {
+                chartsOhlcvData = d;
+                return d;
+              }
+            } catch (e) {}
+          }
+          return null;
+        })();
+        const out = await chartsOhlcvPromise;
+        if (!out) chartsOhlcvPromise = null;
+        return out;
+      }
+
+      function calcEMA(bars, period) {
+        const res = [];
+        if (!bars || bars.length < period) return res;
+        const k = 2 / (period + 1);
+        let sum = 0;
+        for (let i = 0; i < period; i++) sum += bars[i].close;
+        let ema = sum / period;
+        res.push({ time: bars[period - 1].time, value: Number(ema.toFixed(3)) });
+        for (let i = period; i < bars.length; i++) {
+          ema = bars[i].close * k + ema * (1 - k);
+          res.push({ time: bars[i].time, value: Number(ema.toFixed(3)) });
+        }
+        return res;
+      }
+
+      function calcSMA(bars, period) {
+        const res = [];
+        if (!bars || bars.length < period) return res;
+        let sum = 0;
+        for (let i = 0; i < bars.length; i++) {
+          sum += bars[i].close;
+          if (i >= period) sum -= bars[i - period].close;
+          if (i >= period - 1) res.push({ time: bars[i].time, value: Number((sum / period).toFixed(3)) });
+        }
+        return res;
+      }
+
+      function findStockChartMeta(sym) {
+        const S = String(sym || '').toUpperCase();
+        const cand = screenerData && Array.isArray(screenerData.candidates) ? screenerData.candidates.find(c => c.ticker === S) : null;
+        const sh = screenerData && Array.isArray(screenerData.shortCandidates) ? screenerData.shortCandidates.find(c => c.ticker === S) : null;
+        const vRec = validatorDb && validatorDb.stocks ? validatorDb.stocks[S] : null;
+        const dashUrl = getDashUrl();
+        const sep = dashUrl.includes('?') ? '&' : '?';
+
+        if (cand) {
+          const piv = Number(cand.pivotPrice || cand.price || 0);
+          const adrSl = Number(cand.adrStopLoss || cand.stopLoss || 0);
+          const structSl = Number(cand.stopLoss || 0);
+          const smartSl = (cand.stopDistPct > 8 && adrSl > 0) ? adrSl : structSl;
+          return {
+            sym: S,
+            name: cand.companyName || (vRec && vRec.nm) || '',
+            meta: 'RS ' + (cand.rsRating || '—') + ' • ' + (cand.matchCount || 1) + '/6 框架 • ' + (cand.patternName || 'Setup'),
+            side: 'LONG',
+            pivot: piv,
+            adrSl: adrSl,
+            structSl: structSl,
+            smartSl: smartSl,
+            dashHref: dashUrl + sep + 'side=LONG&ticker=' + encodeURIComponent(S) + '&entry=' + encodeURIComponent(piv) + '&stop=' + encodeURIComponent(smartSl) + '&setup=' + encodeURIComponent(cand.patternName || 'VCP Breakout')
+          };
+        }
+        if (sh) {
+          return {
+            sym: S,
+            name: (vRec && vRec.nm) || sh.sector || '',
+            meta: '沽空 ' + (sh.setupName || 'Short') + ' • Score ' + (sh.shortScore || '—') + ' • RS ' + (sh.rsRating || '—'),
+            side: 'SHORT',
+            pivot: Number(sh.shortEntry || 0),
+            adrSl: Number(sh.shortStop || 0),
+            structSl: Number(sh.supportTarget || 0),
+            smartSl: Number(sh.shortStop || 0),
+            dashHref: dashUrl + sep + 'side=SHORT&ticker=' + encodeURIComponent(S) + '&entry=' + encodeURIComponent(sh.shortEntry) + '&stop=' + encodeURIComponent(sh.shortStop) + '&setup=Short%20Breakdown'
+          };
+        }
+        if (vRec) {
+          const piv = Number(vRec.piv || vRec.p || 0);
+          const adrSl = Number(vRec.asl || vRec.sl || 0);
+          const structSl = Number(vRec.sl || 0);
+          const smartSl = (vRec.slp > 8 && adrSl > 0) ? adrSl : structSl;
+          return {
+            sym: S,
+            name: vRec.nm || '',
+            meta: 'RS ' + (vRec.rs || '—') + ' • ' + (vRec.mc || 0) + '/6 框架 • ' + (vRec.sec || ''),
+            side: 'LONG',
+            pivot: piv,
+            adrSl: adrSl,
+            structSl: structSl,
+            smartSl: smartSl,
+            dashHref: dashUrl + sep + 'side=LONG&ticker=' + encodeURIComponent(S) + '&entry=' + encodeURIComponent(piv) + '&stop=' + encodeURIComponent(smartSl) + '&setup=M.E.T.A.%20Pullback'
+          };
+        }
+        return {
+          sym: S,
+          name: S === 'SPY' ? 'SPDR S&P 500 ETF' : (S === 'QQQ' ? 'Invesco QQQ Trust (NDX)' : ''),
+          meta: (S === 'SPY' || S === 'QQQ') ? '大市基準指數 ETF' : '美股互動圖表',
+          side: 'BENCHMARK',
+          pivot: 0, adrSl: 0, structSl: 0, smartSl: 0,
+          dashHref: dashUrl + sep + 'side=LONG&ticker=' + encodeURIComponent(S)
+        };
+      }
+
+      function destroyQtsCharts() {
+        if (chartState.resizeObs) {
+          try { chartState.resizeObs.disconnect(); } catch (e) {}
+          chartState.resizeObs = null;
+        }
+        if (chartState.mainChart) {
+          try { chartState.mainChart.remove(); } catch (e) {}
+          chartState.mainChart = null;
+        }
+        if (chartState.rsChart) {
+          try { chartState.rsChart.remove(); } catch (e) {}
+          chartState.rsChart = null;
+        }
+        chartState.series = {};
+        chartState.priceLines = [];
+      }
+
+      function syncChartModeButtons() {
+        const bQ = document.getElementById('btn-chart-mode-qts');
+        const bT = document.getElementById('btn-chart-mode-tv');
+        const qWrap = document.getElementById('chart-qts-wrap');
+        const qCtrl = document.getElementById('chart-qts-controls');
+        const tWrap = document.getElementById('chart-tv-wrap');
+        const isQ = chartState.mode === 'QTS';
+        bQ.className = isQ ? 'px-2.5 py-1 rounded-lg bg-emerald-500 text-slate-950 font-extrabold cursor-pointer transition' : 'px-2.5 py-1 rounded-lg text-slate-300 hover:text-white font-bold cursor-pointer transition';
+        bT.className = !isQ ? 'px-2.5 py-1 rounded-lg bg-sky-500 text-slate-950 font-extrabold cursor-pointer transition' : 'px-2.5 py-1 rounded-lg text-slate-300 hover:text-white font-bold cursor-pointer transition';
+        qWrap.classList.toggle('hidden', !isQ);
+        qCtrl.classList.toggle('hidden', !isQ);
+        tWrap.classList.toggle('hidden', isQ);
+      }
+
+      function syncOverlayButtons() {
+        const styles = {
+          e10: ['bg-cyan-500/20 border-cyan-400/50 text-cyan-300', 'bg-slate-800/70 border-slate-700 text-slate-500'],
+          e21: ['bg-amber-500/20 border-amber-400/50 text-amber-300', 'bg-slate-800/70 border-slate-700 text-slate-500'],
+          s50: ['bg-sky-500/20 border-sky-400/50 text-sky-300', 'bg-slate-800/70 border-slate-700 text-slate-500'],
+          s200: ['bg-rose-500/20 border-rose-400/50 text-rose-300', 'bg-slate-800/70 border-slate-700 text-slate-500'],
+          levels: ['bg-emerald-500/20 border-emerald-400/50 text-emerald-300', 'bg-slate-800/70 border-slate-700 text-slate-500'],
+          rs: ['bg-violet-500/20 border-violet-400/50 text-violet-300', 'bg-slate-800/70 border-slate-700 text-slate-500']
+        };
+        document.querySelectorAll('.btn-chart-ov').forEach(btn => {
+          const k = btn.dataset.ov;
+          const on = !!chartState.overlays[k];
+          btn.className = 'btn-chart-ov px-2 py-0.5 rounded-md border font-bold cursor-pointer ' + (on ? styles[k][0] : styles[k][1]);
+        });
+      }
+
+      function applyQtsOverlayVisibility() {
+        const ov = chartState.overlays;
+        ['e10', 'e21', 's50', 's200'].forEach(k => {
+          if (chartState.series[k]) chartState.series[k].applyOptions({ visible: !!ov[k] });
+        });
+        if (chartState.series.candle) {
+          chartState.priceLines.forEach(pl => {
+            try { chartState.series.candle.removePriceLine(pl); } catch (e) {}
+          });
+          chartState.priceLines = [];
+          if (ov.levels && chartState.currentMeta) {
+            const m = chartState.currentMeta;
+            const LWC = window.LightweightCharts;
+            if (m.side === 'LONG') {
+              if (m.pivot > 0) chartState.priceLines.push(chartState.series.candle.createPriceLine({ price: m.pivot, color: '#34d399', lineWidth: 1.5, lineStyle: LWC.LineStyle.Dashed, axisLabelVisible: true, title: 'Pivot' }));
+              if (m.adrSl > 0) chartState.priceLines.push(chartState.series.candle.createPriceLine({ price: m.adrSl, color: '#f59e0b', lineWidth: 1.5, lineStyle: LWC.LineStyle.Dashed, axisLabelVisible: true, title: '1.8×ADR SL' }));
+              if (m.structSl > 0 && Math.abs(m.structSl - m.adrSl) > 0.01) chartState.priceLines.push(chartState.series.candle.createPriceLine({ price: m.structSl, color: '#fb7185', lineWidth: 1, lineStyle: LWC.LineStyle.Dotted, axisLabelVisible: true, title: 'Struct SL' }));
+            } else if (m.side === 'SHORT') {
+              if (m.pivot > 0) chartState.priceLines.push(chartState.series.candle.createPriceLine({ price: m.pivot, color: '#f43f5e', lineWidth: 1.5, lineStyle: LWC.LineStyle.Dashed, axisLabelVisible: true, title: 'Short Entry' }));
+              if (m.adrSl > 0) chartState.priceLines.push(chartState.series.candle.createPriceLine({ price: m.adrSl, color: '#f59e0b', lineWidth: 1.5, lineStyle: LWC.LineStyle.Dashed, axisLabelVisible: true, title: 'Short SL' }));
+              if (m.structSl > 0) chartState.priceLines.push(chartState.series.candle.createPriceLine({ price: m.structSl, color: '#34d399', lineWidth: 1, lineStyle: LWC.LineStyle.Dotted, axisLabelVisible: true, title: 'Target' }));
+            }
+          }
+        }
+        const rsWrap = document.getElementById('chart-rs-wrap');
+        if (rsWrap) rsWrap.classList.toggle('hidden', !ov.rs || chartState.sym === 'SPY');
+        syncOverlayButtons();
+      }
+
+      function renderTradingViewEmbed(sym) {
+        const iframe = document.getElementById('chart-tv-iframe');
+        const url = 'https://s.tradingview.com/widgetembed/?symbol=' + encodeURIComponent(sym) + '&interval=D&hidesidetoolbar=0&symboledit=1&saveimage=0&toolbarbg=0b101d&studies=%5B%22MASimple%40tv-basicstudies%22%5D&theme=dark&style=1&timezone=America%2FNew_York&withdateranges=1&locale=zh_TW';
+        if (iframe.dataset.loadedSym !== sym) {
+          iframe.src = url;
+          iframe.dataset.loadedSym = sym;
+        }
+      }
+
+      function renderQtsChart(sym, meta) {
+        destroyQtsCharts();
+        const LWC = window.LightweightCharts;
+        const mainEl = document.getElementById('chart-main-container');
+        const rsEl = document.getElementById('chart-rs-container');
+        const readoutEl = document.getElementById('chart-ohlc-readout');
+        const rsReadoutEl = document.getElementById('chart-rs-readout');
+        mainEl.innerHTML = '';
+        rsEl.innerHTML = '';
+
+        const rawBars = (chartsOhlcvData && chartsOhlcvData.ohlcv && chartsOhlcvData.ohlcv[sym]) || [];
+        const bars = rawBars.map(r => ({ time: r[0], open: Number(r[1]), high: Number(r[2]), low: Number(r[3]), close: Number(r[4]), volume: Number(r[5] || 0) }));
+        if (!bars.length || !LWC) return false;
+
+        const barMap = new Map(bars.map((b, idx) => [b.time, { bar: b, prevClose: idx > 0 ? bars[idx - 1].close : b.open }]));
+
+        const baseOpts = {
+          layout: { background: { color: '#060911' }, textColor: '#94a3b8', fontSize: 11 },
+          grid: { vertLines: { color: 'rgba(51,65,85,0.22)' }, horzLines: { color: 'rgba(51,65,85,0.22)' } },
+          crosshair: { mode: LWC.CrosshairMode.Normal },
+          rightPriceScale: { borderColor: 'rgba(51,65,85,0.6)' },
+          timeScale: { borderColor: 'rgba(51,65,85,0.6)', timeVisible: false }
+        };
+
+        const mainChart = LWC.createChart(mainEl, Object.assign({ width: mainEl.clientWidth || 900, height: mainEl.clientHeight || 400 }, baseOpts));
+        const candle = mainChart.addCandlestickSeries({
+          upColor: '#10b981', downColor: '#f43f5e', borderVisible: false, wickUpColor: '#10b981', wickDownColor: '#f43f5e'
+        });
+        candle.setData(bars.map(b => ({ time: b.time, open: b.open, high: b.high, low: b.low, close: b.close })));
+
+        const vol = mainChart.addHistogramSeries({
+          priceFormat: { type: 'volume' },
+          priceScaleId: ''
+        });
+        vol.priceScale().applyOptions({ scaleMargins: { top: 0.80, bottom: 0 } });
+        vol.setData(bars.map(b => ({
+          time: b.time,
+          value: b.volume,
+          color: b.close >= b.open ? 'rgba(16,185,129,0.35)' : 'rgba(244,63,94,0.35)'
+        })));
+
+        const sE10 = mainChart.addLineSeries({ color: '#22d3ee', lineWidth: 1.4, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
+        const sE21 = mainChart.addLineSeries({ color: '#fbbf24', lineWidth: 1.5, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
+        const sS50 = mainChart.addLineSeries({ color: '#38bdf8', lineWidth: 1.8, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
+        const sS200 = mainChart.addLineSeries({ color: '#fb7185', lineWidth: 2.0, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
+        sE10.setData(calcEMA(bars, 10));
+        sE21.setData(calcEMA(bars, 21));
+        sS50.setData(calcSMA(bars, 50));
+        sS200.setData(calcSMA(bars, 200));
+
+        chartState.mainChart = mainChart;
+        chartState.currentMeta = meta;
+        chartState.series = { candle, vol, e10: sE10, e21: sE21, s50: sS50, s200: sS200 };
+
+        // Format OHLCV readout helper
+        const fmtBar = (b, prevC) => {
+          const chg = prevC > 0 ? ((b.close / prevC) - 1) * 100 : 0;
+          const cCls = chg >= 0 ? 'text-emerald-400' : 'text-rose-400';
+          const vTxt = b.volume >= 1e6 ? (b.volume / 1e6).toFixed(2) + 'M' : (b.volume >= 1e3 ? (b.volume / 1e3).toFixed(0) + 'K' : String(b.volume));
+          readoutEl.innerHTML =
+            '<span class="text-slate-400">' + esc(b.time) + '</span> ' +
+            'O <span class="text-white">' + b.open.toFixed(2) + '</span> ' +
+            'H <span class="text-white">' + b.high.toFixed(2) + '</span> ' +
+            'L <span class="text-white">' + b.low.toFixed(2) + '</span> ' +
+            'C <span class="font-bold ' + cCls + '">' + b.close.toFixed(2) + ' (' + (chg >= 0 ? '+' : '') + chg.toFixed(2) + '%)</span> ' +
+            'Vol <span class="text-sky-300">' + vTxt + '</span>';
+        };
+        const lastIdx = bars.length - 1;
+        fmtBar(bars[lastIdx], lastIdx > 0 ? bars[lastIdx - 1].close : bars[lastIdx].open);
+
+        mainChart.subscribeCrosshairMove(param => {
+          if (!param || !param.time) {
+            fmtBar(bars[lastIdx], lastIdx > 0 ? bars[lastIdx - 1].close : bars[lastIdx].open);
+            return;
+          }
+          const hit = barMap.get(param.time);
+          if (hit) fmtBar(hit.bar, hit.prevClose);
+        });
+
+        // RS vs SPY Sub-Chart
+        const spyArr = (chartsOhlcvData && chartsOhlcvData.spy) || [];
+        if (sym !== 'SPY' && spyArr.length > 10) {
+          const spyMap = new Map(spyArr.map(r => [r[0], Number(r[1])]));
+          const rsPts = [];
+          let baseRatio = null;
+          bars.forEach(b => {
+            const sc = spyMap.get(b.time);
+            if (sc && sc > 0) {
+              const r = b.close / sc;
+              if (baseRatio === null) baseRatio = r;
+              rsPts.push({ time: b.time, close: Number(((r / baseRatio) * 100).toFixed(2)) });
+            }
+          });
+          if (rsPts.length > 5) {
+            const rsChart = LWC.createChart(rsEl, Object.assign({ width: rsEl.clientWidth || 900, height: rsEl.clientHeight || 120 }, baseOpts));
+            const rsLine = rsChart.addLineSeries({ color: '#a78bfa', lineWidth: 2, priceLineVisible: false });
+            const rsMa = rsChart.addLineSeries({ color: '#38bdf8', lineWidth: 1.2, lineStyle: LWC.LineStyle.Dashed, priceLineVisible: false, lastValueVisible: false });
+            rsLine.setData(rsPts.map(p => ({ time: p.time, value: p.close })));
+            rsMa.setData(calcSMA(rsPts, 20));
+            const latestRs = rsPts[rsPts.length - 1].close;
+            if (rsReadoutEl) rsReadoutEl.textContent = '1Y 相對指數：' + latestRs.toFixed(1) + ' (' + (latestRs >= 100 ? '+' : '') + (latestRs - 100).toFixed(1) + '% vs SPY)';
+            chartState.rsChart = rsChart;
+
+            // Sync time scale bidirectionally with re-entrancy guard
+            let syncing = false;
+            mainChart.timeScale().subscribeVisibleLogicalRangeChange(range => {
+              if (syncing || !range) return;
+              syncing = true;
+              try { rsChart.timeScale().setVisibleLogicalRange(range); } catch (e) {}
+              syncing = false;
+            });
+            rsChart.timeScale().subscribeVisibleLogicalRangeChange(range => {
+              if (syncing || !range) return;
+              syncing = true;
+              try { mainChart.timeScale().setVisibleLogicalRange(range); } catch (e) {}
+              syncing = false;
+            });
+            rsChart.timeScale().fitContent();
+          }
+        } else if (rsReadoutEl) {
+          rsReadoutEl.textContent = '';
+        }
+
+        mainChart.timeScale().fitContent();
+        applyQtsOverlayVisibility();
+
+        if (window.ResizeObserver) {
+          chartState.resizeObs = new ResizeObserver(() => {
+            if (chartState.mainChart && mainEl.clientWidth > 0) {
+              chartState.mainChart.applyOptions({ width: mainEl.clientWidth, height: mainEl.clientHeight || 400 });
+            }
+            if (chartState.rsChart && rsEl.clientWidth > 0) {
+              chartState.rsChart.applyOptions({ width: rsEl.clientWidth, height: rsEl.clientHeight || 120 });
+            }
+          });
+          chartState.resizeObs.observe(mainEl);
+        }
+        return true;
+      }
+
+      async function openInteractiveChart(rawSym, preferredMode) {
+        const sym = String(rawSym || '').trim().toUpperCase();
+        if (!sym) return;
+        const modal = document.getElementById('chart-modal');
+        const noticeEl = document.getElementById('chart-modal-notice');
+        const meta = findStockChartMeta(sym);
+        chartState.sym = sym;
+
+        document.getElementById('chart-modal-sym').textContent = sym;
+        document.getElementById('chart-modal-name').textContent = meta.name || '';
+        document.getElementById('chart-modal-meta').textContent = meta.meta || '';
+        document.getElementById('chart-btn-dashboard').href = meta.dashHref;
+        document.getElementById('chart-btn-tv-ext').href = 'https://www.tradingview.com/chart/?symbol=' + encodeURIComponent(sym);
+
+        const footerLevels = document.getElementById('chart-footer-levels');
+        if (meta.side === 'LONG' && meta.pivot > 0) {
+          footerLevels.innerHTML =
+            '<span class="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/35 text-emerald-300">Pivot $' + meta.pivot.toFixed(2) + '</span>' +
+            (meta.adrSl > 0 ? '<span class="px-2 py-0.5 rounded bg-amber-500/15 border border-amber-500/35 text-amber-300">1.8×ADR SL $' + meta.adrSl.toFixed(2) + '</span>' : '') +
+            (meta.structSl > 0 ? '<span class="px-2 py-0.5 rounded bg-rose-500/15 border border-rose-500/35 text-rose-300">Struct SL $' + meta.structSl.toFixed(2) + '</span>' : '');
+        } else if (meta.side === 'SHORT' && meta.pivot > 0) {
+          footerLevels.innerHTML =
+            '<span class="px-2 py-0.5 rounded bg-rose-500/15 border border-rose-500/35 text-rose-300">Short Entry $' + meta.pivot.toFixed(2) + '</span>' +
+            '<span class="px-2 py-0.5 rounded bg-amber-500/15 border border-amber-500/35 text-amber-300">Short SL $' + meta.adrSl.toFixed(2) + '</span>' +
+            '<span class="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/35 text-emerald-300">Target $' + meta.structSl.toFixed(2) + '</span>';
+        } else {
+          footerLevels.innerHTML = '<span class="text-slate-400">可滑鼠滾輪縮放、拖曳平移，或切換 TradingView 原生圖表使用畫線工具</span>';
+        }
+
+        modal.classList.remove('hidden');
+        document.getElementById('chart-ohlc-readout').textContent = '載入 OHLCV 數據中...';
+        await loadChartsOhlcv();
+
+        const hasOhlcv = !!(chartsOhlcvData && chartsOhlcvData.ohlcv && chartsOhlcvData.ohlcv[sym] && chartsOhlcvData.ohlcv[sym].length > 5 && window.LightweightCharts);
+        const wantTv = preferredMode === 'TV' || !hasOhlcv;
+        chartState.mode = wantTv ? 'TV' : 'QTS';
+        syncChartModeButtons();
+
+        if (!hasOhlcv) {
+          noticeEl.textContent = 'ℹ️ ' + sym + ' 未收錄於本地 QTS OHLCV 庫（收錄全數候選股、大市基準及觀察清單），已自動切換 TradingView 原生互動圖表（絕不造假數據）。';
+          noticeEl.classList.remove('hidden');
+          destroyQtsCharts();
+          renderTradingViewEmbed(sym);
+        } else if (wantTv) {
+          noticeEl.classList.add('hidden');
+          renderTradingViewEmbed(sym);
+        } else {
+          noticeEl.classList.add('hidden');
+          requestAnimationFrame(() => renderQtsChart(sym, meta));
+        }
+      }
+
+      function closeInteractiveChart() {
+        document.getElementById('chart-modal').classList.add('hidden');
+        destroyQtsCharts();
       }
 
       async function fetchFromCloud(silent) {
@@ -1579,6 +2062,12 @@
         document.getElementById('btn-toggle-etf-matrix').addEventListener('click', () => document.getElementById('etf-matrix-drawer').classList.toggle('hidden'));
 
         document.body.addEventListener('click', (e) => {
+          const chartBtn = e.target.closest('.btn-open-chart');
+          if (chartBtn) {
+            e.stopPropagation();
+            openInteractiveChart(chartBtn.dataset.chartSym);
+            return;
+          }
           const etfBtn = e.target.closest('.etf-capsule-btn');
           if (etfBtn && screenerData) {
             const sym = etfBtn.dataset.etf;
@@ -1589,6 +2078,45 @@
               renderAll();
             }
           }
+        });
+
+        // Plan C Chart Modal Controls
+        document.getElementById('btn-close-chart-modal').addEventListener('click', closeInteractiveChart);
+        document.getElementById('chart-modal').addEventListener('click', (e) => {
+          if (e.target.id === 'chart-modal') closeInteractiveChart();
+        });
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && !document.getElementById('chart-modal').classList.contains('hidden')) {
+            closeInteractiveChart();
+          }
+        });
+        document.getElementById('btn-chart-mode-qts').addEventListener('click', () => {
+          if (!chartState.sym) return;
+          const hasOhlcv = !!(chartsOhlcvData && chartsOhlcvData.ohlcv && chartsOhlcvData.ohlcv[chartState.sym] && chartsOhlcvData.ohlcv[chartState.sym].length > 5 && window.LightweightCharts);
+          if (!hasOhlcv) {
+            showToast(chartState.sym + ' 未收錄於 QTS OHLCV 庫，請使用 TradingView 原生圖表');
+            return;
+          }
+          chartState.mode = 'QTS';
+          syncChartModeButtons();
+          requestAnimationFrame(() => renderQtsChart(chartState.sym, findStockChartMeta(chartState.sym)));
+        });
+        document.getElementById('btn-chart-mode-tv').addEventListener('click', () => {
+          if (!chartState.sym) return;
+          chartState.mode = 'TV';
+          syncChartModeButtons();
+          renderTradingViewEmbed(chartState.sym);
+        });
+        document.querySelectorAll('.btn-chart-ov').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const k = btn.dataset.ov;
+            chartState.overlays[k] = !chartState.overlays[k];
+            applyQtsOverlayVisibility();
+          });
+        });
+        document.getElementById('btn-chart-fit').addEventListener('click', () => {
+          if (chartState.mainChart) chartState.mainChart.timeScale().fitContent();
+          if (chartState.rsChart) chartState.rsChart.timeScale().fitContent();
         });
         document.getElementById('btn-clear-etf-filter').addEventListener('click', () => { activeEtfFilter = null; renderAll(); });
         document.getElementById('btn-fetch-cloud').addEventListener('click', () => { fetchFromCloud(false); loadValidatorDb(); });

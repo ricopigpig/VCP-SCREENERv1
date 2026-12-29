@@ -30,12 +30,12 @@ jobs:
       - name: Execute VCP Screener
         run: python -u vcp_screener.py
 
-      - name: Commit and push updated vcp_signals.json, prices_eod.json and stock_validator_db.json
+      - name: Commit and push updated JSON feeds
         run: |
-          ls -la vcp_signals.json prices_eod.json stock_validator_db.json
+          ls -la vcp_signals.json prices_eod.json stock_validator_db.json charts_ohlcv.json
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f vcp_signals.json prices_eod.json stock_validator_db.json
+          git add -f vcp_signals.json prices_eod.json stock_validator_db.json charts_ohlcv.json
           if git diff --staged --quiet; then
             echo "No changes to signals or prices"
             exit 0

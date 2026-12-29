@@ -2636,6 +2636,52 @@ def run_screener():
     with open("stock_validator_db.json", "w", encoding="utf-8") as vf:
         json.dump(val_out, vf, separators=(",", ":"), ensure_ascii=False)
 
+    # ==================== EXPORT COMPACT INTERACTIVE CHART OHLCV (charts_ohlcv.json) ====================
+    try:
+        chart_syms = sorted(list(set(
+            ["SPY", "QQQ", "PANW", "ANET", "CRWD", "GOOG", "TQQQ", "IBM", "AVGO", "AMZN", "NVDA", "META", "AAPL", "MSFT"]
+            + [c["ticker"] for c in enriched]
+            + [s["ticker"] for s in short_candidates]
+        )))
+        ch_df = yf.download(chart_syms, period="1y", interval="1d", group_by="ticker", progress=False, auto_adjust=True, threads=True)
+        ohlcv_out = {}
+        spy_close_pairs = []
+        for csym in chart_syms:
+            try:
+                sub = extract_ticker_df(ch_df, csym, len(chart_syms) == 1)
+                if sub is None or sub.empty:
+                    continue
+                sub = sub[["Open", "High", "Low", "Close", "Volume"]].dropna(subset=["Close"]).tail(260)
+                if len(sub) < 20:
+                    continue
+                bars = []
+                for idx_dt, row in sub.iterrows():
+                    d_str = pd.to_datetime(idx_dt).strftime("%Y-%m-%d")
+                    o_v = safe_float(row["Open"], row["Close"])
+                    h_v = safe_float(row["High"], row["Close"])
+                    l_v = safe_float(row["Low"], row["Close"])
+                    c_v = safe_float(row["Close"])
+                    v_v = int(safe_float(row["Volume"], 0))
+                    if c_v is not None and c_v > 0:
+                        bars.append([d_str, round(o_v, 2), round(h_v, 2), round(l_v, 2), round(c_v, 2), v_v])
+                if bars:
+                    ohlcv_out[csym] = bars
+                    if csym == "SPY":
+                        spy_close_pairs = [[b[0], b[4]] for b in bars]
+            except Exception:
+                continue
+        charts_payload = {
+            "updatedAt": output["updatedAt"],
+            "count": len(ohlcv_out),
+            "spy": spy_close_pairs,
+            "ohlcv": ohlcv_out,
+        }
+        with open("charts_ohlcv.json", "w", encoding="utf-8") as cf:
+            json.dump(charts_payload, cf, separators=(",", ":"))
+        print(f"[CHARTS] 已匯出 {len(ohlcv_out)} 隻互動 K 線數據至 charts_ohlcv.json")
+    except Exception as ce:
+        print(f"[WARN] charts_ohlcv.json 匯出略過: {ce}")
+
     print(f"完成！已輸出 {len(enriched)} 隻做多候選股 + {len(short_candidates)} 隻熊市沽空候選股，並更新 {len(latest_prices)} 隻收市價及 {len(val_stocks)} 隻單股體檢數據庫")
 
 
