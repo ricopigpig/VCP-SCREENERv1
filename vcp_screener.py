@@ -3032,6 +3032,92 @@ def run_screener():
     except Exception as ce:
         print(f"[WARN] charts_ohlcv.json 匯出略過: {ce}")
 
+    # ==================== EXPORT 3-MINUTE STOCK BRIEFS & REAL CATALYSTS (stock_briefs.json) ====================
+    try:
+        brief_syms = sorted(list(set(
+            ["PANW", "ANET", "CRWD", "GOOG", "TQQQ", "IBM", "AVGO", "AMZN", "NVDA", "META", "AAPL", "MSFT", "TSLA", "PLTR", "QLYS", "FTNT", "AMD", "TXN", "MPWR"]
+            + [c["ticker"] for c in enriched]
+            + [s["ticker"] for s in short_candidates]
+        )))
+
+        def _fetch_one_brief(bsym):
+            try:
+                tk = yf.Ticker(bsym)
+                info = tk.info or {}
+                summary_raw = str(info.get("longBusinessSummary") or "").strip()
+                # Keep crisp 2-3 sentence business overview (~420 chars max)
+                if len(summary_raw) > 420:
+                    cut = summary_raw[:420]
+                    dot = cut.rfind(".")
+                    summary_raw = (cut[:dot + 1] if dot > 180 else cut + "...").strip()
+                gm = info.get("grossMargins")
+                om = info.get("operatingMargins")
+                roe = info.get("returnOnEquity")
+                rev_g = info.get("revenueGrowth")
+                eps_g = info.get("earningsQuarterlyGrowth")
+                tgt = info.get("targetMeanPrice")
+                cur_p = info.get("currentPrice") or info.get("regularMarketPrice")
+                upside = round(((float(tgt) / float(cur_p)) - 1.0) * 100.0, 1) if (tgt and cur_p and float(cur_p) > 0) else None
+                rec = str(info.get("recommendationKey") or "").replace("_", " ").upper() or None
+                mcap = info.get("marketCap")
+
+                news_items = []
+                raw_news = tk.news or []
+                for it in raw_news[:6]:
+                    c_obj = it.get("content") if isinstance(it, dict) and isinstance(it.get("content"), dict) else None
+                    if c_obj:
+                        title = str(c_obj.get("title") or "").strip()
+                        pub = str((c_obj.get("provider") or {}).get("displayName") or "").strip()
+                        pdate = str(c_obj.get("pubDate") or "")[:10]
+                        url_obj = c_obj.get("canonicalUrl") or c_obj.get("clickThroughUrl") or {}
+                        link = str(url_obj.get("url") or "").strip()
+                    else:
+                        title = str(it.get("title") or "").strip()
+                        pub = str(it.get("publisher") or "").strip()
+                        ts = it.get("providerPublishTime")
+                        pdate = datetime.fromtimestamp(ts, timezone.utc).strftime("%Y-%m-%d") if ts else ""
+                        link = str(it.get("link") or "").strip()
+                    if title:
+                        news_items.append({"t": title, "p": pub, "d": pdate, "u": link})
+                    if len(news_items) >= 5:
+                        break
+
+                return bsym, {
+                    "name": info.get("shortName") or info.get("longName") or bsym,
+                    "industry": info.get("industry") or "",
+                    "sector": info.get("sector") or "",
+                    "mcapB": round(float(mcap) / 1e9, 2) if mcap else None,
+                    "summary": summary_raw,
+                    "gmPct": round(float(gm) * 100.0, 1) if gm is not None else None,
+                    "omPct": round(float(om) * 100.0, 1) if om is not None else None,
+                    "roePct": round(float(roe) * 100.0, 1) if roe is not None else None,
+                    "revGrowthPct": round(float(rev_g) * 100.0, 1) if rev_g is not None else None,
+                    "epsGrowthPct": round(float(eps_g) * 100.0, 1) if eps_g is not None else None,
+                    "targetMean": round(float(tgt), 2) if tgt else None,
+                    "upsidePct": upside,
+                    "analystRec": rec,
+                    "news": news_items,
+                }
+            except Exception:
+                return bsym, None
+
+        briefs_map = {}
+        with ThreadPoolExecutor(max_workers=8) as ex:
+            for bsym, bdata in ex.map(_fetch_one_brief, brief_syms):
+                if bdata and (bdata.get("summary") or bdata.get("news")):
+                    briefs_map[bsym] = bdata
+
+        briefs_payload = {
+            "updatedAt": output["updatedAt"],
+            "count": len(briefs_map),
+            "briefs": briefs_map,
+        }
+        with open("stock_briefs.json", "w", encoding="utf-8") as bf:
+            json.dump(briefs_payload, bf, separators=(",", ":"), ensure_ascii=False)
+        print(f"[BRIEFS] 已匯出 {len(briefs_map)} 隻 3 分鐘核心優勢與真實新聞催化劑至 stock_briefs.json")
+    except Exception as be:
+        print(f"[WARN] stock_briefs.json 匯出略過: {be}")
+
     print(f"完成！已輸出 {len(enriched)} 隻做多候選股 + {len(short_candidates)} 隻熊市沽空候選股，並更新 {len(latest_prices)} 隻收市價及 {len(val_stocks)} 隻單股體檢數據庫")
 
 
