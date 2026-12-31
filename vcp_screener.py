@@ -1559,7 +1559,114 @@ def analyze_canonical_base_pattern(
     elif tight_7d_pct > 0:
         wave_text = f"近7日波幅 {tight_7d_pct}%"
 
-    # 4. 3-Stage Pattern Maturity & Early-Forming Preparation Radar
+    # 4. 3-Point Trendline Breakdown / Breakout Detector & Explicit VPA (價升量漲 / 價跌量縮 / 價跌量增)
+    prev_c = float(closes[-2]) if n >= 2 else cur_close
+    up_5_vols = [float(vols[k]) for k in range(max(1, n - 5), n) if closes[k] > closes[k - 1]]
+    dn_5_vols = [float(vols[k]) for k in range(max(1, n - 5), n) if closes[k] < closes[k - 1]]
+    avg_up5 = (sum(up_5_vols) / len(up_5_vols)) if up_5_vols else 0.0
+    avg_dn5 = (sum(dn_5_vols) / len(dn_5_vols)) if dn_5_vols else 0.0
+    ret_5d = (cur_close / float(closes[-6]) - 1.0) if n >= 6 and closes[-6] > 0 else 0.0
+
+    if (cur_close > prev_c and vol_today_x >= 1.25 and closing_range >= 0.55) or (ret_5d > 0.015 and avg_up5 > 0 and avg_dn5 > 0 and avg_up5 >= avg_dn5 * 1.30 and cur_close >= prev_c * 0.995):
+        vpa_action = "PRICE_UP_VOL_UP"
+        vpa_action_label = "📈 價升量漲"
+    elif cur_close < prev_c and vol_today_x >= 1.25 and closing_range <= 0.45:
+        vpa_action = "PRICE_DOWN_VOL_UP"
+        vpa_action_label = "⚠️ 價跌量增"
+    elif cur_close <= prev_c * 1.002 and (vol_today_x <= 0.78 or vol_3d_x <= 0.75):
+        vpa_action = "PRICE_DOWN_VOL_DOWN"
+        vpa_action_label = "📉 價跌量縮"
+    else:
+        vpa_action = "NEUTRAL"
+        vpa_action_label = ""
+
+    # Strict 3-Point Trendline Breakdown (Ascending Support) or Breakout (Descending Resistance)
+    tl_signal = None
+    tl_win = min(75, n)
+    if tl_win >= 25:
+        th = highs[-tl_win:]
+        tl = lows[-tl_win:]
+        tc = closes[-tl_win:]
+        sw_lows = []
+        sw_highs = []
+        for i in range(2, tl_win - 2):
+            if tl[i] <= tl[i - 1] and tl[i] <= tl[i - 2] and tl[i] <= tl[i + 1] and tl[i] <= tl[i + 2]:
+                sw_lows.append((i, float(tl[i])))
+            if th[i] >= th[i - 1] and th[i] >= th[i - 2] and th[i] >= th[i + 1] and th[i] >= th[i + 2]:
+                sw_highs.append((i, float(th[i])))
+
+        # Check 3-Point Ascending Support Trendline BREAKDOWN (Bearish)
+        best_bd = None
+        for a_idx in range(len(sw_lows)):
+            i1, y1 = sw_lows[a_idx]
+            for b_idx in range(a_idx + 1, len(sw_lows)):
+                i2, y2 = sw_lows[b_idx]
+                if i2 - i1 < 10 or y2 <= y1 * 1.015:
+                    continue
+                slope = (y2 - y1) / float(i2 - i1)
+                touches = []
+                for idx_s, val_s in sw_lows:
+                    if idx_s < i1 - 2 or idx_s > tl_win - 3:
+                        continue
+                    pred = y1 + slope * (idx_s - i1)
+                    if pred > 0 and abs(val_s - pred) / pred <= 0.015:
+                        if not touches or (idx_s - touches[-1][0]) >= 5:
+                            touches.append((idx_s, val_s))
+                if len(touches) >= 3:
+                    # Verify no prior close broke > 2% below trendline before last 3 bars
+                    prior_ok = True
+                    for k in range(i1, tl_win - 3):
+                        pred_k = y1 + slope * (k - i1)
+                        if tc[k] < pred_k * 0.978:
+                            prior_ok = False
+                            break
+                    line_now = y1 + slope * ((tl_win - 1) - i1)
+                    if prior_ok and tc[-1] < line_now * 0.992 and tc[-1] > line_now * 0.88:
+                        if best_bd is None or len(touches) > best_bd["touchesCount"]:
+                            best_bd = {
+                                "type": "TL_BREAKDOWN",
+                                "label": f"📉 {len(touches)}點上升趨勢線跌穿",
+                                "touchesCount": len(touches),
+                                "lineNow": round(line_now, 2),
+                                "slopePctPerBar": round((slope / y1) * 100.0, 3),
+                            }
+        # Check 3-Point Descending Resistance Trendline BREAKOUT (Bullish)
+        best_bo = None
+        for a_idx in range(len(sw_highs)):
+            i1, y1 = sw_highs[a_idx]
+            for b_idx in range(a_idx + 1, len(sw_highs)):
+                i2, y2 = sw_highs[b_idx]
+                if i2 - i1 < 10 or y2 >= y1 * 0.985:
+                    continue
+                slope = (y2 - y1) / float(i2 - i1)
+                touches = []
+                for idx_s, val_s in sw_highs:
+                    if idx_s < i1 - 2 or idx_s > tl_win - 3:
+                        continue
+                    pred = y1 + slope * (idx_s - i1)
+                    if pred > 0 and abs(val_s - pred) / pred <= 0.015:
+                        if not touches or (idx_s - touches[-1][0]) >= 5:
+                            touches.append((idx_s, val_s))
+                if len(touches) >= 3:
+                    prior_ok = True
+                    for k in range(i1, tl_win - 3):
+                        pred_k = y1 + slope * (k - i1)
+                        if tc[k] > pred_k * 1.022:
+                            prior_ok = False
+                            break
+                    line_now = y1 + slope * ((tl_win - 1) - i1)
+                    if prior_ok and tc[-1] > line_now * 1.004 and tc[-1] < line_now * 1.12 and closing_range >= 0.50:
+                        if best_bo is None or len(touches) > best_bo["touchesCount"]:
+                            best_bo = {
+                                "type": "TL_BREAKOUT",
+                                "label": f"📈 {len(touches)}點下降趨勢線突破",
+                                "touchesCount": len(touches),
+                                "lineNow": round(line_now, 2),
+                                "slopePctPerBar": round((slope / y1) * 100.0, 3),
+                            }
+        tl_signal = best_bo or best_bd
+
+    # 5. 3-Stage Pattern Maturity & Early-Forming Preparation Radar
     dist_base_hi = round(((cur_close / base_high) - 1.0) * 100.0, 1) if base_high > 0 else 0.0
     if cur_close > struct_pivot * 1.05:
         pattern_stage = "EXTENDED"
@@ -1603,6 +1710,9 @@ def analyze_canonical_base_pattern(
         "tightPocketPct": tight_7d_pct,
         "volumeState": volume_state,
         "volumeStateLabel": volume_state_label,
+        "vpaAction": vpa_action,
+        "vpaActionLabel": vpa_action_label,
+        "trendlineSignal": tl_signal,
         "vol3dRatio": vol_3d_x,
         "isCwh": is_cwh,
         "isWBase": is_w_base,
@@ -2165,6 +2275,9 @@ def evaluate_stock_and_collect_breadth(df, sym, sp500_set, ndx100_set, spy_ret_3
         "tightPocketPct": pat_info["tightPocketPct"],
         "volumeState": pat_info["volumeState"],
         "volumeStateLabel": pat_info["volumeStateLabel"],
+        "vpaAction": pat_info["vpaAction"],
+        "vpaActionLabel": pat_info["vpaActionLabel"],
+        "trendlineSignal": pat_info["trendlineSignal"],
         "vol3dRatio": pat_info["vol3dRatio"],
         "stopLoss": stop_loss,
         "stopDistPct": stop_dist_pct,
@@ -3132,21 +3245,51 @@ def run_screener():
 
         def _fetch_fred_1y(series_id):
             out_s = {}
-            try:
-                url = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series_id}"
-                r = requests.get(url, timeout=15, headers={"User-Agent": "Mozilla/5.0"})
-                if r.status_code == 200:
-                    lines = r.text.strip().splitlines()[1:]
-                    for ln in lines[-320:]:
-                        parts = ln.split(",")
-                        if len(parts) == 2 and parts[1] not in ("", "."):
-                            out_s[parts[0].strip()] = round(float(parts[1]), 2)
-            except Exception:
-                pass
+            for _attempt in range(2):
+                try:
+                    url = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series_id}"
+                    r = requests.get(url, timeout=25, headers={"User-Agent": "Mozilla/5.0"})
+                    if r.status_code == 200:
+                        lines = r.text.strip().splitlines()[1:]
+                        for ln in lines[-350:]:
+                            parts = ln.split(",")
+                            if len(parts) == 2 and parts[1] not in ("", "."):
+                                out_s[parts[0].strip()] = round(float(parts[1]), 2)
+                        if out_s:
+                            return out_s
+                except Exception:
+                    continue
             return out_s
 
         hy_map = _fetch_fred_1y("BAMLH0A0HYM2")
         ccc_map = _fetch_fred_1y("BAMLH0A3HYC")
+
+        # Resilient fallback: merge already-fetched macro indicators & previous macro_history_1y.json so FRED timeouts NEVER wipe HY/CCC OAS!
+        try:
+            if os.path.exists("macro_history_1y.json"):
+                with open("macro_history_1y.json", "r", encoding="utf-8") as prev_mf:
+                    prev_rows = json.load(prev_mf).get("rows", [])
+                for pr in prev_rows:
+                    pd_dt = pr.get("d")
+                    if pd_dt:
+                        if pr.get("hyOas") is not None and pd_dt not in hy_map:
+                            hy_map[pd_dt] = round(float(pr["hyOas"]), 2)
+                        if pr.get("cccOas") is not None and pd_dt not in ccc_map:
+                            ccc_map[pd_dt] = round(float(pr["cccOas"]), 2)
+        except Exception:
+            pass
+        try:
+            m_inds = (output.get("macro") or {}).get("indicators") or {}
+            hy_ind = m_inds.get("hyOas") or {}
+            for d_i, v_i in zip(hy_ind.get("dates") or [], hy_ind.get("values") or []):
+                if v_i is not None and str(d_i) not in hy_map:
+                    hy_map[str(d_i)] = round(float(v_i), 2)
+            ccc_ind = m_inds.get("creditGrades") or {}
+            for d_i, v_i in zip(ccc_ind.get("dates") or [], ccc_ind.get("values") or []):
+                if v_i is not None and str(d_i) not in ccc_map:
+                    ccc_map[str(d_i)] = round(float(v_i), 2)
+        except Exception:
+            pass
 
         spy_s = m_close.get("SPY")
         if spy_s is not None and len(spy_s) >= 60:
@@ -3154,7 +3297,10 @@ def run_screener():
             spy_sma200 = spy_s.rolling(200).mean()
             dates_1y = list(spy_s.index[-255:])
             rows_1y = []
-            last_hy, last_ccc = None, None
+            prior_hy = [v for k, v in sorted(hy_map.items()) if k <= dates_1y[0]]
+            prior_ccc = [v for k, v in sorted(ccc_map.items()) if k <= dates_1y[0]]
+            last_hy = prior_hy[-1] if prior_hy else None
+            last_ccc = prior_ccc[-1] if prior_ccc else None
             for dt in dates_1y:
                 if dt in hy_map:
                     last_hy = hy_map[dt]

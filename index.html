@@ -469,11 +469,15 @@
             <button id="btn-view-table" type="button" class="px-2.5 py-1 rounded-lg bg-slate-700 text-white font-extrabold cursor-pointer transition">📋 列表</button>
             <button id="btn-view-grid" type="button" class="px-2.5 py-1 rounded-lg text-indigo-300 hover:text-white font-extrabold cursor-pointer transition" title="像 Finviz 一樣一頁顯示數十張 K 線縮圖，1 分鐘視覺快掃形態！">🖼️ 圖表牆 (快掃)</button>
           </div>
-          <select id="f-volstate" title="按 TraderLion / IBD 成交量狀態快速篩選" class="px-2 py-1 rounded-lg bg-slate-950 border border-slate-700 text-amber-200 font-bold text-[10px] focus:border-amber-400 focus:outline-none">
-            <option value="ALL" selected>📊 量價狀態：全部</option>
+          <select id="f-volstate" title="按量價配合與 3 點趨勢線快速篩選" class="px-2 py-1 rounded-lg bg-slate-950 border border-slate-700 text-amber-200 font-bold text-[10px] focus:border-amber-400 focus:outline-none">
+            <option value="ALL" selected>📊 量價/趨勢線：全部</option>
+            <option value="PRICE_UP_VOL_UP">📈 僅價升量漲 (強勢吸籌)</option>
+            <option value="PRICE_DOWN_VOL_DOWN">📉 僅價跌量縮 (健康回調)</option>
             <option value="COILED_VDU">🟠 僅縮量蓄勢 (VDU 準備爆)</option>
             <option value="BREAKOUT_CONFIRMED">🟢 僅放量真突破 (≥1.4x)</option>
             <option value="POCKET_PIVOT">🔵 僅機構點火 (PPV)</option>
+            <option value="TL_BREAKOUT">📈 3點下降趨勢線突破 (多)</option>
+            <option value="TL_BREAKDOWN">📉 3點上升趨勢線跌穿 (空/警)</option>
             <option value="HIDE_LOW_VOL">🛡️ 排除無量假破風險</option>
           </select>
           <select id="f-stage" title="按形態成熟度篩選（找出已成形待爆或早期形成中潛力股）" class="px-2 py-1 rounded-lg bg-slate-950 border border-slate-700 text-emerald-200 font-bold text-[10px] focus:border-emerald-400 focus:outline-none">
@@ -556,9 +560,13 @@
             <div>
               <div class="flex flex-wrap items-center gap-2">
                 <h3 class="text-sm font-extrabold text-white">🔍 單股深度體檢 (Single-Stock Validator)</h3>
+                <div class="inline-flex rounded-xl bg-slate-900 border border-slate-700 p-0.5 text-[11px]">
+                  <button id="btn-val-side-long" type="button" class="px-2.5 py-0.5 rounded-lg bg-emerald-500 text-slate-950 font-extrabold cursor-pointer transition">📈 做多體檢</button>
+                  <button id="btn-val-side-short" type="button" class="px-2.5 py-0.5 rounded-lg text-rose-300 hover:text-white font-extrabold cursor-pointer transition">📉 沽空體檢</button>
+                </div>
                 <span id="val-db-status" class="px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30 text-[10px] font-bold">載入體檢庫中...</span>
               </div>
-              <p class="text-[11px] text-slate-400 mt-0.5">輸入任何美股代號，即時按 6 大框架 + Pass 2 冠軍標準判斷可唔可行。</p>
+              <p class="text-[11px] text-slate-400 mt-0.5">輸入任何美股代號，支援 <strong>做多 (6 大框架)</strong> 與 <strong>沽空 (5 大空頭條件 + 3點趨勢線破位)</strong> 雙向深度體檢。</p>
             </div>
             <div class="flex items-center gap-2">
               <input id="val-ticker-input" type="text" placeholder="輸入代號，如 PANW / GOOG / NVDA..."
@@ -707,6 +715,8 @@
       let chartsOhlcvData = null;
       let chartsOhlcvPromise = null;
       let activeTab = 'MACRO'; // MACRO | SECTOR | SCREENER | VALIDATOR
+      let validatorSide = 'LONG'; // LONG | SHORT
+      let lastValidatedSym = '';
       let activeViewMode = localStorage.getItem(VIEW_STORAGE_KEY) || 'GRID'; // Default to Finviz Chart Grid Wall!
       let strongSectorsOnly = false;
       let trueLeadersOnly = false;
@@ -1347,9 +1357,13 @@
           if (secFilter !== 'ALL' && normSec !== secFilter) return false;
           if (activeEtfFilter && activeEtfFilter.sectors && activeEtfFilter.sectors.length > 0 && !activeEtfFilter.sectors.includes(normSec)) return false;
           if (patFilter !== 'ALL' && !(item.patternName || '').includes(patFilter)) return false;
+          if (volStateFilter === 'PRICE_UP_VOL_UP' && item.vpaAction !== 'PRICE_UP_VOL_UP') return false;
+          if (volStateFilter === 'PRICE_DOWN_VOL_DOWN' && item.vpaAction !== 'PRICE_DOWN_VOL_DOWN') return false;
           if (volStateFilter === 'COILED_VDU' && item.volumeState !== 'COILED_VDU') return false;
           if (volStateFilter === 'BREAKOUT_CONFIRMED' && item.volumeState !== 'BREAKOUT_CONFIRMED') return false;
           if (volStateFilter === 'POCKET_PIVOT' && item.volumeState !== 'POCKET_PIVOT' && !item.isPocketPivot) return false;
+          if (volStateFilter === 'TL_BREAKOUT' && !(item.trendlineSignal && item.trendlineSignal.type === 'TL_BREAKOUT')) return false;
+          if (volStateFilter === 'TL_BREAKDOWN' && !(item.trendlineSignal && item.trendlineSignal.type === 'TL_BREAKDOWN')) return false;
           if (volStateFilter === 'HIDE_LOW_VOL' && item.volumeState === 'LOW_VOL_BREAKOUT') return false;
           if (stageFilter !== 'ALL' && item.patternStage !== stageFilter) return false;
           // Challenge-backed rule: Strong Sectors filter keeps Leading/Improving sectors AND preserves early True Market Leaders!
@@ -1488,6 +1502,8 @@
               '<td class="py-2.5 px-3">' +
                 '<div class="flex flex-wrap items-center gap-1">' +
                   '<span class="font-bold text-indigo-300 text-[11px]">' + esc(c.patternName || 'Setup') + '</span>' +
+                  (c.vpaActionLabel ? '<span class="px-1.5 py-0.2 rounded text-[9px] font-extrabold ' + (c.vpaAction === 'PRICE_UP_VOL_UP' ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : (c.vpaAction === 'PRICE_DOWN_VOL_DOWN' ? 'bg-sky-500/15 text-sky-300 border border-sky-500/35' : 'bg-rose-500/20 text-rose-300 border border-rose-500/40')) + '">' + esc(c.vpaActionLabel) + '</span>' : '') +
+                  (c.trendlineSignal ? '<span class="px-1.5 py-0.2 rounded text-[9px] font-extrabold ' + (c.trendlineSignal.type === 'TL_BREAKOUT' ? 'bg-cyan-500/20 text-cyan-200 border border-cyan-400/45' : 'bg-rose-500/20 text-rose-200 border border-rose-400/45') + '">' + esc(c.trendlineSignal.label) + '</span>' : '') +
                   (c.volumeStateLabel ? '<span class="px-1.5 py-0.2 rounded text-[9px] font-extrabold ' + (c.volumeState === 'BREAKOUT_CONFIRMED' ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : (c.volumeState === 'COILED_VDU' ? 'bg-amber-500/15 text-amber-300 border border-amber-500/35' : (c.volumeState === 'POCKET_PIVOT' ? 'bg-sky-500/20 text-sky-300 border border-sky-500/40' : (c.volumeState === 'LOW_VOL_BREAKOUT' ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40' : 'bg-slate-800 text-slate-400')))) + '">' + esc(c.volumeStateLabel) + '</span>' : '') +
                 '</div>' +
                 '<div class="text-[10px] text-slate-400 mt-0.5">' + (c.vcpWaveText ? '<span class="text-slate-300 font-mono">' + esc(c.vcpWaveText) + '</span> • ' : '') + (c.groupMove ? '🔥 同業 ' + c.groupPeerCount + ' 隻' : ('3D量 ' + (c.vol3dRatio || c.volMult50 || '—') + 'x')) + '</div>' +
@@ -1794,6 +1810,38 @@
           ctx.restore();
         }
 
+        // Strict 3-Point Trendline Overlay (Draws real 3-touch Ascending Breakdown / Descending Breakout directly on canvas!)
+        const tlObj = detectClient3PtTrendline(rawBars);
+        if (tlObj && tlObj.touches && tlObj.touches.length >= 3) {
+          const iStart = tlObj.i1 - startIdx;
+          const iEnd = n - 1;
+          if (iStart >= -5 && iEnd > iStart) {
+            const x1 = xOf(Math.max(0, iStart));
+            const y1 = yOf(tlObj.y1 + tlObj.slope * (Math.max(0, iStart) - iStart));
+            const x2 = xOf(iEnd);
+            const y2 = yOf(tlObj.y1 + tlObj.slope * (iEnd - iStart));
+            ctx.save();
+            ctx.strokeStyle = tlObj.type === 'TL_BREAKOUT' ? 'rgba(34,211,238,0.92)' : 'rgba(244,63,94,0.92)';
+            ctx.lineWidth = 1.4;
+            ctx.setLineDash([4, 2]);
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.fillStyle = tlObj.type === 'TL_BREAKOUT' ? '#22d3ee' : '#f43f5e';
+            tlObj.touches.forEach(([tIdx, tVal]) => {
+              const lj = tIdx - startIdx;
+              if (lj >= 0 && lj < n) {
+                ctx.beginPath();
+                ctx.arc(xOf(lj), yOf(tVal), 2.6, 0, Math.PI * 2);
+                ctx.fill();
+              }
+            });
+            ctx.restore();
+          }
+        }
+
         // Candlesticks
         for (let j = 0; j < n; j++) {
           const r = rawBars[startIdx + j];
@@ -1913,10 +1961,10 @@
                 : '<button type="button" data-chart-sym="' + esc(sym) + '" class="btn-open-chart w-full h-full flex flex-col items-center justify-center text-[10px] text-slate-400 hover:text-sky-300 cursor-pointer"><span>📈 點擊開啟 TradingView 圖表</span><span class="text-[9px] text-slate-500 mt-0.5">(無本地 OHLCV 縮圖)</span></button>') +
             '</div>' +
             '<div class="px-2 py-1 bg-slate-950/75 border-t border-slate-800/70 flex items-center justify-between gap-1 text-[9.5px]">' +
-              '<div class="truncate text-slate-300" title="' + esc(patName + (item.vcpWaveText ? ' · ' + item.vcpWaveText : '') + (item.volumeStateLabel ? ' · ' + item.volumeStateLabel : '')) + '">' +
-                (item.volumeStateLabel ? '<span class="mr-1 font-extrabold ' + (item.volumeState === 'BREAKOUT_CONFIRMED' ? 'text-emerald-400' : (item.volumeState === 'COILED_VDU' ? 'text-amber-300' : (item.volumeState === 'POCKET_PIVOT' ? 'text-sky-300' : (item.volumeState === 'LOW_VOL_BREAKOUT' ? 'text-rose-400' : 'text-slate-400')))) + '">' + esc(item.volumeStateLabel.split(' ')[0]) + '</span>' : '') +
+              '<div class="truncate text-slate-300" title="' + esc(patName + (item.vpaActionLabel ? ' · ' + item.vpaActionLabel : '') + (item.trendlineSignal ? ' · ' + item.trendlineSignal.label : '') + (item.vcpWaveText ? ' · ' + item.vcpWaveText : '')) + '">' +
+                (item.vpaActionLabel ? '<span class="px-1 py-0.2 mr-1 rounded font-extrabold ' + (item.vpaAction === 'PRICE_UP_VOL_UP' ? 'bg-emerald-500/20 text-emerald-300' : (item.vpaAction === 'PRICE_DOWN_VOL_DOWN' ? 'bg-sky-500/15 text-sky-300' : 'bg-rose-500/20 text-rose-300')) + '">' + esc(item.vpaActionLabel) + '</span>' : '') +
+                (item.trendlineSignal ? '<span class="px-1 py-0.2 mr-1 rounded font-extrabold ' + (item.trendlineSignal.type === 'TL_BREAKOUT' ? 'bg-cyan-500/20 text-cyan-200' : 'bg-rose-500/25 text-rose-200') + '">' + (item.trendlineSignal.type === 'TL_BREAKOUT' ? '📈3點破頂' : '📉3點破線') + '</span>' : '') +
                 '<span class="text-indigo-300 font-bold">' + esc(patName.replace(/\s*\([^)]*\)/g, '')) + '</span>' +
-                (item.vcpWaves && item.vcpWaves.length >= 2 ? ' <span class="text-slate-400 font-mono">(' + item.vcpWaves.length + 'T)</span>' : '') +
                 ' · <span class="text-amber-300 font-mono">SL $' + smartStop.toFixed(1) + '</span>' +
               '</div>' +
               '<div class="flex items-center gap-1 shrink-0">' +
@@ -2279,6 +2327,80 @@
         return false;
       }
 
+      // ==================== CLIENT-SIDE STRICT 3-POINT TRENDLINE DETECTOR ====================
+      function detectClient3PtTrendline(rawBars) {
+        if (!rawBars || rawBars.length < 25) return null;
+        const fullLen = rawBars.length;
+        const win = Math.min(75, fullLen);
+        const offset = fullLen - win;
+        const highs = new Array(win), lows = new Array(win), closes = new Array(win);
+        for (let i = 0; i < win; i++) {
+          highs[i] = Number(rawBars[offset + i][2]);
+          lows[i] = Number(rawBars[offset + i][3]);
+          closes[i] = Number(rawBars[offset + i][4]);
+        }
+        const swL = [], swH = [];
+        for (let i = 2; i < win - 2; i++) {
+          if (lows[i] <= lows[i - 1] && lows[i] <= lows[i - 2] && lows[i] <= lows[i + 1] && lows[i] <= lows[i + 2]) swL.push([i, lows[i]]);
+          if (highs[i] >= highs[i - 1] && highs[i] >= highs[i - 2] && highs[i] >= highs[i + 1] && highs[i] >= highs[i + 2]) swH.push([i, highs[i]]);
+        }
+        let bestBo = null;
+        for (let a = 0; a < swH.length; a++) {
+          const [i1, y1] = swH[a];
+          for (let b = a + 1; b < swH.length; b++) {
+            const [i2, y2] = swH[b];
+            if (i2 - i1 < 10 || y2 >= y1 * 0.985) continue;
+            const slope = (y2 - y1) / (i2 - i1);
+            const touches = [];
+            for (const [is, vs] of swH) {
+              if (is < i1 - 2 || is > win - 3) continue;
+              const pred = y1 + slope * (is - i1);
+              if (pred > 0 && Math.abs(vs - pred) / pred <= 0.015) {
+                if (!touches.length || is - touches[touches.length - 1][0] >= 5) touches.push([offset + is, vs]);
+              }
+            }
+            if (touches.length >= 3) {
+              let ok = true;
+              for (let k = i1; k < win - 3; k++) { if (closes[k] > (y1 + slope * (k - i1)) * 1.022) { ok = false; break; } }
+              const lineNow = y1 + slope * ((win - 1) - i1);
+              if (ok && closes[win - 1] > lineNow * 1.004 && closes[win - 1] < lineNow * 1.12) {
+                if (!bestBo || touches.length > bestBo.touches.length) {
+                  bestBo = { type: 'TL_BREAKOUT', label: '📈 ' + touches.length + '點下降趨勢線突破', i1: offset + i1, y1, slope, lineNow: Number(lineNow.toFixed(2)), touches };
+                }
+              }
+            }
+          }
+        }
+        let bestBd = null;
+        for (let a = 0; a < swL.length; a++) {
+          const [i1, y1] = swL[a];
+          for (let b = a + 1; b < swL.length; b++) {
+            const [i2, y2] = swL[b];
+            if (i2 - i1 < 10 || y2 <= y1 * 1.015) continue;
+            const slope = (y2 - y1) / (i2 - i1);
+            const touches = [];
+            for (const [is, vs] of swL) {
+              if (is < i1 - 2 || is > win - 3) continue;
+              const pred = y1 + slope * (is - i1);
+              if (pred > 0 && Math.abs(vs - pred) / pred <= 0.015) {
+                if (!touches.length || is - touches[touches.length - 1][0] >= 5) touches.push([offset + is, vs]);
+              }
+            }
+            if (touches.length >= 3) {
+              let ok = true;
+              for (let k = i1; k < win - 3; k++) { if (closes[k] < (y1 + slope * (k - i1)) * 0.978) { ok = false; break; } }
+              const lineNow = y1 + slope * ((win - 1) - i1);
+              if (ok && closes[win - 1] < lineNow * 0.992 && closes[win - 1] > lineNow * 0.88) {
+                if (!bestBd || touches.length > bestBd.touches.length) {
+                  bestBd = { type: 'TL_BREAKDOWN', label: '📉 ' + touches.length + '點上升趨勢線跌穿', i1: offset + i1, y1, slope, lineNow: Number(lineNow.toFixed(2)), touches };
+                }
+              }
+            }
+          }
+        }
+        return bestBo || bestBd;
+      }
+
       // ==================== REAL CHART-OBSERVED SUPPORT STOP-LOSS ENGINE ====================
       function computeChartObservedStops(rawBars, entry, isShort, adrPct) {
         if (!rawBars || rawBars.length < 15 || !(entry > 0)) return null;
@@ -2389,8 +2511,18 @@
         return levels.length ? levels : null;
       }
 
+      function setValidatorSide(side) {
+        validatorSide = side === 'SHORT' ? 'SHORT' : 'LONG';
+        const bL = document.getElementById('btn-val-side-long');
+        const bS = document.getElementById('btn-val-side-short');
+        if (bL) bL.className = validatorSide === 'LONG' ? 'px-2.5 py-0.5 rounded-lg bg-emerald-500 text-slate-950 font-extrabold cursor-pointer transition' : 'px-2.5 py-0.5 rounded-lg text-emerald-300 hover:text-white font-extrabold cursor-pointer transition';
+        if (bS) bS.className = validatorSide === 'SHORT' ? 'px-2.5 py-0.5 rounded-lg bg-rose-500 text-white font-extrabold cursor-pointer transition' : 'px-2.5 py-0.5 rounded-lg text-rose-300 hover:text-white font-extrabold cursor-pointer transition';
+        if (lastValidatedSym) runSingleStockValidator(lastValidatedSym);
+      }
+
       function runSingleStockValidator(rawSym) {
         const sym = String(rawSym || '').trim().toUpperCase().replace(/\s+/g, '');
+        if (sym) lastValidatedSym = sym;
         const box = document.getElementById('validator-result');
         const inp = document.getElementById('val-ticker-input');
         if (inp) inp.value = sym;
@@ -2580,28 +2712,97 @@
         const limCap = Number((piv * 1.01).toFixed(2));
         const riskPct = piv > 0 ? Number((((piv - smartStop) / piv) * 100).toFixed(1)) : 6.0;
         const hasLocalBars = Boolean(chartsOhlcvData && chartsOhlcvData.ohlcv && chartsOhlcvData.ohlcv[sym] && chartsOhlcvData.ohlcv[sym].length >= 15);
-        const chartStops = hasLocalBars ? computeChartObservedStops(chartsOhlcvData.ohlcv[sym], piv, false, adr) : null;
+        const liveTl = hasLocalBars ? detectClient3PtTrendline(chartsOhlcvData.ohlcv[sym]) : (cand && cand.trendlineSignal) || null;
+        if (liveTl) {
+          stockTaAlerts.unshift({
+            level: liveTl.type === 'TL_BREAKOUT' ? 'bull' : 'critical',
+            tag: liveTl.label,
+            text: liveTl.type === 'TL_BREAKOUT'
+              ? ('經過 ' + (liveTl.touches ? liveTl.touches.length : 3) + ' 次觸點確認嘅下降趨勢線（$' + liveTl.lineNow + '）已被突破，已於圖表標出青色虛線。')
+              : ('經過 ' + (liveTl.touches ? liveTl.touches.length : 3) + ' 次支撐觸點嘅上升趨勢線（$' + liveTl.lineNow + '）已被跌穿，屬明顯破位空頭訊號，已於圖表標出紅色虛線！')
+          });
+        }
+
+        // Handle SHORT mode verdict, 5 Short Criteria & Short Resistance Order Blueprint!
+        const isShortVal = validatorSide === 'SHORT';
+        let activeVTitle = vTitle, activeVCls = vCls, activeVWhy = vWhy;
+        let activeFwCards = fwCards;
+        let activeOrderHref = adrHref;
+        let activeStageLabel = pStageLabel, activeStageCls = pStageCls, activeStageNote = pStageNote;
+        let activeBlueprintTitle = '📝 預掛限價買單藍圖（Stop-Limit）';
+        let activeTriggerLbl = '觸發價 (Pivot)', activeTriggerPx = piv;
+        let activeCapLbl = '限價上限 (+1%)', activeCapPx = limCap;
+
+        const chartStops = hasLocalBars ? computeChartObservedStops(chartsOhlcvData.ohlcv[sym], isShortVal ? price : piv, isShortVal, adr) : null;
         const bestChartStop = chartStops ? (chartStops.find(s => s.status === 'ok') || chartStops[0]) : null;
-        const limitOrderText = sym + ' Stop-Limit Buy | Trigger(Pivot): $' + piv + ' | Limit Cap(+1%): $' + limCap +
-          (chartStops ? (' | Chart SL: ' + chartStops.map(s => s.tag + ' $' + s.px + ' (-' + s.distPct + '%)').join(' / ')) : (' | SL: $' + smartStop + ' (-' + riskPct + '%)'));
+
+        if (isShortVal) {
+          const sBelow50 = s50 ? price < s50 : false;
+          const sDeath = (s50 && s200) ? s50 < s200 : false;
+          const sMaBear = (e10 && e21 && e10 < e21) || (e20 && s50 && e20 < s50);
+          const sWeakRs = rs <= 55 || vsS < -5;
+          const sDist = ud < 0.95 || Boolean(shortCand) || Boolean(liveTl && liveTl.type === 'TL_BREAKDOWN');
+          const sStopPx = (shortCand && shortCand.shortStop) || (bestChartStop && bestChartStop.px) || Number((price * (1 + Math.min(0.08, Math.max(0.04, (adr || 3.5) * 1.5 / 100)))).toFixed(2));
+          const sStopPct = price > 0 ? Number((((sStopPx - price) / price) * 100).toFixed(1)) : 6.0;
+          const sTargetPx = (shortCand && shortCand.supportTarget) || Number((price * (1 - Math.max(0.10, (sStopPct * 2) / 100))).toFixed(2));
+          const sRr = sStopPct > 0 ? Number((((price - sTargetPx) / price * 100) / sStopPct).toFixed(1)) : 2.0;
+          const sScore = (sBelow50 || sDeath ? 1 : 0) + (sMaBear ? 1 : 0) + (sWeakRs ? 1 : 0) + (sDist ? 1 : 0) + (sStopPct <= 8.5 && sRr >= 1.8 ? 1 : 0);
+
+          if (sScore >= 4 || Boolean(shortCand)) {
+            activeVTitle = '📉 可行沽空 — 符合 ' + sScore + '/5 項空頭條件（' + (shortCand ? esc(shortCand.setupName) : (liveTl && liveTl.type === 'TL_BREAKDOWN' ? liveTl.label : 'Stage 4 破位 / 均線空頭')) + '）';
+            activeVCls = 'border-rose-500/60 bg-rose-950/35 text-rose-100';
+            activeVWhy = sym + ' 現價 $' + price + '（RS ' + rs + ' • U/D ' + ud + 'x），空單止蝕參考 $' + sStopPx + ' (+' + sStopPct + '%)，下望目標 $' + sTargetPx + '（約 ' + sRr + 'R）。';
+          } else if (sScore >= 2) {
+            activeVTitle = '⚡ 有條件沽空（符合 ' + sScore + '/5 項 • 僅限半倉對沖或等跌穿 50MA）';
+            activeVCls = 'border-amber-500/55 bg-amber-950/25 text-amber-100';
+            activeVWhy = '暫未全面轉入 Stage 4 空頭，建議配合大市紅燈或 3 點趨勢線破位先做戰術對沖。';
+          } else {
+            activeVTitle = '❌ 不宜沽空（仍屬強勢多頭 Stage 2，切忌逆勢摸頂做空！）';
+            activeVCls = 'border-emerald-500/50 bg-emerald-950/25 text-emerald-100';
+            activeVWhy = sym + ' 現價仍企穩 50/200SMA 上方且 RS ' + rs + ' 強勢，強行沽空極易被挾倉！';
+          }
+          activeFwCards = [
+            { n: '1. Stage 3/4 空頭結構', ok: Boolean(sBelow50 || sDeath), w: (sDeath ? '💀 50S < 200S 死亡交叉' : (sBelow50 ? '✅ 跌穿 50SMA ($' + s50 + ')' : '❌ 仍企於 50SMA 之上')) },
+            { n: '2. 短中期均線死叉', ok: Boolean(sMaBear), w: sMaBear ? '✅ 10E<21E 或 20E<50S 空頭壓制' : '❌ 均線仍呈多頭排列' },
+            { n: '3. 弱勢相對強度 RS', ok: Boolean(sWeakRs), w: sWeakRs ? ('✅ RS ' + rs + ' / 3M vsSPX ' + vsS + '%') : ('❌ RS ' + rs + ' 仍偏強') },
+            { n: '4. 派貨 / 趨勢線破位', ok: Boolean(sDist), w: (liveTl && liveTl.type === 'TL_BREAKDOWN') ? ('✅ ' + liveTl.label) : (shortCand ? ('✅ ' + shortCand.setupName) : (ud < 0.95 ? ('✅ U/D ' + ud + 'x 派貨') : ('❌ U/D ' + ud + 'x 未見明顯派貨'))) },
+            { n: '5. 空單止蝕與盈虧比', ok: Boolean(sStopPct <= 8.5 && sRr >= 1.8), w: 'SL $' + sStopPx + ' (+' + sStopPct + '%) • 目標 $' + sTargetPx + ' (' + sRr + 'R)' }
+          ];
+          activeOrderHref = dashUrl + (dashUrl.includes('?') ? '&' : '?') + 'side=SHORT&ticker=' + encodeURIComponent(sym) + '&entry=' + encodeURIComponent(price) + '&stop=' + encodeURIComponent(sStopPx) + '&setup=Short%20Breakdown';
+          activeBlueprintTitle = '📝 預掛空單藍圖（Stop-Limit Short）';
+          activeTriggerLbl = '沽空觸發價';
+          activeTriggerPx = price;
+          activeCapLbl = '下望目標 (' + sRr + 'R)';
+          activeCapPx = sTargetPx;
+          activeStageLabel = (liveTl && liveTl.type === 'TL_BREAKDOWN') ? liveTl.label : (sScore >= 4 ? '📉 空頭破位成形' : (sScore >= 2 ? '⚠️ 轉弱觀察中' : '🛡️ 仍屬多頭不宜沽空'));
+          activeStageCls = sScore >= 4 ? 'border-rose-500/55 bg-rose-950/35 text-rose-100' : (sScore >= 2 ? 'border-amber-500/50 bg-amber-950/25 text-amber-100' : 'border-emerald-500/45 bg-emerald-950/25 text-emerald-100');
+          activeStageNote = sScore >= 4
+            ? ('符合空頭破位條件，可於跌穿 $' + price + ' 掛空單，止蝕設於上方阻力位 $' + sStopPx + ' (+' + sStopPct + '%)。')
+            : (sScore >= 2 ? '部分空頭信號出現，留意反彈至 20E/50S 遇阻（Wedging Up）或跌穿 3 點趨勢線再部署。' : '多頭趨勢未壞，不建議逆勢做空。');
+        }
+
+        const limitOrderText = isShortVal
+          ? (sym + ' Stop-Limit SHORT | Entry: $' + activeTriggerPx + ' | Target: $' + activeCapPx + (chartStops ? (' | Short SL: ' + chartStops.map(s => s.tag + ' $' + s.px + ' (+' + s.distPct + '%)').join(' / ')) : ''))
+          : (sym + ' Stop-Limit Buy | Trigger(Pivot): $' + piv + ' | Limit Cap(+1%): $' + limCap +
+            (chartStops ? (' | Chart SL: ' + chartStops.map(s => s.tag + ' $' + s.px + ' (-' + s.distPct + '%)').join(' / ')) : (' | SL: $' + smartStop + ' (-' + riskPct + '%)')));
 
         const slCardsHtml = chartStops
           ? '<div class="grid grid-cols-2 gap-1.5 text-[10px] font-mono tabular-nums">' +
               chartStops.map(s => {
                 const isBest = bestChartStop && s.px === bestChartStop.px && s.tag === bestChartStop.tag;
                 const cardCls = s.status === 'ok'
-                  ? (isBest ? 'bg-emerald-950/45 hover:bg-emerald-950/65 border-emerald-500/55' : 'bg-slate-900/90 hover:bg-slate-800 border-emerald-500/35')
+                  ? (isBest ? (isShortVal ? 'bg-rose-950/45 hover:bg-rose-950/65 border-rose-500/55' : 'bg-emerald-950/45 hover:bg-emerald-950/65 border-emerald-500/55') : 'bg-slate-900/90 hover:bg-slate-800 border-emerald-500/35')
                   : (s.status === 'danger' ? 'bg-rose-950/30 hover:bg-rose-950/45 border-rose-500/40' : 'bg-slate-900/90 hover:bg-slate-800 border-amber-500/35');
                 const bCls = s.status === 'ok' ? 'text-emerald-400' : (s.status === 'danger' ? 'text-rose-400' : 'text-amber-300');
-                const href = dashUrl + (dashUrl.includes('?') ? '&' : '?') + 'side=LONG&ticker=' + encodeURIComponent(sym) + '&entry=' + encodeURIComponent(piv) + '&stop=' + encodeURIComponent(s.px) + '&setup=' + encodeURIComponent(pPatName);
-                return '<a href="' + href + '" target="_blank" rel="noopener noreferrer" class="p-2 rounded-xl border block transition ' + cardCls + '" title="真實 K 線圖支撐位：點擊直接帶入 VCP Pro Terminal 落盤">' +
+                const href = dashUrl + (dashUrl.includes('?') ? '&' : '?') + 'side=' + (isShortVal ? 'SHORT' : 'LONG') + '&ticker=' + encodeURIComponent(sym) + '&entry=' + encodeURIComponent(activeTriggerPx) + '&stop=' + encodeURIComponent(s.px) + '&setup=' + encodeURIComponent(isShortVal ? 'Short Breakdown' : pPatName);
+                return '<a href="' + href + '" target="_blank" rel="noopener noreferrer" class="p-2 rounded-xl border block transition ' + cardCls + '" title="真實 K 線圖' + (isShortVal ? '阻力' : '支撐') + '位：點擊直接帶入 VCP Pro Terminal 落盤">' +
                   '<div class="flex items-center justify-between gap-1"><span class="text-[9.5px] font-bold text-white truncate">' + esc(s.tag) + '</span><span class="text-[8.5px] text-slate-400 shrink-0">' + esc(s.detail) + '</span></div>' +
-                  '<div class="font-extrabold text-white text-xs mt-0.5">$' + s.px.toFixed(2) + ' <span class="text-[9.5px] text-slate-300">(-' + s.distPct + '%)</span></div>' +
+                  '<div class="font-extrabold text-white text-xs mt-0.5">$' + s.px.toFixed(2) + ' <span class="text-[9.5px] text-slate-300">(' + (isShortVal ? '+' : '-') + s.distPct + '%)</span></div>' +
                   '<div class="text-[8.5px] ' + bCls + '">' + s.adrMult + '×ADR · ' + esc(s.badge) + ' ↗</div>' +
                 '</a>';
               }).join('') +
             '</div>'
-          : '<div class="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800 text-[10px] text-slate-400">ℹ️ 此股未收錄於本地 K 線庫，暫以結構止蝕 <strong class="text-white">$' + sl + ' (-' + slp + '%)</strong> / 1.8×ADR <strong class="text-emerald-300">$' + asl + ' (-' + aslp + '%)</strong> 作參考。</div>';
+          : '<div class="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800 text-[10px] text-slate-400">ℹ️ 此股未收錄於本地 K 線庫，暫以' + (isShortVal ? ('上方阻力 / 1.5×ADR 止蝕') : ('結構止蝕 <strong class="text-white">$' + sl + ' (-' + slp + '%)</strong> / 1.8×ADR <strong class="text-emerald-300">$' + asl + ' (-' + aslp + '%)</strong>')) + '作參考。</div>';
 
         // ==================== 3-MINUTE STRENGTH & CATALYST BRIEF (LAYER 1 + LAYER 2) ====================
         const brief = (stockBriefsDb && stockBriefsDb.briefs && stockBriefsDb.briefs[sym]) || null;
@@ -2688,15 +2889,15 @@
 
         box.innerHTML =
           '<div class="space-y-3">' +
-            '<div class="rounded-2xl p-3.5 border ' + vCls + ' flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">' +
+            '<div class="rounded-2xl p-3.5 border ' + activeVCls + ' flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">' +
               '<div class="space-y-1">' +
-                '<div class="flex flex-wrap items-center gap-2"><span class="text-lg font-extrabold text-white">' + esc(sym) + '</span>' + (isEarlyLeader ? '<span class="px-1.5 py-0.5 rounded bg-purple-500/25 text-purple-200 border border-purple-400/40 text-[10px] font-extrabold">👑 早期領袖</span>' : '') + '<span class="text-xs text-slate-300">' + esc(nm) + '</span><span class="px-2 py-0.5 rounded bg-slate-900/80 text-slate-300 text-[10px]">' + esc(sec) + '</span><span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-extrabold">' + mc + '/6 框架 • RS ' + rs + ' • A/D ' + ad + '</span></div>' +
-                '<div class="text-sm font-extrabold">' + vTitle + '</div>' +
-                '<div class="text-xs opacity-90">' + esc(vWhy) + '</div>' +
+                '<div class="flex flex-wrap items-center gap-2"><span class="text-lg font-extrabold text-white">' + esc(sym) + '</span><span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold ' + (isShortVal ? 'bg-rose-500/25 text-rose-200 border border-rose-400/40' : 'bg-emerald-500/25 text-emerald-200 border border-emerald-400/40') + '">' + (isShortVal ? '📉 沽空評估' : '📈 做多評估') + '</span>' + (isEarlyLeader ? '<span class="px-1.5 py-0.5 rounded bg-purple-500/25 text-purple-200 border border-purple-400/40 text-[10px] font-extrabold">👑 早期領袖</span>' : '') + '<span class="text-xs text-slate-300">' + esc(nm) + '</span><span class="px-2 py-0.5 rounded bg-slate-900/80 text-slate-300 text-[10px]">' + esc(sec) + '</span><span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-extrabold">' + mc + '/6 框架 • RS ' + rs + ' • A/D ' + ad + '</span></div>' +
+                '<div class="text-sm font-extrabold">' + activeVTitle + '</div>' +
+                '<div class="text-xs opacity-90">' + esc(activeVWhy) + '</div>' +
               '</div>' +
               '<div class="flex flex-wrap gap-1.5 shrink-0">' +
                 '<button type="button" data-chart-sym="' + esc(sym) + '" class="btn-open-chart px-3 py-1.5 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white font-extrabold text-xs cursor-pointer">⚡ 全屏雙引擎圖表</button>' +
-                '<a href="' + adrHref + '" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs">📊 一鍵落盤 ↗</a>' +
+                '<a href="' + activeOrderHref + '" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl ' + (isShortVal ? 'bg-rose-500 hover:bg-rose-400 text-white' : 'bg-emerald-500 hover:bg-emerald-400 text-slate-950') + ' font-extrabold text-xs">📊 ' + (isShortVal ? '一鍵沽空落盤 ↗' : '一鍵落盤 ↗') + '</a>' +
                 '<a href="' + tvHref + '" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-300 font-bold text-xs">TV ↗</a>' +
               '</div>' +
             '</div>' +
@@ -2704,7 +2905,7 @@
             '<div class="grid grid-cols-1 lg:grid-cols-12 gap-3">' +
               '<div class="lg:col-span-7 rounded-2xl bg-[#0c111d] border border-slate-800 p-2.5 flex flex-col justify-between">' +
                 '<div class="flex items-center justify-between text-[10px] pb-1.5 px-1">' +
-                  '<span class="font-extrabold text-white">📈 ' + esc(sym) + ' 日線結構圖（20E / 50S / 200S • 50D 均量線 • Pivot 綠虛線）</span>' +
+                  '<span class="font-extrabold text-white">📈 ' + esc(sym) + ' 日線結構圖（20E / 50S / 200S • 50D 均量線 • 3點趨勢線）</span>' +
                   '<button type="button" data-chart-sym="' + esc(sym) + '" class="btn-open-chart text-indigo-300 hover:text-indigo-200 font-bold cursor-pointer">放大 / 切 TradingView ↗</button>' +
                 '</div>' +
                 '<div class="w-full h-[250px] rounded-xl overflow-hidden bg-[#060911] border border-slate-800/80">' +
@@ -2714,22 +2915,22 @@
                 '</div>' +
               '</div>' +
               '<div class="lg:col-span-5 space-y-2.5">' +
-                '<div class="rounded-2xl p-3.5 border ' + pStageCls + ' space-y-1.5">' +
+                '<div class="rounded-2xl p-3.5 border ' + activeStageCls + ' space-y-1.5">' +
                   '<div class="flex flex-wrap items-center justify-between gap-1">' +
-                    '<span class="text-xs font-extrabold">' + esc(pStageLabel) + '</span>' +
-                    '<span class="px-1.5 py-0.5 rounded bg-slate-900/70 text-[10px] font-bold">' + esc(pVolLabel) + '</span>' +
+                    '<span class="text-xs font-extrabold">' + esc(activeStageLabel) + '</span>' +
+                    '<span class="px-1.5 py-0.5 rounded bg-slate-900/70 text-[10px] font-bold">' + esc((cand && cand.vpaActionLabel) || pVolLabel) + '</span>' +
                   '</div>' +
                   '<div class="text-[11px] font-bold text-indigo-200">形態識別：' + esc(pPatName) + (pWaves ? (' · ' + esc(pWaves)) : '') + '</div>' +
-                  '<div class="text-[11px] leading-relaxed opacity-95">' + esc(pStageNote) + '</div>' +
+                  '<div class="text-[11px] leading-relaxed opacity-95">' + esc(activeStageNote) + '</div>' +
                 '</div>' +
-                '<div class="rounded-2xl p-3.5 bg-slate-950/90 border border-emerald-500/35 space-y-2">' +
+                '<div class="rounded-2xl p-3.5 bg-slate-950/90 border ' + (isShortVal ? 'border-rose-500/40' : 'border-emerald-500/35') + ' space-y-2">' +
                   '<div class="flex items-center justify-between">' +
-                    '<span class="text-xs font-extrabold text-emerald-300">📝 預掛限價買單藍圖（Stop-Limit）</span>' +
+                    '<span class="text-xs font-extrabold ' + (isShortVal ? 'text-rose-300' : 'text-emerald-300') + '">' + activeBlueprintTitle + '</span>' +
                     '<button type="button" data-copy="' + esc(limitOrderText) + '" class="btn-copy-ticket px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 text-[10px] font-bold cursor-pointer">📋 複製參數</button>' +
                   '</div>' +
                   '<div class="grid grid-cols-3 gap-2 text-center font-mono tabular-nums">' +
-                    '<div class="p-2 rounded-xl bg-slate-900 border border-slate-800"><div class="text-[9px] text-slate-400">觸發價 (Pivot)</div><div class="text-xs font-extrabold text-emerald-400 mt-0.5">$' + piv + '</div></div>' +
-                    '<div class="p-2 rounded-xl bg-slate-900 border border-slate-800"><div class="text-[9px] text-slate-400">限價上限 (+1%)</div><div class="text-xs font-extrabold text-sky-300 mt-0.5">$' + limCap + '</div></div>' +
+                    '<div class="p-2 rounded-xl bg-slate-900 border border-slate-800"><div class="text-[9px] text-slate-400">' + activeTriggerLbl + '</div><div class="text-xs font-extrabold ' + (isShortVal ? 'text-rose-400' : 'text-emerald-400') + ' mt-0.5">$' + activeTriggerPx + '</div></div>' +
+                    '<div class="p-2 rounded-xl bg-slate-900 border border-slate-800"><div class="text-[9px] text-slate-400">' + activeCapLbl + '</div><div class="text-xs font-extrabold text-sky-300 mt-0.5">$' + activeCapPx + '</div></div>' +
                     '<div class="p-2 rounded-xl bg-slate-900 border border-slate-800"><div class="text-[9px] text-slate-400">ADR 日均波幅</div><div class="text-xs font-extrabold text-slate-200 mt-0.5">' + adr + '%</div></div>' +
                   '</div>' +
                   slCardsHtml +
@@ -2746,7 +2947,7 @@
               '<div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800"><div class="text-[10px] text-slate-400">止蝕參考 (相對 Pivot • ADR ' + adr + '%)</div><div class="font-extrabold text-emerald-300 mt-0.5">1.8×ADR $' + asl + ' (-' + aslp + '%)</div><div class="text-[10px] text-slate-400 mt-0.5">結構 $' + sl + ' (-' + slp + '%) • Pivot $' + piv + ' (' + (distPivVal >= 0 ? '+' : '') + distPivVal + '%)</div></div>' +
             '</div>' +
             '<div class="grid grid-cols-2 lg:grid-cols-3 gap-2 text-xs">' +
-              fwCards.map(fc =>
+              activeFwCards.map(fc =>
                 '<div class="p-2.5 rounded-xl border ' + (fc.ok ? 'bg-emerald-950/25 border-emerald-500/40' : 'bg-slate-950/75 border-slate-800') + '">' +
                   '<div class="flex items-center justify-between"><span class="font-extrabold ' + (fc.ok ? 'text-emerald-300' : 'text-slate-300') + '">' + fc.n + '</span><span class="text-[10px] font-extrabold ' + (fc.ok ? 'text-emerald-400' : 'text-rose-400') + '">' + (fc.ok ? 'PASS' : 'FAIL') + '</span></div>' +
                   '<div class="text-[10px] text-slate-300 mt-1">' + esc(fc.w) + '</div>' +
@@ -3530,7 +3731,9 @@
           }
         });
 
-        // Validator Controls (Tab 4)
+        // Validator Controls (Tab 4 — Long & Short Dual-Side)
+        document.getElementById('btn-val-side-long').addEventListener('click', () => setValidatorSide('LONG'));
+        document.getElementById('btn-val-side-short').addEventListener('click', () => setValidatorSide('SHORT'));
         document.getElementById('btn-run-validate').addEventListener('click', () => runSingleStockValidator(document.getElementById('val-ticker-input').value));
         document.getElementById('val-ticker-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); runSingleStockValidator(e.target.value); } });
         document.querySelectorAll('.btn-quick-val').forEach(btn => btn.addEventListener('click', () => runSingleStockValidator(btn.dataset.valSym)));
