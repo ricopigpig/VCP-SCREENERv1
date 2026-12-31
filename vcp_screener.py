@@ -1863,11 +1863,19 @@ def evaluate_stock_and_collect_breadth(df, sym, sp500_set, ndx100_set, spy_ret_3
     closing_range = round((cur_close - cur_low) / (cur_high - cur_low), 3) if cur_high > cur_low else 0.5
     rs_alpha = ((r3 - spy_ret_3m) * 0.6 + (r6 - spy_ret_6m) * 0.4) * 100.0
 
-    # ==================== SHORT CANDIDATE CHECK (M09 + L047) ====================
+    # ==================== SHORT CANDIDATE CHECK (M09 + L047 + Stage 4 Death Cross) ====================
     short_cand = None
-    if cur_close >= 10.0 and avg_vol_50 >= 1_000_000 and low_52w > 0:
+    if cur_close >= 10.0 and avg_vol_50 >= 750_000 and low_52w > 0:
         prior_runup = high_52w / low_52w
-        if prior_runup >= 1.80 and -55.0 <= pct_from_high <= -15.0 and cur_close < sma50:
+        is_death_cross = bool(sma50 < sma200)
+        is_mega = bool(sym in sp500_set or sym in ndx100_set)
+        qual_decline = bool(
+            cur_close < sma50 and (
+                (prior_runup >= 1.50 and -60.0 <= pct_from_high <= -10.0) or
+                ((is_death_cross or is_mega) and -60.0 <= pct_from_high <= -5.0)
+            )
+        )
+        if qual_decline:
             # Setup 1: LSBF (50SMA 放量破位 — today or within last 3 bars)
             lsbf_hit = False
             for k in range(-3, 0):
@@ -1877,29 +1885,37 @@ def evaluate_stock_and_collect_breadth(df, sym, sp500_set, ndx100_set, spy_ret_3
                 v_k = float(vol.iloc[k])
                 h_k, l_k = float(high.iloc[k]), float(low.iloc[k])
                 cr_k = (c_k - l_k) / (h_k - l_k) if h_k > l_k else 0.5
-                if c_k < s50_k and (c_prev >= s50_k * 0.985) and v_k >= avg_vol_50 * 1.30 and cr_k <= 0.45 and sma50 <= sma50_10d * 1.008:
+                if c_k < s50_k and (c_prev >= s50_k * 0.985) and v_k >= avg_vol_50 * 1.25 and cr_k <= 0.45 and sma50 <= sma50_10d * 1.01:
                     lsbf_hit = True
                     break
 
             # Setup 2: Wedging Up / 阻力位反抽轉弱 (rally into 20EMA/50SMA on weak vol + turn down)
             dist_ema20 = abs(cur_close - ema20) / ema20 if ema20 > 0 else 1.0
             dist_sma50 = abs(cur_close - sma50) / sma50 if sma50 > 0 else 1.0
-            near_res = (dist_ema20 <= 0.035 or dist_sma50 <= 0.035)
+            near_res = (dist_ema20 <= 0.04 or dist_sma50 <= 0.04)
             wedge_hit = bool(
                 near_res and cur_close < sma200 * 1.05 and
-                avg_vol_5 < avg_vol_50 * 0.95 and
-                (cur_close < prev_close or closing_range <= 0.35)
+                avg_vol_5 < avg_vol_50 * 1.00 and
+                (cur_close < prev_close or closing_range <= 0.40)
             )
 
-            if lsbf_hit or wedge_hit:
-                setup_label = "LSBF (50SMA 放量破位)" if lsbf_hit else "Wedging Up (阻力位反抽轉弱)"
+            # Setup 3: Stage 4 Death Cross / Bearish MA Breakdown (catches megacaps like AAPL/MU/GOOG!)
+            stage4_hit = bool(
+                is_death_cross and cur_close < sma50 and cur_close < ema21 and
+                ema10 < ema21 and ud_vol_ratio < 0.98 and rs_alpha < -2.0
+            )
+
+            if lsbf_hit or wedge_hit or stage4_hit:
+                setup_label = "LSBF (50SMA 放量破位)" if lsbf_hit else ("Wedging Up (阻力位反抽轉弱)" if wedge_hit else "Stage 4 死亡交叉空頭")
                 res_high_5d = safe_float(high.tail(5).max(), cur_close * 1.04)
                 short_stop = round(min(res_high_5d * 1.005, cur_close * 1.08), 2)
                 short_stop_pct = round(((short_stop - cur_close) / cur_close) * 100.0, 2) if cur_close > 0 else 6.0
                 sup_60d = round(safe_float(low.tail(60).min(), cur_close * 0.85), 2)
+                if sup_60d >= cur_close * 0.97:
+                    sup_60d = round(cur_close * 0.88, 2)
                 reward_pct = round(((cur_close - sup_60d) / cur_close) * 100.0, 2) if cur_close > 0 else 10.0
                 rr_short = round(reward_pct / max(short_stop_pct, 0.5), 2)
-                if 1.5 <= short_stop_pct <= 8.5:
+                if 1.2 <= short_stop_pct <= 9.5:
                     short_cand = {
                         "ticker": sym,
                         "inSP500": bool(sym in sp500_set),
@@ -1917,7 +1933,7 @@ def evaluate_stock_and_collect_breadth(df, sym, sp500_set, ndx100_set, spy_ret_3
                         "closingRange": round(closing_range * 100.0, 1),
                         "avgVol50M": round(avg_vol_50 / 1e6, 2),
                         "setupName": setup_label,
-                        "shortScore": int(min(99, max(40, 62 + (15 if lsbf_hit else 8) + (10 if cur_close < sma200 else 0) + (8 if ud_vol_ratio < 0.85 else 0) + (6 if rr_short >= 2.0 else 0))))
+                        "shortScore": int(min(99, max(40, 62 + (15 if lsbf_hit else (12 if stage4_hit else 8)) + (10 if cur_close < sma200 else 0) + (8 if ud_vol_ratio < 0.85 else 0) + (6 if rr_short >= 2.0 else 0))))
                     }
 
     # ==================== LONG CANDIDATE EVALUATION ====================
@@ -2983,8 +2999,8 @@ def run_screener():
     )
 
     s_err = 0
-    for sc in short_raw[:28]:
-        if len(short_candidates) >= 20:
+    for sc in short_raw[:85]:
+        if len(short_candidates) >= 60:
             break
         try:
             fb_meta = stock_meta.get(sc["ticker"], {})
@@ -3233,7 +3249,7 @@ def run_screener():
 
     # ==================== EXPORT 1-YEAR MACRO INTERACTIVE HISTORY (macro_history_1y.json) ====================
     try:
-        m_syms = ["SPY", "QQQ", "RSP", "SPHB", "SPLV", "^VIX", "^VIX3M"]
+        m_syms = ["SPY", "QQQ", "IWM", "RSP", "SPHB", "SPLV", "^VIX", "^VIX3M", "^TNX", "HYG", "IEF"]
         m_df = yf.download(m_syms, period="15mo", interval="1d", group_by="ticker", progress=False, auto_adjust=True, threads=True)
         m_close = {}
         for ms in m_syms:
@@ -3296,6 +3312,52 @@ def run_screener():
             spy_sma50 = spy_s.rolling(50).mean()
             spy_sma200 = spy_s.rolling(200).mean()
             dates_1y = list(spy_s.index[-255:])
+
+            # Real 1-Year Daily 52W Net Highs - Lows ($USHL-style) across SPX + NDX liquid constituents (2y window for true 252d rolling)
+            breadth_net_map = {}
+            breadth_ma10_map = {}
+            breadth_universe_cnt = 0
+            try:
+                b_syms = sorted(list(set(sp500_set) | set(ndx100_set)))
+                if b_syms:
+                    d_idx = pd.Index(dates_1y)
+                    nh_arr = np.zeros(len(dates_1y), dtype=np.int32)
+                    nl_arr = np.zeros(len(dates_1y), dtype=np.int32)
+                    for bi in range(0, len(b_syms), 180):
+                        chunk = b_syms[bi:bi + 180]
+                        b_df = yf.download(chunk, period="2y", interval="1d", group_by="ticker", progress=False, auto_adjust=True, threads=True)
+                        if b_df is None or b_df.empty:
+                            continue
+                        is_s = len(chunk) == 1
+                        for bsym in chunk:
+                            try:
+                                sub_b = extract_ticker_df(b_df, bsym, is_s)
+                                if sub_b is None or sub_b.empty or "High" not in sub_b.columns or "Low" not in sub_b.columns:
+                                    continue
+                                hb = sub_b["High"].dropna()
+                                lb = sub_b["Low"].dropna()
+                                if len(hb) < 200 or len(lb) < 200:
+                                    continue
+                                hb.index = pd.to_datetime(hb.index).strftime("%Y-%m-%d")
+                                lb.index = pd.to_datetime(lb.index).strftime("%Y-%m-%d")
+                                hb = hb[~hb.index.duplicated(keep="last")]
+                                lb = lb[~lb.index.duplicated(keep="last")]
+                                rh = hb.rolling(252, min_periods=180).max()
+                                rl = lb.rolling(252, min_periods=180).min()
+                                nh_arr += (hb >= rh * 0.995).reindex(d_idx, fill_value=False).to_numpy(dtype=np.int32)
+                                nl_arr += (lb <= rl * 1.005).reindex(d_idx, fill_value=False).to_numpy(dtype=np.int32)
+                                breadth_universe_cnt += 1
+                            except Exception:
+                                continue
+                    if breadth_universe_cnt >= 50:
+                        net_s = pd.Series(nh_arr - nl_arr, index=dates_1y, dtype=float)
+                        ma10_s = net_s.rolling(10, min_periods=1).mean()
+                        for dt_b in dates_1y:
+                            breadth_net_map[dt_b] = int(round(net_s.loc[dt_b]))
+                            breadth_ma10_map[dt_b] = round(float(ma10_s.loc[dt_b]), 1)
+            except Exception as be:
+                print(f"[WARN] 1Y $USHL 市寬計算略過: {be}")
+
             rows_1y = []
             prior_hy = [v for k, v in sorted(hy_map.items()) if k <= dates_1y[0]]
             prior_ccc = [v for k, v in sorted(ccc_map.items()) if k <= dates_1y[0]]
@@ -3308,6 +3370,7 @@ def run_screener():
                     last_ccc = ccc_map[dt]
                 sp = round(float(spy_s.loc[dt]), 2)
                 qq = round(float(m_close["QQQ"].loc[dt]), 2) if ("QQQ" in m_close and dt in m_close["QQQ"].index) else None
+                iw = round(float(m_close["IWM"].loc[dt]), 2) if ("IWM" in m_close and dt in m_close["IWM"].index) else None
                 s50 = round(float(spy_sma50.loc[dt]), 2) if pd.notna(spy_sma50.loc[dt]) else None
                 s200 = round(float(spy_sma200.loc[dt]), 2) if pd.notna(spy_sma200.loc[dt]) else None
                 rsp_r = round(float(m_close["RSP"].loc[dt]) / sp, 4) if ("RSP" in m_close and dt in m_close["RSP"].index and sp > 0) else None
@@ -3317,14 +3380,21 @@ def run_screener():
                 vx = round(float(m_close["^VIX"].loc[dt]), 2) if ("^VIX" in m_close and dt in m_close["^VIX"].index) else None
                 vx3 = float(m_close["^VIX3M"].loc[dt]) if ("^VIX3M" in m_close and dt in m_close["^VIX3M"].index) else None
                 vx_r = round(vx / vx3, 3) if (vx is not None and vx3 and vx3 > 0) else None
+                us10y = round(float(m_close["^TNX"].loc[dt]), 2) if ("^TNX" in m_close and dt in m_close["^TNX"].index) else None
+                hyg_v = float(m_close["HYG"].loc[dt]) if ("HYG" in m_close and dt in m_close["HYG"].index) else None
+                ief_v = float(m_close["IEF"].loc[dt]) if ("IEF" in m_close and dt in m_close["IEF"].index) else None
+                hyg_ief = round(hyg_v / ief_v, 4) if (hyg_v and ief_v and ief_v > 0) else None
                 rows_1y.append({
-                    "d": dt, "spy": sp, "qqq": qq, "s50": s50, "s200": s200,
+                    "d": dt, "spy": sp, "qqq": qq, "iwm": iw, "s50": s50, "s200": s200,
                     "rspSpy": rsp_r, "sphbSplv": rs_on,
-                    "vix": vx, "vixTerm": vx_r, "hyOas": last_hy, "cccOas": last_ccc
+                    "vix": vx, "vixTerm": vx_r,
+                    "us10y": us10y, "hygIef": hyg_ief, "hyOas": last_hy, "cccOas": last_ccc,
+                    "netNhNl": breadth_net_map.get(dt), "netNhNlMa10": breadth_ma10_map.get(dt)
                 })
             mh_payload = {
                 "updatedAt": output["updatedAt"],
                 "count": len(rows_1y),
+                "breadthUniverseCount": breadth_universe_cnt,
                 "rows": rows_1y,
             }
             with open("macro_history_1y.json", "w", encoding="utf-8") as mf:

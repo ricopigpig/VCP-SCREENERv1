@@ -218,12 +218,12 @@
       <!-- Focused FTD / DD Action Banner + 2 Benchmark Cards -->
       <div id="ftd-dd-benchmark-board" class="space-y-2.5"></div>
 
-      <!-- ==================== 2 TIME-SYNCED 1-YEAR INTERACTIVE MACRO CHARTS ==================== -->
-      <div id="macro-1y-charts-section" class="rounded-2xl bg-[#090e1a] border border-slate-800/90 p-3 space-y-3">
+      <!-- ==================== 4 TIME-SYNCED 1-YEAR INTERACTIVE MACRO CHARTS ==================== -->
+      <div id="macro-1y-charts-section" class="rounded-2xl bg-[#090e1a] border border-slate-800/90 p-3 space-y-3.5">
         <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800/80">
           <div class="flex flex-wrap items-center gap-2">
-            <span class="text-xs font-extrabold text-white">📊 過去 1 年大市與宏觀指標互動回顧</span>
-            <span class="text-[10px] text-slate-400">（滾輪縮放 / 拖曳平移 • 兩圖時間軸與十字線完全聯動）</span>
+            <span class="text-xs font-extrabold text-white">📊 過去 1 年大市、市寬、波動率與債市信用互動回顧（4 圖聯動）</span>
+            <span class="text-[10px] text-slate-400">（滾輪縮放 / 拖曳平移 • 4 圖時間軸與十字線完全同步）</span>
           </div>
           <div class="flex items-center gap-1.5 text-[10px]">
             <div class="inline-flex rounded-lg bg-slate-950 border border-slate-800 p-0.5">
@@ -235,35 +235,68 @@
           </div>
         </div>
 
-        <!-- Chart 1: Market Trend & Risk Appetite -->
+        <!-- Chart 1: Three Benchmarks (SPY / QQQ / IWM) & Risk Appetite -->
         <div class="space-y-1.5">
           <div class="flex flex-wrap items-center justify-between gap-1.5 text-[10px]">
             <div class="flex flex-wrap items-center gap-1.5">
-              <span class="font-extrabold text-emerald-300 mr-1">📈 圖 1：大市趨勢與風險偏好</span>
+              <span class="font-extrabold text-emerald-300 mr-1">📈 圖 1：三大指數與風險偏好</span>
               <button type="button" data-mov="spy" class="btn-macro-ov px-1.5 py-0.5 rounded border font-bold cursor-pointer bg-emerald-500/20 border-emerald-400/50 text-emerald-300">SPY</button>
               <button type="button" data-mov="s50" class="btn-macro-ov px-1.5 py-0.5 rounded border font-bold cursor-pointer bg-sky-500/20 border-sky-400/50 text-sky-300">50SMA</button>
               <button type="button" data-mov="s200" class="btn-macro-ov px-1.5 py-0.5 rounded border font-bold cursor-pointer bg-rose-500/20 border-rose-400/50 text-rose-300">200SMA</button>
+              <button type="button" data-mov="qqq" class="btn-macro-ov px-1.5 py-0.5 rounded border font-bold cursor-pointer bg-violet-500/20 border-violet-400/50 text-violet-300">QQQ (NDX)</button>
+              <button type="button" data-mov="iwm" class="btn-macro-ov px-1.5 py-0.5 rounded border font-bold cursor-pointer bg-orange-500/20 border-orange-400/50 text-orange-300">IWM (R2000)</button>
               <button type="button" data-mov="rspSpy" class="btn-macro-ov px-1.5 py-0.5 rounded border font-bold cursor-pointer bg-amber-500/20 border-amber-400/50 text-amber-300">RSP/SPY</button>
               <button type="button" data-mov="sphbSplv" class="btn-macro-ov px-1.5 py-0.5 rounded border font-bold cursor-pointer bg-cyan-500/20 border-cyan-400/50 text-cyan-300">SPHB/SPLV</button>
+              <button id="btn-macro-c1-pct" type="button" class="px-1.5 py-0.5 rounded border border-slate-700 bg-slate-900 hover:bg-slate-800 text-slate-300 font-bold cursor-pointer" title="切換為 1 年 % 相對升幅同軸比較 SPY / QQQ / IWM">％ 相對對比</button>
             </div>
-            <div id="macro-c1-readout" class="font-mono tabular-nums text-[10.5px] text-slate-300">載入 1 年大市數據中...</div>
+            <div id="macro-c1-readout" class="font-mono tabular-nums text-[10.5px] text-slate-300">載入 1 年三大指數數據中...</div>
           </div>
-          <div id="macro-chart-1" class="w-full h-[240px] sm:h-[270px] rounded-xl border border-slate-800/80 bg-[#060911] overflow-hidden relative"></div>
+          <div id="macro-chart-1" class="w-full h-[230px] sm:h-[260px] rounded-xl border border-slate-800/80 bg-[#060911] overflow-hidden relative"></div>
         </div>
 
-        <!-- Chart 2: Volatility & Credit Stress -->
+        <!-- Chart 2: $USHL-Style Market Breadth (Net 52W New Highs - New Lows + 10MA) -->
         <div class="space-y-1.5">
           <div class="flex flex-wrap items-center justify-between gap-1.5 text-[10px]">
             <div class="flex flex-wrap items-center gap-1.5">
-              <span class="font-extrabold text-amber-300 mr-1">🌡️ 圖 2：恐慌波動與信用息差</span>
-              <button type="button" data-mov="vix" class="btn-macro-ov px-1.5 py-0.5 rounded border font-bold cursor-pointer bg-amber-500/20 border-amber-400/50 text-amber-300">VIX (警線20)</button>
-              <button type="button" data-mov="hyOas" class="btn-macro-ov px-1.5 py-0.5 rounded border font-bold cursor-pointer bg-rose-500/20 border-rose-400/50 text-rose-300">HY OAS % (警線4%)</button>
-              <button type="button" data-mov="cccOas" class="btn-macro-ov px-1.5 py-0.5 rounded border font-bold cursor-pointer bg-fuchsia-500/20 border-fuchsia-400/50 text-fuchsia-300">CCC OAS %</button>
-              <button type="button" data-mov="vixTerm" class="btn-macro-ov px-1.5 py-0.5 rounded border font-bold cursor-pointer bg-cyan-500/20 border-cyan-400/50 text-cyan-300">VIX/VIX3M</button>
+              <span class="font-extrabold text-emerald-300 mr-1">🌊 圖 2：美股市寬 — 52W 淨新高減新低 (類 $USHL)</span>
+              <span id="macro-breadth-scope" class="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-800 text-slate-400 font-bold">SPX+NDX 成分股</span>
+              <button type="button" data-mov="netNhNl" class="btn-macro-ov px-1.5 py-0.5 rounded border font-bold cursor-pointer bg-emerald-500/20 border-emerald-400/50 text-emerald-300">綠正/紅負面積</button>
+              <button type="button" data-mov="netNhNlMa10" class="btn-macro-ov px-1.5 py-0.5 rounded border font-bold cursor-pointer bg-sky-500/20 border-sky-400/50 text-sky-300">10MA 趨勢線</button>
             </div>
-            <div id="macro-c2-readout" class="font-mono tabular-nums text-[10.5px] text-slate-300">載入恐慌與信用數據中...</div>
+            <div id="macro-c2-readout" class="font-mono tabular-nums text-[10.5px] text-slate-300">載入 1 年市寬數據中...</div>
           </div>
-          <div id="macro-chart-2" class="w-full h-[210px] sm:h-[240px] rounded-xl border border-slate-800/80 bg-[#060911] overflow-hidden relative"></div>
+          <div id="macro-chart-2" class="w-full h-[185px] sm:h-[210px] rounded-xl border border-slate-800/80 bg-[#060911] overflow-hidden relative"></div>
+        </div>
+
+        <!-- Chart 3 & Chart 4: Strictly Separated Volatility (VIX) vs Bonds & Credit (US10Y / HY OAS / CCC OAS / HYG/IEF) -->
+        <div class="grid grid-cols-1 xl:grid-cols-2 gap-3">
+          <!-- Chart 3: Volatility ONLY (VIX & VIX/VIX3M) -->
+          <div class="space-y-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-1.5 text-[10px]">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="font-extrabold text-amber-300 mr-1">🌡️ 圖 3：恐慌波動（VIX 獨立圖）</span>
+                <button type="button" data-mov="vix" class="btn-macro-ov px-1.5 py-0.5 rounded border font-bold cursor-pointer bg-amber-500/20 border-amber-400/50 text-amber-300">VIX (警線20/30)</button>
+                <button type="button" data-mov="vixTerm" class="btn-macro-ov px-1.5 py-0.5 rounded border font-bold cursor-pointer bg-cyan-500/20 border-cyan-400/50 text-cyan-300">VIX/VIX3M (倒掛1.0)</button>
+              </div>
+              <div id="macro-c3-readout" class="font-mono tabular-nums text-[10.5px] text-slate-300">載入波動率中...</div>
+            </div>
+            <div id="macro-chart-3" class="w-full h-[195px] sm:h-[215px] rounded-xl border border-slate-800/80 bg-[#060911] overflow-hidden relative"></div>
+          </div>
+
+          <!-- Chart 4: Bonds & Credit Risk ONLY (US10Y / HY OAS / CCC OAS / HYG÷IEF) -->
+          <div class="space-y-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-1.5 text-[10px]">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="font-extrabold text-sky-300 mr-1">🏛️ 圖 4：債市息率與信用風險（獨立圖）</span>
+                <button type="button" data-mov="us10y" class="btn-macro-ov px-1.5 py-0.5 rounded border font-bold cursor-pointer bg-sky-500/20 border-sky-400/50 text-sky-300">US10Y %</button>
+                <button type="button" data-mov="hyOas" class="btn-macro-ov px-1.5 py-0.5 rounded border font-bold cursor-pointer bg-rose-500/20 border-rose-400/50 text-rose-300">HY OAS %</button>
+                <button type="button" data-mov="cccOas" class="btn-macro-ov px-1.5 py-0.5 rounded border font-bold cursor-pointer bg-fuchsia-500/20 border-fuchsia-400/50 text-fuchsia-300">CCC OAS %</button>
+                <button type="button" data-mov="hygIef" class="btn-macro-ov px-1.5 py-0.5 rounded border font-bold cursor-pointer bg-emerald-500/20 border-emerald-400/50 text-emerald-300">HYG/IEF</button>
+              </div>
+              <div id="macro-c4-readout" class="font-mono tabular-nums text-[10.5px] text-slate-300">載入債市與信用數據中...</div>
+            </div>
+            <div id="macro-chart-4" class="w-full h-[195px] sm:h-[215px] rounded-xl border border-slate-800/80 bg-[#060911] overflow-hidden relative"></div>
+          </div>
         </div>
       </div>
 
@@ -709,8 +742,15 @@
       let stockBriefsDb = { updatedAt: '', count: 0, briefs: {} };
       let macroHistory1y = null;
       const macroChartsState = {
-        c1: null, c2: null, s1: {}, s2: {}, resizeObs: null, rangeDays: 255,
-        overlays: { spy: true, s50: true, s200: true, rspSpy: true, sphbSplv: false, vix: true, hyOas: true, cccOas: false, vixTerm: false }
+        c1: null, c2: null, c3: null, c4: null,
+        s1: {}, s2: {}, s3: {}, s4: {},
+        resizeObs: null, rangeDays: 255, c1PctMode: false,
+        overlays: {
+          spy: true, s50: true, s200: true, qqq: true, iwm: true, rspSpy: false, sphbSplv: false,
+          netNhNl: true, netNhNlMa10: true,
+          vix: true, vixTerm: true,
+          us10y: true, hyOas: true, cccOas: false, hygIef: true
+        }
       };
       let chartsOhlcvData = null;
       let chartsOhlcvPromise = null;
@@ -2139,15 +2179,22 @@
           spy: ['bg-emerald-500/20 border-emerald-400/50 text-emerald-300', 'bg-slate-900 border-slate-700 text-slate-500'],
           s50: ['bg-sky-500/20 border-sky-400/50 text-sky-300', 'bg-slate-900 border-slate-700 text-slate-500'],
           s200: ['bg-rose-500/20 border-rose-400/50 text-rose-300', 'bg-slate-900 border-slate-700 text-slate-500'],
+          qqq: ['bg-violet-500/20 border-violet-400/50 text-violet-300', 'bg-slate-900 border-slate-700 text-slate-500'],
+          iwm: ['bg-orange-500/20 border-orange-400/50 text-orange-300', 'bg-slate-900 border-slate-700 text-slate-500'],
           rspSpy: ['bg-amber-500/20 border-amber-400/50 text-amber-300', 'bg-slate-900 border-slate-700 text-slate-500'],
           sphbSplv: ['bg-cyan-500/20 border-cyan-400/50 text-cyan-300', 'bg-slate-900 border-slate-700 text-slate-500'],
+          netNhNl: ['bg-emerald-500/20 border-emerald-400/50 text-emerald-300', 'bg-slate-900 border-slate-700 text-slate-500'],
+          netNhNlMa10: ['bg-sky-500/20 border-sky-400/50 text-sky-300', 'bg-slate-900 border-slate-700 text-slate-500'],
           vix: ['bg-amber-500/20 border-amber-400/50 text-amber-300', 'bg-slate-900 border-slate-700 text-slate-500'],
+          vixTerm: ['bg-cyan-500/20 border-cyan-400/50 text-cyan-300', 'bg-slate-900 border-slate-700 text-slate-500'],
+          us10y: ['bg-sky-500/20 border-sky-400/50 text-sky-300', 'bg-slate-900 border-slate-700 text-slate-500'],
           hyOas: ['bg-rose-500/20 border-rose-400/50 text-rose-300', 'bg-slate-900 border-slate-700 text-slate-500'],
           cccOas: ['bg-fuchsia-500/20 border-fuchsia-400/50 text-fuchsia-300', 'bg-slate-900 border-slate-700 text-slate-500'],
-          vixTerm: ['bg-cyan-500/20 border-cyan-400/50 text-cyan-300', 'bg-slate-900 border-slate-700 text-slate-500']
+          hygIef: ['bg-emerald-500/20 border-emerald-400/50 text-emerald-300', 'bg-slate-900 border-slate-700 text-slate-500']
         };
         document.querySelectorAll('.btn-macro-ov').forEach(btn => {
           const k = btn.dataset.mov;
+          if (!styles[k]) return;
           const on = !!macroChartsState.overlays[k];
           btn.className = 'btn-macro-ov px-1.5 py-0.5 rounded border font-bold cursor-pointer ' + (on ? styles[k][0] : styles[k][1]);
         });
@@ -2155,6 +2202,13 @@
           const on = parseInt(btn.dataset.mrange, 10) === macroChartsState.rangeDays;
           btn.className = 'btn-macro-range px-2 py-0.5 rounded font-bold cursor-pointer ' + (on ? 'bg-emerald-500 text-slate-950 font-extrabold' : 'text-slate-300 hover:text-white');
         });
+        const pctBtn = document.getElementById('btn-macro-c1-pct');
+        if (pctBtn) {
+          pctBtn.className = 'px-1.5 py-0.5 rounded border font-bold cursor-pointer ' + (macroChartsState.c1PctMode
+            ? 'bg-emerald-500 text-slate-950 border-emerald-400 font-extrabold'
+            : 'border-slate-700 bg-slate-900 hover:bg-slate-800 text-slate-300');
+          pctBtn.textContent = macroChartsState.c1PctMode ? '％ 相對對比 (開)' : '％ 相對對比';
+        }
       }
 
       function applyMacro1yRange(days) {
@@ -2162,33 +2216,40 @@
         syncMacroOverlayButtons();
         if (!macroHistory1y || !macroHistory1y.rows.length || !macroChartsState.c1) return;
         const rows = macroHistory1y.rows;
+        const charts = [macroChartsState.c1, macroChartsState.c2, macroChartsState.c3, macroChartsState.c4].filter(Boolean);
         if (days >= rows.length) {
-          macroChartsState.c1.timeScale().fitContent();
-          if (macroChartsState.c2) macroChartsState.c2.timeScale().fitContent();
+          charts.forEach(c => { try { c.timeScale().fitContent(); } catch (e) {} });
         } else {
           const from = rows[Math.max(0, rows.length - days)].d;
           const to = rows[rows.length - 1].d;
-          macroChartsState.c1.timeScale().setVisibleRange({ from, to });
-          if (macroChartsState.c2) macroChartsState.c2.timeScale().setVisibleRange({ from, to });
+          charts.forEach(c => { try { c.timeScale().setVisibleRange({ from, to }); } catch (e) {} });
         }
       }
 
       function renderMacro1yCharts() {
         const el1 = document.getElementById('macro-chart-1');
         const el2 = document.getElementById('macro-chart-2');
+        const el3 = document.getElementById('macro-chart-3');
+        const el4 = document.getElementById('macro-chart-4');
         const LWC = window.LightweightCharts;
-        if (!el1 || !el2 || !LWC || !macroHistory1y || !macroHistory1y.rows || !macroHistory1y.rows.length) return;
-        if (el1.clientWidth < 50) return; // Hidden tab guard
+        if (!el1 || !el2 || !el3 || !el4 || !LWC || !macroHistory1y || !macroHistory1y.rows || !macroHistory1y.rows.length) return;
+        if (el1.clientWidth < 50) return;
 
         if (macroChartsState.resizeObs) { try { macroChartsState.resizeObs.disconnect(); } catch (e) {} }
-        if (macroChartsState.c1) { try { macroChartsState.c1.remove(); } catch (e) {} macroChartsState.c1 = null; }
-        if (macroChartsState.c2) { try { macroChartsState.c2.remove(); } catch (e) {} macroChartsState.c2 = null; }
-        el1.innerHTML = '';
-        el2.innerHTML = '';
+        ['c1', 'c2', 'c3', 'c4'].forEach(ck => {
+          if (macroChartsState[ck]) { try { macroChartsState[ck].remove(); } catch (e) {} macroChartsState[ck] = null; }
+        });
+        el1.innerHTML = ''; el2.innerHTML = ''; el3.innerHTML = ''; el4.innerHTML = '';
 
         const rows = macroHistory1y.rows;
         const rowMap = new Map(rows.map(r => [r.d, r]));
         const ov = macroChartsState.overlays;
+        const pctMode = !!macroChartsState.c1PctMode;
+
+        const scopeEl = document.getElementById('macro-breadth-scope');
+        if (scopeEl && macroHistory1y.breadthUniverseCount) {
+          scopeEl.textContent = 'SPX+NDX ' + macroHistory1y.breadthUniverseCount + ' 隻成分股';
+        }
 
         const baseOpts = {
           layout: { background: { color: '#060911' }, textColor: '#94a3b8', fontSize: 10.5 },
@@ -2199,111 +2260,165 @@
           timeScale: { borderColor: 'rgba(51,65,85,0.6)', timeVisible: false }
         };
 
-        // Chart 1: Market Trend (SPY / 50SMA / 200SMA on right) + Risk Appetite (RSP/SPY, SPHB/SPLV on left)
-        const c1 = LWC.createChart(el1, Object.assign({ width: el1.clientWidth, height: el1.clientHeight || 260 }, baseOpts));
-        const sSpy = c1.addAreaSeries({ lineColor: '#10b981', topColor: 'rgba(16,185,129,0.22)', bottomColor: 'rgba(16,185,129,0.01)', lineWidth: 2, priceScaleId: 'right' });
-        const s50 = c1.addLineSeries({ color: '#38bdf8', lineWidth: 1.4, priceScaleId: 'right', priceLineVisible: false, lastValueVisible: false });
-        const s200 = c1.addLineSeries({ color: '#fb7185', lineWidth: 1.6, priceScaleId: 'right', priceLineVisible: false, lastValueVisible: false });
-        const sRsp = c1.addLineSeries({ color: '#fbbf24', lineWidth: 1.5, priceScaleId: 'left', priceLineVisible: false });
+        // ── CHART 1: Three Benchmarks (SPY / QQQ / IWM) + 50/200SMA + RSP/SPY + SPHB/SPLV ──
+        const c1 = LWC.createChart(el1, Object.assign({ width: el1.clientWidth, height: el1.clientHeight || 250 }, baseOpts, {
+          rightPriceScale: { borderColor: 'rgba(51,65,85,0.6)', visible: true, mode: pctMode ? LWC.PriceScaleMode.Percentage : LWC.PriceScaleMode.Normal }
+        }));
+        const sSpy = c1.addAreaSeries({ lineColor: '#10b981', topColor: 'rgba(16,185,129,0.18)', bottomColor: 'rgba(16,185,129,0.01)', lineWidth: 2, priceScaleId: 'right' });
+        const s50 = c1.addLineSeries({ color: '#38bdf8', lineWidth: 1.3, priceScaleId: 'right', priceLineVisible: false, lastValueVisible: false });
+        const s200 = c1.addLineSeries({ color: '#fb7185', lineWidth: 1.5, priceScaleId: 'right', priceLineVisible: false, lastValueVisible: false });
+        const sQqq = c1.addLineSeries({ color: '#a78bfa', lineWidth: 1.8, priceScaleId: pctMode ? 'right' : 'qqq', priceLineVisible: false });
+        const sIwm = c1.addLineSeries({ color: '#fb923c', lineWidth: 1.7, priceScaleId: pctMode ? 'right' : 'iwm', priceLineVisible: false });
+        const sRsp = c1.addLineSeries({ color: '#fbbf24', lineWidth: 1.4, priceScaleId: 'left', priceLineVisible: false });
         const sSphb = c1.addLineSeries({ color: '#22d3ee', lineWidth: 1.4, priceScaleId: 'left', priceLineVisible: false });
 
-        sSpy.setData(rows.filter(r => r.spy !== null).map(r => ({ time: r.d, value: r.spy })));
-        s50.setData(rows.filter(r => r.s50 !== null).map(r => ({ time: r.d, value: r.s50 })));
-        s200.setData(rows.filter(r => r.s200 !== null).map(r => ({ time: r.d, value: r.s200 })));
-        sRsp.setData(rows.filter(r => r.rspSpy !== null).map(r => ({ time: r.d, value: r.rspSpy })));
-        sSphb.setData(rows.filter(r => r.sphbSplv !== null).map(r => ({ time: r.d, value: r.sphbSplv })));
+        sSpy.setData(rows.filter(r => r.spy !== null && r.spy !== undefined).map(r => ({ time: r.d, value: r.spy })));
+        s50.setData(rows.filter(r => r.s50 !== null && r.s50 !== undefined).map(r => ({ time: r.d, value: r.s50 })));
+        s200.setData(rows.filter(r => r.s200 !== null && r.s200 !== undefined).map(r => ({ time: r.d, value: r.s200 })));
+        sQqq.setData(rows.filter(r => r.qqq !== null && r.qqq !== undefined).map(r => ({ time: r.d, value: r.qqq })));
+        sIwm.setData(rows.filter(r => r.iwm !== null && r.iwm !== undefined).map(r => ({ time: r.d, value: r.iwm })));
+        sRsp.setData(rows.filter(r => r.rspSpy !== null && r.rspSpy !== undefined).map(r => ({ time: r.d, value: r.rspSpy })));
+        sSphb.setData(rows.filter(r => r.sphbSplv !== null && r.sphbSplv !== undefined).map(r => ({ time: r.d, value: r.sphbSplv })));
 
         sSpy.applyOptions({ visible: !!ov.spy });
-        s50.applyOptions({ visible: !!ov.s50 });
-        s200.applyOptions({ visible: !!ov.s200 });
+        s50.applyOptions({ visible: !pctMode && !!ov.s50 });
+        s200.applyOptions({ visible: !pctMode && !!ov.s200 });
+        sQqq.applyOptions({ visible: !!ov.qqq });
+        sIwm.applyOptions({ visible: !!ov.iwm });
         sRsp.applyOptions({ visible: !!ov.rspSpy });
         sSphb.applyOptions({ visible: !!ov.sphbSplv });
 
-        // Chart 2: Volatility (VIX on right) + Credit Stress (HY OAS / CCC OAS on left) + VIX/VIX3M
-        const c2 = LWC.createChart(el2, Object.assign({ width: el2.clientWidth, height: el2.clientHeight || 230 }, baseOpts));
-        const sVix = c2.addAreaSeries({ lineColor: '#fbbf24', topColor: 'rgba(251,191,36,0.20)', bottomColor: 'rgba(251,191,36,0.01)', lineWidth: 2, priceScaleId: 'right' });
-        const sHy = c2.addLineSeries({ color: '#f43f5e', lineWidth: 1.8, priceScaleId: 'left', priceLineVisible: false });
-        const sCcc = c2.addLineSeries({ color: '#e879f9', lineWidth: 1.5, priceScaleId: 'left', priceLineVisible: false });
-        const sVt = c2.addLineSeries({ color: '#22d3ee', lineWidth: 1.5, priceScaleId: 'vterm', priceLineVisible: false });
+        // ── CHART 2: $USHL-Style Market Breadth (Green above 0 / Red below 0 Baseline + 10MA) ──
+        const c2 = LWC.createChart(el2, Object.assign({ width: el2.clientWidth, height: el2.clientHeight || 200 }, baseOpts, {
+          leftPriceScale: { visible: false }
+        }));
+        const sNet = c2.addBaselineSeries({
+          baseValue: { type: 'price', price: 0 },
+          topLineColor: '#10b981',
+          topFillColor1: 'rgba(16,185,129,0.55)',
+          topFillColor2: 'rgba(16,185,129,0.06)',
+          bottomLineColor: '#f43f5e',
+          bottomFillColor1: 'rgba(244,63,94,0.06)',
+          bottomFillColor2: 'rgba(244,63,94,0.55)',
+          lineWidth: 1.5,
+          priceScaleId: 'right',
+          priceLineVisible: false
+        });
+        const sNetMa = c2.addLineSeries({ color: '#38bdf8', lineWidth: 2, priceScaleId: 'right', priceLineVisible: false });
+        sNet.setData(rows.filter(r => r.netNhNl !== null && r.netNhNl !== undefined).map(r => ({ time: r.d, value: r.netNhNl })));
+        sNetMa.setData(rows.filter(r => r.netNhNlMa10 !== null && r.netNhNlMa10 !== undefined).map(r => ({ time: r.d, value: r.netNhNlMa10 })));
+        sNet.createPriceLine({ price: 0, color: 'rgba(148,163,184,0.65)', lineWidth: 1, lineStyle: LWC.LineStyle.Dashed, axisLabelVisible: true, title: '0 軸' });
+        sNet.applyOptions({ visible: !!ov.netNhNl });
+        sNetMa.applyOptions({ visible: !!ov.netNhNlMa10 });
 
-        sVix.setData(rows.filter(r => r.vix !== null).map(r => ({ time: r.d, value: r.vix })));
-        sHy.setData(rows.filter(r => r.hyOas !== null).map(r => ({ time: r.d, value: r.hyOas })));
-        sCcc.setData(rows.filter(r => r.cccOas !== null).map(r => ({ time: r.d, value: r.cccOas })));
-        sVt.setData(rows.filter(r => r.vixTerm !== null).map(r => ({ time: r.d, value: r.vixTerm })));
-
+        // ── CHART 3: Volatility ONLY (VIX + VIX/VIX3M — completely separated from Bonds!) ──
+        const c3 = LWC.createChart(el3, Object.assign({ width: el3.clientWidth, height: el3.clientHeight || 205 }, baseOpts));
+        const sVix = c3.addAreaSeries({ lineColor: '#fbbf24', topColor: 'rgba(251,191,36,0.22)', bottomColor: 'rgba(251,191,36,0.01)', lineWidth: 2, priceScaleId: 'right' });
+        const sVt = c3.addLineSeries({ color: '#22d3ee', lineWidth: 1.7, priceScaleId: 'left', priceLineVisible: false });
+        sVix.setData(rows.filter(r => r.vix !== null && r.vix !== undefined).map(r => ({ time: r.d, value: r.vix })));
+        sVt.setData(rows.filter(r => r.vixTerm !== null && r.vixTerm !== undefined).map(r => ({ time: r.d, value: r.vixTerm })));
         sVix.createPriceLine({ price: 20, color: 'rgba(251,191,36,0.55)', lineWidth: 1, lineStyle: LWC.LineStyle.Dashed, axisLabelVisible: true, title: 'VIX 20' });
-        sHy.createPriceLine({ price: 4.0, color: 'rgba(244,63,94,0.55)', lineWidth: 1, lineStyle: LWC.LineStyle.Dashed, axisLabelVisible: true, title: 'HY 4%' });
-
+        sVix.createPriceLine({ price: 30, color: 'rgba(244,63,94,0.55)', lineWidth: 1, lineStyle: LWC.LineStyle.Dashed, axisLabelVisible: true, title: 'VIX 30' });
+        sVt.createPriceLine({ price: 1.0, color: 'rgba(244,63,94,0.55)', lineWidth: 1, lineStyle: LWC.LineStyle.Dashed, axisLabelVisible: true, title: '1.0 倒掛' });
         sVix.applyOptions({ visible: !!ov.vix });
-        sHy.applyOptions({ visible: !!ov.hyOas });
-        sCcc.applyOptions({ visible: !!ov.cccOas });
         sVt.applyOptions({ visible: !!ov.vixTerm });
 
-        macroChartsState.c1 = c1;
-        macroChartsState.c2 = c2;
-        macroChartsState.s1 = { spy: sSpy, s50, s200, rspSpy: sRsp, sphbSplv: sSphb };
-        macroChartsState.s2 = { vix: sVix, hyOas: sHy, cccOas: sCcc, vixTerm: sVt };
+        // ── CHART 4: Bonds & Credit Risk ONLY (US10Y / HY OAS / CCC OAS / HYG÷IEF) ──
+        const c4 = LWC.createChart(el4, Object.assign({ width: el4.clientWidth, height: el4.clientHeight || 205 }, baseOpts));
+        const sUs10y = c4.addAreaSeries({ lineColor: '#38bdf8', topColor: 'rgba(56,189,248,0.18)', bottomColor: 'rgba(56,189,248,0.01)', lineWidth: 2, priceScaleId: 'right' });
+        const sHy = c4.addLineSeries({ color: '#f43f5e', lineWidth: 1.8, priceScaleId: 'left', priceLineVisible: false });
+        const sCcc = c4.addLineSeries({ color: '#e879f9', lineWidth: 1.5, priceScaleId: 'ccc', priceLineVisible: false });
+        const sHyg = c4.addLineSeries({ color: '#10b981', lineWidth: 1.5, priceScaleId: 'hyg', priceLineVisible: false });
+        sUs10y.setData(rows.filter(r => r.us10y !== null && r.us10y !== undefined).map(r => ({ time: r.d, value: r.us10y })));
+        sHy.setData(rows.filter(r => r.hyOas !== null && r.hyOas !== undefined).map(r => ({ time: r.d, value: r.hyOas })));
+        sCcc.setData(rows.filter(r => r.cccOas !== null && r.cccOas !== undefined).map(r => ({ time: r.d, value: r.cccOas })));
+        sHyg.setData(rows.filter(r => r.hygIef !== null && r.hygIef !== undefined).map(r => ({ time: r.d, value: r.hygIef })));
+        sUs10y.createPriceLine({ price: 4.5, color: 'rgba(56,189,248,0.55)', lineWidth: 1, lineStyle: LWC.LineStyle.Dashed, axisLabelVisible: true, title: '10Y 4.5%' });
+        sHy.createPriceLine({ price: 4.0, color: 'rgba(244,63,94,0.55)', lineWidth: 1, lineStyle: LWC.LineStyle.Dashed, axisLabelVisible: true, title: 'HY 4%' });
+        sUs10y.applyOptions({ visible: !!ov.us10y });
+        sHy.applyOptions({ visible: !!ov.hyOas });
+        sCcc.applyOptions({ visible: !!ov.cccOas });
+        sHyg.applyOptions({ visible: !!ov.hygIef });
 
-        // Synced Live Crosshair Readout for BOTH charts
+        macroChartsState.c1 = c1; macroChartsState.c2 = c2; macroChartsState.c3 = c3; macroChartsState.c4 = c4;
+        macroChartsState.s1 = { spy: sSpy, s50, s200, qqq: sQqq, iwm: sIwm, rspSpy: sRsp, sphbSplv: sSphb };
+        macroChartsState.s2 = { netNhNl: sNet, netNhNlMa10: sNetMa };
+        macroChartsState.s3 = { vix: sVix, vixTerm: sVt };
+        macroChartsState.s4 = { us10y: sUs10y, hyOas: sHy, cccOas: sCcc, hygIef: sHyg };
+
+        // Synced Live Crosshair Readout for ALL 4 charts
         const r1El = document.getElementById('macro-c1-readout');
         const r2El = document.getElementById('macro-c2-readout');
+        const r3El = document.getElementById('macro-c3-readout');
+        const r4El = document.getElementById('macro-c4-readout');
         const fmtReadouts = (r) => {
           if (!r) return;
           if (r1El) {
             r1El.innerHTML =
               '<span class="text-slate-400">' + esc(r.d) + '</span> ' +
               'SPY <span class="text-emerald-300 font-bold">$' + r.spy + '</span>' +
-              (r.qqq ? (' · QQQ <span class="text-slate-200">$' + r.qqq + '</span>') : '') +
-              (r.rspSpy ? (' · RSP/SPY <span class="text-amber-300">' + r.rspSpy + '</span>') : '') +
-              (r.sphbSplv ? (' · Risk-On <span class="text-cyan-300">' + r.sphbSplv + '</span>') : '');
+              (r.qqq ? (' · QQQ <span class="text-violet-300 font-bold">$' + r.qqq + '</span>') : '') +
+              (r.iwm ? (' · IWM <span class="text-orange-300 font-bold">$' + r.iwm + '</span>') : '') +
+              (r.rspSpy ? (' · RSP/SPY <span class="text-amber-300">' + r.rspSpy + '</span>') : '');
           }
           if (r2El) {
+            const nv = r.netNhNl;
+            const nCls = nv > 0 ? 'text-emerald-300' : (nv < 0 ? 'text-rose-300' : 'text-slate-300');
             r2El.innerHTML =
               '<span class="text-slate-400">' + esc(r.d) + '</span> ' +
+              '淨新高-新低 <span class="' + nCls + ' font-bold">' + (nv !== null && nv !== undefined ? ((nv > 0 ? '+' : '') + nv) : '—') + '</span>' +
+              ' · 10MA <span class="text-sky-300 font-bold">' + (r.netNhNlMa10 !== null && r.netNhNlMa10 !== undefined ? ((r.netNhNlMa10 > 0 ? '+' : '') + r.netNhNlMa10) : '—') + '</span>';
+          }
+          if (r3El) {
+            r3El.innerHTML =
+              '<span class="text-slate-400">' + esc(r.d) + '</span> ' +
               'VIX <span class="text-amber-300 font-bold">' + (r.vix ?? '—') + '</span>' +
-              ' · VIX/3M <span class="text-cyan-300">' + (r.vixTerm ?? '—') + '</span>' +
-              ' · HY OAS <span class="text-rose-300 font-bold">' + (r.hyOas !== null && r.hyOas !== undefined ? (r.hyOas + '%') : '—') + '</span>' +
-              (r.cccOas !== null && r.cccOas !== undefined ? (' · CCC <span class="text-fuchsia-300">' + r.cccOas + '%</span>') : '');
+              ' · VIX/3M <span class="text-cyan-300 font-bold">' + (r.vixTerm ?? '—') + '</span>';
+          }
+          if (r4El) {
+            r4El.innerHTML =
+              '<span class="text-slate-400">' + esc(r.d) + '</span> ' +
+              '10Y <span class="text-sky-300 font-bold">' + (r.us10y !== null && r.us10y !== undefined ? (r.us10y + '%') : '—') + '</span>' +
+              ' · HY <span class="text-rose-300 font-bold">' + (r.hyOas !== null && r.hyOas !== undefined ? (r.hyOas + '%') : 'N/A') + '</span>' +
+              ' · CCC <span class="text-fuchsia-300">' + (r.cccOas !== null && r.cccOas !== undefined ? (r.cccOas + '%') : 'N/A') + '</span>' +
+              ' · HYG/IEF <span class="text-emerald-300">' + (r.hygIef ?? '—') + '</span>';
           }
         };
         const lastRow = rows[rows.length - 1];
         fmtReadouts(lastRow);
 
+        const allCharts = [c1, c2, c3, c4];
         const onMove = (param) => {
           if (!param || !param.time) { fmtReadouts(lastRow); return; }
           const hit = rowMap.get(param.time);
           if (hit) fmtReadouts(hit);
         };
-        c1.subscribeCrosshairMove(onMove);
-        c2.subscribeCrosshairMove(onMove);
+        allCharts.forEach(c => c.subscribeCrosshairMove(onMove));
 
-        // Bidirectional Time-Scale Sync with re-entrancy guard
+        // 4-Way Time-Scale Sync with re-entrancy guard
         let syncing = false;
-        c1.timeScale().subscribeVisibleLogicalRangeChange(range => {
-          if (syncing || !range) return;
-          syncing = true;
-          try { c2.timeScale().setVisibleLogicalRange(range); } catch (e) {}
-          syncing = false;
-        });
-        c2.timeScale().subscribeVisibleLogicalRangeChange(range => {
-          if (syncing || !range) return;
-          syncing = true;
-          try { c1.timeScale().setVisibleLogicalRange(range); } catch (e) {}
-          syncing = false;
+        allCharts.forEach((src, idx) => {
+          src.timeScale().subscribeVisibleLogicalRangeChange(range => {
+            if (syncing || !range) return;
+            syncing = true;
+            allCharts.forEach((dst, j) => {
+              if (j !== idx) { try { dst.timeScale().setVisibleLogicalRange(range); } catch (e) {} }
+            });
+            syncing = false;
+          });
         });
 
         applyMacro1yRange(macroChartsState.rangeDays);
 
         if (window.ResizeObserver) {
           macroChartsState.resizeObs = new ResizeObserver(() => {
-            if (macroChartsState.c1 && el1.clientWidth > 50) {
-              macroChartsState.c1.applyOptions({ width: el1.clientWidth, height: el1.clientHeight || 260 });
-            }
-            if (macroChartsState.c2 && el2.clientWidth > 50) {
-              macroChartsState.c2.applyOptions({ width: el2.clientWidth, height: el2.clientHeight || 230 });
-            }
+            const pairs = [[c1, el1, 250], [c2, el2, 200], [c3, el3, 205], [c4, el4, 205]];
+            pairs.forEach(([ch, el, dh]) => {
+              if (ch && el.clientWidth > 50) ch.applyOptions({ width: el.clientWidth, height: el.clientHeight || dh });
+            });
           });
           macroChartsState.resizeObs.observe(el1);
+          macroChartsState.resizeObs.observe(el3);
         }
       }
 
@@ -3754,16 +3869,26 @@
           r.readAsText(f);
         });
 
-        // Step 1 1Y Interactive Macro Charts controls
+        // Step 1 1Y Interactive Macro Charts controls (4 synced charts)
         document.querySelectorAll('.btn-macro-ov').forEach(btn => {
           btn.addEventListener('click', () => {
             const k = btn.dataset.mov;
             macroChartsState.overlays[k] = !macroChartsState.overlays[k];
-            if (macroChartsState.s1[k]) macroChartsState.s1[k].applyOptions({ visible: !!macroChartsState.overlays[k] });
-            if (macroChartsState.s2[k]) macroChartsState.s2[k].applyOptions({ visible: !!macroChartsState.overlays[k] });
+            ['s1', 's2', 's3', 's4'].forEach(sk => {
+              if (macroChartsState[sk] && macroChartsState[sk][k]) {
+                macroChartsState[sk][k].applyOptions({ visible: !!macroChartsState.overlays[k] });
+              }
+            });
             syncMacroOverlayButtons();
           });
         });
+        const btnC1Pct = document.getElementById('btn-macro-c1-pct');
+        if (btnC1Pct) {
+          btnC1Pct.addEventListener('click', () => {
+            macroChartsState.c1PctMode = !macroChartsState.c1PctMode;
+            renderMacro1yCharts();
+          });
+        }
         document.querySelectorAll('.btn-macro-range').forEach(btn => {
           btn.addEventListener('click', () => applyMacro1yRange(parseInt(btn.dataset.mrange, 10) || 255));
         });
