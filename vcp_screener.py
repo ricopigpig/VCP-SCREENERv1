@@ -995,45 +995,45 @@ def build_macro_and_breadth_report(breadth_stats, etf_rotation, env_stats=None):
     if both_bear_no_ftd or any_ftd_failed:
         ftd_code = "CASH_WAIT_FTD"
         ftd_color = "red"
-        ftd_badge = "🛑 觀望防守（未見有效 FTD / FTD 失效）"
-        ftd_band = "0%–20%（其餘現金泊 SGOV）"
-        ftd_cap = 20
-        ftd_summary = f"S&P 500 ({spx_idx_info['ftdLabel']}) • NASDAQ 100 ({qqq_idx_info['ftdLabel']})。雙指數未確立有效 FTD 或已跌穿 FTD 低點，嚴禁重倉進場，耐心等 Day 4+ 放量 ≥+1.25% FTD！"
+        ftd_badge = "🛑 紅燈防守（<50% 敞口 • 可啟動 Stage 3 領先空頭）"
+        ftd_band = "0%–35%（紅燈 <50% • 現金泊 SGOV + 領先空頭對沖）"
+        ftd_cap = 35
+        ftd_summary = f"S&P 500 ({spx_idx_info['ftdLabel']}) • NASDAQ 100 ({qqq_idx_info['ftdLabel']})。紅燈環境多頭壓喺 <50%，並可按紀律啟動 ⚡ Stage 3 領先空頭對沖！"
     elif both_ftd_ok and not dd_elevated and spx_idx_info["above50"] and qqq_idx_info["above50"]:
         ftd_code = "SCALE_UP"
         ftd_color = "green"
-        ftd_badge = "🚀 進場 / 積極加倉（雙指數 FTD/多頭 + 低派貨日）"
-        ftd_band = "75%–100%（FP 1.0% 進攻）"
-        ftd_cap = 100
-        ftd_summary = f"S&P 500 (DD {spx_dd25}日) 與 NASDAQ 100 (DD {qqq_dd25}日) 雙雙站穩 50SMA 且派貨日健康（≤3日），屬於最理想嘅進場與金字塔加碼窗口！"
+        ftd_badge = "🚀 綠燈積極進攻（雙指數多頭 + 低派貨日 • 75%–150%）"
+        ftd_band = "75%–150%（+1.5R 推保本釋放 SDD 後可用槓桿，嚴禁沽空）"
+        ftd_cap = 150
+        ftd_summary = f"S&P 500 (DD {spx_dd25}日) 與 NASDAQ 100 (DD {qqq_dd25}日) 雙雙站穩 50SMA 且派貨日健康（≤3日），屬 75%–150% 進攻窗口；達 +1.5R 即推保本釋放 SDD，+3R 用 10EMA -1.5% 緩衝追蹤！"
     elif any_ftd_confirmed and dd_heavy:
         ftd_code = "ENTER_FTD_CAUTIOUS"
         ftd_color = "yellow"
-        ftd_badge = "⚡ FTD 試水溫進場，但派貨日超標（暫緩重倉加碼）"
-        ftd_band = "30%–45%（HP 0.5% 試倉，待 DD 回落再加碼）"
-        ftd_cap = 45
-        ftd_summary = f"雙指數已見 FTD（SPY 守位 ${spx_idx_info['ftdLow'] or '—'} / QQQ 守位 ${qqq_idx_info['ftdLow'] or '—'}）可分批試探龍頭，但 25D 派貨日偏高（SPX {spx_dd25} 日 / QQQ {qqq_dd25} 日），必須壓住倉位 ≤45% 等舊派貨日滾動過期先加倉！"
+        ftd_badge = "⚡ 黃燈 FTD 試水溫（派貨日偏高 • 50%–65% • 黃燈禁空）"
+        ftd_band = "50%–65%（黃燈精選龍頭，嚴禁主動空個股）"
+        ftd_cap = 65
+        ftd_summary = f"雙指數已見 FTD（SPY 守位 ${spx_idx_info['ftdLow'] or '—'} / QQQ 守位 ${qqq_idx_info['ftdLow'] or '—'}），但 25D 派貨日偏高（SPX {spx_dd25} 日 / QQQ {qqq_dd25} 日），黃燈倉位控制喺 50%–65% 且嚴禁主動做空！"
     elif dd_heavy:
         ftd_code = "REDUCE_DD"
         ftd_color = "orange"
-        ftd_badge = "🟠 派貨日超標警戒（減倉 / 收緊止蝕）"
-        ftd_band = "20%–35%（停止追高，鎖定利潤）"
-        ftd_cap = 35
-        ftd_summary = f"機構派貨日達高危水平（25D: SPX {spx_dd25} 日 / QQQ {qqq_dd25} 日；15D: SPX {spx_dd15} / QQQ {qqq_dd15}），建議主動減倉弱勢股、推高止蝕至保本，切忌在此階段擴大敞口。"
+        ftd_badge = "🟠 紅/橙派貨日超標警戒（<50% 敞口 • 鎖利防守）"
+        ftd_band = "25%–45%（<50% 防守，推保本鎖利）"
+        ftd_cap = 45
+        ftd_summary = f"機構派貨日達高危水平（25D: SPX {spx_dd25} 日 / QQQ {qqq_dd25} 日；15D: SPX {spx_dd15} / QQQ {qqq_dd15}），將敞口壓回 <50%、達 +1.5R 持倉推保本，勿盲目追高。"
     elif any_ftd_confirmed:
         ftd_code = "ENTER_FTD"
         ftd_color = "green"
-        ftd_badge = "🟢 FTD 確認進場訊號（啟動分批建倉 / 加倉）"
-        ftd_band = "50%–75%（見盈利即逐步加碼）"
-        ftd_cap = 75
-        ftd_summary = f"S&P 500 / NASDAQ 100 已觸發有效 FTD 且派貨日受控（SPX {spx_dd25} 日 / QQQ {qqq_dd25} 日），可開始進場佈局 Pass 2 冠軍領袖，並以 FTD 當日低點作大市底線防守！"
+        ftd_badge = "🟢 FTD 確認進場訊號（75%–100% 逐步加碼）"
+        ftd_band = "75%–100%（見 +1.5R 保本即滾動加碼，嚴禁沽空）"
+        ftd_cap = 100
+        ftd_summary = f"S&P 500 / NASDAQ 100 已觸發有效 FTD 且派貨日受控（SPX {spx_dd25} 日 / QQQ {qqq_dd25} 日），可佈局 75%–100% 領袖倉位，並以 FTD 低點作底線防守！"
     else:
         ftd_code = "HOLD_CAUTIOUS"
         ftd_color = "yellow"
-        ftd_badge = "🟡 謹慎輪動（留意派貨日變化）"
-        ftd_band = "40%–65%（HP 0.5% 精選）"
-        ftd_cap = 60
-        ftd_summary = f"S&P 500 (DD {spx_dd25}日) / NASDAQ 100 (DD {qqq_dd25}日) 處於中性輪動期，以個股突破表現決定加倉節奏，若任一指數 DD 升至 6 日即減倉防守。"
+        ftd_badge = "🟡 黃燈謹慎輪動（50%–75% 敞口 • 黃燈禁空）"
+        ftd_band = "50%–75%（精選領袖 +1.5R 推保本，嚴禁主動做空）"
+        ftd_cap = 75
+        ftd_summary = f"S&P 500 (DD {spx_dd25}日) / NASDAQ 100 (DD {qqq_dd25}日) 處於黃燈輪動期，多頭維持 50%–75%（+1.5R 推保本釋放 SDD），2026 回測實證黃燈切勿主動沽空！"
 
     ftd_exposure_signal = {
         "actionCode": ftd_code,
@@ -1045,27 +1045,27 @@ def build_macro_and_breadth_report(breadth_stats, etf_rotation, env_stats=None):
     }
 
     if health_score >= 78 and qt_light == "GREEN":
-        regime, regime_label, exp_cap, sizing = "STRONG_BULL", "🟢 強勢牛市 (Risk-On Expansion)", 100, "FP (1.0%) • SDD 上限 -3%至-5%"
-        directive = f"✅【PM 強勢進攻】Macro Health {health_score}/100 | QT 燈號 {qt_total}/12 ({qt_label})，市寬與信用健康，可積極佈局 Leading 賽道與 RS-Before-Price 龍頭。"
+        regime, regime_label, exp_cap, sizing = "STRONG_BULL", "🟢 強勢綠燈 (75%–150%)", 150, "FP (1.0–1.25%) • SDD 上限 -5% • +1.5R 推保本可開槓桿"
+        directive = f"✅【PM 綠燈進攻】Macro Health {health_score}/100 | QT 燈號 {qt_total}/12 ({qt_label})，倉位區間 75%–150%，達 +1.5R 推保本釋放 SDD 後逐步加碼！"
     elif health_score >= 60 or qt_light == "GREEN":
-        regime, regime_label, exp_cap, sizing = "SELECTIVE_UPTREND", "🟡 結構性牛市 (Selective Uptrend)", 70, "HP (0.5%) 起步 • SDD 上限 -2%至-3%"
-        directive = f"⚡【PM 精選輪動】Macro Health {health_score}/100 | QT 燈號 {qt_total}/12 ({qt_label})，利潤支持利潤，優先揀選 Leading 賽道 + Group Move 龍頭。"
+        regime, regime_label, exp_cap, sizing = "SELECTIVE_UPTREND", "🟢/🟡 偏多輪動 (75%–100%)", 100, "FP (1.0%) • SDD 上限 -3%至-5% • 嚴禁主動沽空"
+        directive = f"⚡【PM 精選輪動】Macro Health {health_score}/100 | QT 燈號 {qt_total}/12 ({qt_label})，優先揀選 Leading 賽道 + RS 領先破頂龍頭。"
     elif health_score >= 42 or qt_light == "YELLOW":
-        regime, regime_label, exp_cap, sizing = "CHOPPY_DIVERGENCE", "🟠 震盪背離市況 (Choppy / Divergence)", 40, "HP (0.5%) 強制半倉 • SDD 上限 -2%"
-        directive = f"⚠️【PM 震盪控倉】Macro Health {health_score}/100 | QT 燈號 {qt_total}/12 ({qt_label})，嚴守 Initial SL / 1.8×ADR 止蝕，見利潤先 De-Risk！"
+        regime, regime_label, exp_cap, sizing = "CHOPPY_DIVERGENCE", "🟡 黃燈輪動控倉 (50%–75%)", 75, "0.75%–0.85% 風險 • SDD 上限 -3% • 黃燈禁空"
+        directive = f"⚠️【PM 黃燈控倉】Macro Health {health_score}/100 | QT 燈號 {qt_total}/12 ({qt_label})，維持 50%–75% 精選多頭，達 +1.5R 推保本釋放 SDD，切勿黃燈主動沽空！"
     else:
-        regime, regime_label, exp_cap, sizing = "BEARISH_STRESS", "🔴 熊市調整 / 信用收緊 (Bearish Defense)", 15, "現金 50–100% • SDD 上限 -1%至-2%"
-        directive = f"🚨【PM 熊市防守】Macro Health {health_score}/100 | QT 燈號 {qt_total}/12 ({qt_label})，保持高現金並監察 FTD 轉勢訊號；嚴格用 QP/HP 試水溫或泊 SGOV。"
+        regime, regime_label, exp_cap, sizing = "BEARISH_STRESS", "🔴 紅燈防守 (<50% 多頭 • 啟動領先空頭)", 35, "多頭 <50% • SDD 上限 -2% • 可開 Stage 3 領先空頭"
+        directive = f"🚨【PM 紅燈防守】Macro Health {health_score}/100 | QT 燈號 {qt_total}/12 ({qt_label})，多頭壓低至 <50%，並可按紀律啟動 ⚡ Stage 3 領先空頭對沖！"
 
     # Bind FTD & Distribution Day Signal directly into final PM Exposure Cap!
     if ftd_code in ("CASH_WAIT_FTD", "REDUCE_DD"):
         exp_cap = min(exp_cap, ftd_cap)
     elif ftd_code == "ENTER_FTD_CAUTIOUS":
-        exp_cap = min(max(exp_cap, 35), ftd_cap)
+        exp_cap = min(max(exp_cap, 50), ftd_cap)
     elif ftd_code == "ENTER_FTD":
-        exp_cap = max(exp_cap, 55)
+        exp_cap = max(exp_cap, 75)
     elif ftd_code == "SCALE_UP":
-        exp_cap = max(exp_cap, 85)
+        exp_cap = max(exp_cap, 125)
     directive = f"{ftd_badge} — {ftd_summary}"
 
     # Curated Market-Wide Technical Analysis & Risk Alerts (consolidated: max 1 crisp line per index + key macro warnings!)

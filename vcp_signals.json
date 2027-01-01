@@ -4,15 +4,15 @@
     "healthScore": 26,
     "regime": "CHOPPY_DIVERGENCE",
     "regimeLabel": "🟠 震盪背離市況 (Choppy / Divergence)",
-    "recommendedExposurePct": 40,
+    "recommendedExposurePct": 75,
     "recommendedSizing": "HP (0.5%) 強制半倉 • SDD 上限 -2%",
     "pmPortfolioDirective": "🟡 謹慎輪動（留意派貨日變化） — S&P 500 (DD 5日) / NASDAQ 100 (DD 4日) 處於中性輪動期，以個股突破表現決定加倉節奏，若任一指數 DD 升至 6 日即減倉防守。",
     "ftdExposureSignal": {
       "actionCode": "HOLD_CAUTIOUS",
       "actionColor": "yellow",
       "actionBadge": "🟡 謹慎輪動（留意派貨日變化）",
-      "suggestedExposureBand": "40%–65%（HP 0.5% 精選）",
-      "suggestedExposurePct": 60,
+      "suggestedExposureBand": "50%–75%（黃燈精選多頭 +1.5R 推保本，嚴禁主動做空）",
+      "suggestedExposurePct": 75,
       "summary": "S&P 500 (DD 5日) / NASDAQ 100 (DD 4日) 處於中性輪動期，以個股突破表現決定加倉節奏，若任一指數 DD 升至 6 日即減倉防守。"
     },
     "taAlerts": [
