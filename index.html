@@ -383,6 +383,12 @@
             <button id="btn-strong-sectors-only" type="button" title="只看 Leading / Improving 強勢與轉強板塊（同時保留 👑 早期領袖股！）" class="px-2 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/40 font-extrabold cursor-pointer">🚀 強勢板塊</button>
             <button id="btn-true-leaders-only" type="button" title="專找早於大市見底、率先創 RS 新高嘅超級領袖股" class="px-2 py-1 rounded-lg bg-purple-500/15 hover:bg-purple-500/25 text-purple-300 border border-purple-500/40 font-extrabold cursor-pointer">👑 早期領袖 (<span id="cnt-leaders">0</span>)</button>
           </div>
+          <div id="short-presets-wrap" class="hidden flex flex-wrap items-center gap-1">
+            <button type="button" data-spreset="ALL" class="short-preset-btn px-2 py-1 rounded-lg bg-rose-500 text-white font-extrabold cursor-pointer">📋 全部空頭 (<span id="cnt-short-all">0</span>)</button>
+            <button type="button" data-spreset="EARLY_S3" title="領先轉折空頭：尚未死亡交叉，首次跌穿 50SMA + 10/21死叉 + RS跌穿20MA + 機構派貨（止蝕緊、盈虧比最高）" class="short-preset-btn px-2 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-400/50 font-extrabold cursor-pointer">⚡ 早期轉弱（Stage 3 領先空頭）(<span id="cnt-short-early">0</span>)</button>
+            <button type="button" data-spreset="WEDGE" title="反彈至 20E/50S 阻力位縮量轉弱" class="short-preset-btn px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-rose-300 font-bold cursor-pointer">🪤 Wedging Up (<span id="cnt-short-wedge">0</span>)</button>
+            <button type="button" data-spreset="STAGE4" title="50SMA < 200SMA 死亡交叉 / LSBF 放量破位" class="short-preset-btn px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold cursor-pointer">💀 死叉 / 破位 (<span id="cnt-short-s4">0</span>)</button>
+          </div>
         </div>
 
         <div id="long-search-wrap" class="flex flex-wrap items-center gap-1.5">
@@ -1255,20 +1261,60 @@
         renderAll();
       }
 
+      let activeShortPreset = 'ALL';
+
+      function isEarlyStage3Short(s) {
+        if (!s) return false;
+        if (s.isEarlyStage3 || s.setupCode === 'EARLY_S3') return true;
+        return String(s.setupName || '').includes('早期轉弱') || String(s.setupName || '').includes('Stage 3');
+      }
+
+      function syncShortPresetButtons() {
+        document.querySelectorAll('.short-preset-btn').forEach(btn => {
+          const p = btn.dataset.spreset;
+          const on = p === activeShortPreset;
+          if (p === 'EARLY_S3') {
+            btn.className = 'short-preset-btn px-2 py-1 rounded-lg border font-extrabold cursor-pointer ' + (on
+              ? 'bg-amber-400 text-slate-950 border-amber-300 shadow-sm'
+              : 'bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border-amber-400/50');
+          } else if (p === 'ALL') {
+            btn.className = 'short-preset-btn px-2 py-1 rounded-lg font-extrabold cursor-pointer ' + (on
+              ? 'bg-rose-500 text-white'
+              : 'bg-slate-800 hover:bg-slate-700 text-slate-200');
+          } else {
+            btn.className = 'short-preset-btn px-2 py-1 rounded-lg font-bold cursor-pointer ' + (on
+              ? 'bg-rose-500 text-white font-extrabold'
+              : 'bg-slate-800 hover:bg-slate-700 text-slate-300');
+          }
+        });
+      }
+
       function renderShortTable() {
         const shorts = (screenerData && screenerData.shortCandidates) || [];
         document.getElementById('cnt-short').textContent = shorts.length;
+        const earlyCnt = shorts.filter(isEarlyStage3Short).length;
+        const wedgeCnt = shorts.filter(s => String(s.setupCode || '') === 'WEDGE' || String(s.setupName || '').includes('Wedging')).length;
+        const s4Cnt = shorts.filter(s => !isEarlyStage3Short(s) && !(String(s.setupCode || '') === 'WEDGE' || String(s.setupName || '').includes('Wedging'))).length;
+        const elAll = document.getElementById('cnt-short-all'); if (elAll) elAll.textContent = shorts.length;
+        const elEarly = document.getElementById('cnt-short-early'); if (elEarly) elEarly.textContent = earlyCnt;
+        const elWedge = document.getElementById('cnt-short-wedge'); if (elWedge) elWedge.textContent = wedgeCnt;
+        const elS4 = document.getElementById('cnt-short-s4'); if (elS4) elS4.textContent = s4Cnt;
+        syncShortPresetButtons();
+
         const tbody = document.getElementById('short-tbody');
         const q = (document.getElementById('f-search').value || '').trim().toUpperCase();
         const filtered = shorts.filter(s => {
           if (activeViewMode === 'GRID' && gridStarredOnly && !starredSet.has(s.ticker)) return false;
+          if (activeShortPreset === 'EARLY_S3' && !isEarlyStage3Short(s)) return false;
+          if (activeShortPreset === 'WEDGE' && !(String(s.setupCode || '') === 'WEDGE' || String(s.setupName || '').includes('Wedging'))) return false;
+          if (activeShortPreset === 'STAGE4' && (isEarlyStage3Short(s) || String(s.setupCode || '') === 'WEDGE' || String(s.setupName || '').includes('Wedging'))) return false;
           return !q || (s.ticker + ' ' + (s.sector || '') + ' ' + (s.setupName || '')).toUpperCase().includes(q);
         });
         lastShortFiltered = filtered;
         if (activeMode === 'SHORT') {
           lastRenderedSymbols = filtered.map(s => s.ticker);
           const showEl = document.getElementById('table-showing-count');
-          if (showEl) showEl.textContent = '顯示 ' + filtered.length + ' 隻沽空候選';
+          if (showEl) showEl.textContent = '顯示 ' + filtered.length + ' / ' + shorts.length + ' 隻沽空候選' + (activeShortPreset === 'EARLY_S3' ? '（⚡ Stage 3 領先轉弱）' : '');
         }
         if (!filtered.length) {
           tbody.innerHTML = '<tr><td colspan="7" class="py-8 text-center text-slate-400">暫無符合條件的沽空候選</td></tr>';
@@ -1276,20 +1322,28 @@
         }
         const dashUrl = getDashUrl();
         tbody.innerHTML = filtered.map(s => {
+          const entryPx = Number(s.shortEntry || s.price || 0);
+          const stopPx = Number(s.shortStop || 0);
+          const stopPct = s.stopDistPct ?? s.shortStopPct ?? 6.0;
+          const rrVal = s.rewardRisk ?? s.rrRatio ?? 2.0;
+          const scoreVal = s.shortScore ?? 75;
+          const volTxt = s.avgVol50M ? (' • Vol ' + s.avgVol50M + 'M') : '';
           const tvUrl = 'https://www.tradingview.com/chart/?symbol=' + encodeURIComponent(s.ticker);
-          const dashHref = dashUrl + (dashUrl.includes('?') ? '&' : '?') + 'side=SHORT&ticker=' + encodeURIComponent(s.ticker) + '&entry=' + encodeURIComponent(s.shortEntry) + '&stop=' + encodeURIComponent(s.shortStop) + '&setup=Short%20Breakdown';
+          const dashHref = dashUrl + (dashUrl.includes('?') ? '&' : '?') + 'side=SHORT&ticker=' + encodeURIComponent(s.ticker) + '&entry=' + encodeURIComponent(entryPx) + '&stop=' + encodeURIComponent(stopPx) + '&setup=' + encodeURIComponent(s.setupName || 'Short Breakdown');
           const vRecS = (validatorDb.stocks && validatorDb.stocks[s.ticker]) || null;
           const sDeathCross = vRecS && vRecS.s50 && vRecS.s200 && vRecS.s50 < vRecS.s200;
           const sShortCross = vRecS && vRecS.e10 && vRecS.e21 && vRecS.e10 < vRecS.e21;
+          const isEarly = isEarlyStage3Short(s);
           return '<tr class="hover:bg-rose-950/20 whitespace-nowrap">' +
             '<td class="py-2.5 px-3"><div class="flex items-center gap-1.5"><a href="' + tvUrl + '" target="_blank" rel="noopener noreferrer" class="font-extrabold text-white hover:text-rose-400 text-sm">' + esc(s.ticker) + '</a>' +
+              (isEarly ? '<span class="px-1.5 py-0.2 rounded bg-amber-500/25 text-amber-200 border border-amber-400/50 text-[9px] font-extrabold" title="尚未死亡交叉，屬 Stage 3 早期領先轉弱">⚡ 領先轉弱</span>' : '') +
               (sDeathCross ? '<span class="px-1.5 py-0.2 rounded bg-rose-500/25 text-rose-200 border border-rose-500/45 text-[9px] font-extrabold" title="50SMA < 200SMA 空頭確認">💀 死亡交叉</span>' : '') +
               (sShortCross ? '<span class="px-1 py-0.2 rounded bg-amber-500/20 text-amber-200 text-[9px] font-bold">📉10/21死叉</span>' : '') +
-            '</div><div class="text-[10px] text-slate-400">' + esc(s.sector || '') + ' • Vol ' + s.avgVol50M + 'M</div></td>' +
-            '<td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 font-bold text-[10px]">' + esc(s.setupName) + '</span><div class="text-[10px] text-slate-400 mt-0.5">Score ' + s.shortScore + '/100</div></td>' +
-            '<td class="py-2.5 px-3 text-right tabular-nums"><div class="text-white font-bold">$' + Number(s.shortEntry).toFixed(2) + '</div><div class="text-[10px] text-rose-400">SL $' + Number(s.shortStop).toFixed(2) + '</div></td>' +
-            '<td class="py-2.5 px-3 text-right tabular-nums"><div class="text-amber-300 font-bold">+' + s.stopDistPct + '%</div><div class="text-[10px] text-emerald-300">' + s.rewardRisk + 'R</div></td>' +
-            '<td class="py-2.5 px-3 text-right tabular-nums font-bold text-emerald-400">$' + Number(s.supportTarget).toFixed(2) + '</td>' +
+            '</div><div class="text-[10px] text-slate-400">' + esc(s.sector || '') + volTxt + '</div></td>' +
+            '<td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded font-bold text-[10px] ' + (isEarly ? 'bg-amber-500/20 text-amber-200 border border-amber-400/40' : 'bg-rose-500/20 text-rose-300') + '">' + esc(s.setupName) + '</span><div class="text-[10px] text-slate-400 mt-0.5">Score ' + scoreVal + '/100</div></td>' +
+            '<td class="py-2.5 px-3 text-right tabular-nums"><div class="text-white font-bold">$' + entryPx.toFixed(2) + '</div><div class="text-[10px] text-rose-400">SL $' + stopPx.toFixed(2) + '</div></td>' +
+            '<td class="py-2.5 px-3 text-right tabular-nums"><div class="text-amber-300 font-bold">+' + stopPct + '%</div><div class="text-[10px] text-emerald-300">' + rrVal + 'R</div></td>' +
+            '<td class="py-2.5 px-3 text-right tabular-nums font-bold text-emerald-400">$' + Number(s.supportTarget || 0).toFixed(2) + '</td>' +
             '<td class="py-2.5 px-3 text-right tabular-nums"><div class="text-rose-300 font-bold">' + s.pctFromHigh + '%</div><div class="text-[10px] text-slate-400">RS ' + (s.rsRating || '—') + '</div></td>' +
             '<td class="py-2.5 px-3 text-center"><div class="inline-flex gap-1"><button type="button" data-chart-sym="' + esc(s.ticker) + '" class="btn-open-chart px-2 py-1 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/35 text-indigo-300 border border-indigo-500/35 text-[10px] font-bold cursor-pointer" title="打開 QTS 互動 K 線圖">📈</button><a href="' + dashHref + '" target="_blank" rel="noopener noreferrer" class="px-2 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/35 text-[10px] font-bold">📊 空單落盤 ↗</a><a href="' + tvUrl + '" target="_blank" rel="noopener noreferrer" class="px-2 py-1 rounded-lg bg-slate-800 text-sky-300 text-[10px] font-bold">TV ↗</a></div></td>' +
           '</tr>';
@@ -2103,7 +2157,9 @@
         document.getElementById('long-table-section').classList.toggle('hidden', !isScreenerTab || activeMode !== 'LONG' || isGrid);
         document.getElementById('long-filters-bar').classList.toggle('hidden', !isScreenerTab || activeMode !== 'LONG' || !advFiltersOpen);
         document.getElementById('long-presets-wrap').classList.toggle('hidden', !isScreenerTab || activeMode !== 'LONG');
-        document.getElementById('long-presets-sep').classList.toggle('hidden', !isScreenerTab || activeMode !== 'LONG');
+        const spWrap = document.getElementById('short-presets-wrap');
+        if (spWrap) spWrap.classList.toggle('hidden', !isScreenerTab || activeMode !== 'SHORT');
+        document.getElementById('long-presets-sep').classList.toggle('hidden', !isScreenerTab || (activeMode !== 'LONG' && activeMode !== 'SHORT'));
         document.getElementById('long-search-wrap').classList.toggle('hidden', !isScreenerTab);
         document.getElementById('f-sort').classList.toggle('hidden', !isScreenerTab || activeMode !== 'LONG');
         document.getElementById('f-mcap').classList.toggle('hidden', !isScreenerTab || activeMode !== 'LONG');
@@ -3768,6 +3824,13 @@
         document.getElementById('btn-mode-validator').addEventListener('click', () => { setActiveModeUI('VALIDATOR'); renderAll(); document.getElementById('val-ticker-input').focus(); });
         document.getElementById('btn-mode-short').addEventListener('click', () => { setActiveModeUI('SHORT'); renderAll(); });
         document.querySelectorAll('.preset-btn').forEach(btn => btn.addEventListener('click', () => applyPreset(btn.dataset.preset)));
+        document.querySelectorAll('.short-preset-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            activeShortPreset = btn.dataset.spreset || 'ALL';
+            setActiveModeUI('SHORT');
+            renderAll();
+          });
+        });
         document.getElementById('btn-rs90-only').addEventListener('click', () => {
           const rsSel = document.getElementById('f-rs');
           const cur = parseInt(rsSel.value, 10) || 0;

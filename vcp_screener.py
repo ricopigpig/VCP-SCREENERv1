@@ -1899,14 +1899,35 @@ def evaluate_stock_and_collect_breadth(df, sym, sp500_set, ndx100_set, spy_ret_3
                 (cur_close < prev_close or closing_range <= 0.40)
             )
 
-            # Setup 3: Stage 4 Death Cross / Bearish MA Breakdown (catches megacaps like AAPL/MU/GOOG!)
+            # Setup 0: Early Stage 3 Leading Deterioration (BEFORE lagging 50/200 Death Cross!)
+            early_s3_hit = bool(
+                sma50 >= sma200 * 0.98 and
+                -28.0 <= pct_from_high <= -4.0 and
+                sma50 * 0.88 <= cur_close < sma50 and
+                ema10 < ema21 and
+                ud_vol_ratio < 0.95 and
+                rs_alpha < -2.0
+            )
+
+            # Setup 3: Stage 4 Death Cross / Bearish MA Breakdown (catches megacaps like MU/GOOG)
             stage4_hit = bool(
                 is_death_cross and cur_close < sma50 and cur_close < ema21 and
                 ema10 < ema21 and ud_vol_ratio < 0.98 and rs_alpha < -2.0
             )
 
-            if lsbf_hit or wedge_hit or stage4_hit:
-                setup_label = "LSBF (50SMA 放量破位)" if lsbf_hit else ("Wedging Up (阻力位反抽轉弱)" if wedge_hit else "Stage 4 死亡交叉空頭")
+            if early_s3_hit or lsbf_hit or wedge_hit or stage4_hit:
+                if early_s3_hit:
+                    setup_code = "EARLY_S3"
+                    setup_label = "⚡ 早期轉弱 (Stage 3 領先)"
+                elif lsbf_hit:
+                    setup_code = "LSBF"
+                    setup_label = "LSBF (50SMA 放量破位)"
+                elif wedge_hit:
+                    setup_code = "WEDGE"
+                    setup_label = "Wedging Up (阻力位反抽轉弱)"
+                else:
+                    setup_code = "STAGE4"
+                    setup_label = "Stage 4 死亡交叉空頭"
                 res_high_5d = safe_float(high.tail(5).max(), cur_close * 1.04)
                 short_stop = round(min(res_high_5d * 1.005, cur_close * 1.08), 2)
                 short_stop_pct = round(((short_stop - cur_close) / cur_close) * 100.0, 2) if cur_close > 0 else 6.0
@@ -1932,8 +1953,10 @@ def evaluate_stock_and_collect_breadth(df, sym, sp500_set, ndx100_set, spy_ret_3
                         "udVolRatio": ud_vol_ratio,
                         "closingRange": round(closing_range * 100.0, 1),
                         "avgVol50M": round(avg_vol_50 / 1e6, 2),
+                        "setupCode": setup_code,
+                        "isEarlyStage3": bool(early_s3_hit),
                         "setupName": setup_label,
-                        "shortScore": int(min(99, max(40, 62 + (15 if lsbf_hit else (12 if stage4_hit else 8)) + (10 if cur_close < sma200 else 0) + (8 if ud_vol_ratio < 0.85 else 0) + (6 if rr_short >= 2.0 else 0))))
+                        "shortScore": int(min(99, max(40, 62 + (16 if early_s3_hit else (15 if lsbf_hit else (12 if stage4_hit else 8))) + (10 if cur_close < sma200 else 0) + (8 if ud_vol_ratio < 0.85 else 0) + (6 if rr_short >= 2.0 else 0))))
                     }
 
     # ==================== LONG CANDIDATE EVALUATION ====================
