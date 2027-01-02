@@ -2166,8 +2166,13 @@ TSLA, 345.80
           const ql = (m && m.qtLight) || null;
           const light = (ql && ql.light) || 'YELLOW';
           const maxSddCap = light === 'GREEN' ? 5.0 : (light === 'RED' ? 2.0 : 3.0);
-          const lightLbl = light === 'GREEN' ? '🟢 綠燈 (75–150%)' : (light === 'RED' ? '🔴 紅燈 (<50%)' : '🟡 黃燈 (50–75%)');
-          const sigExpCap = light === 'GREEN' ? 150 : (light === 'RED' ? 45 : 75);
+          const lightLbl = light === 'GREEN' ? '🟢 綠燈 (75–100%)' : (light === 'RED' ? '🔴 紅燈 (<50%)' : '🟡 黃燈 (50–75%)');
+          // Single source of truth: honour Screener's combined QT + FTD + Distribution Day cap!
+          const sigExpCap = (m && typeof m.recommendedExposurePct === 'number')
+            ? m.recommendedExposurePct
+            : ((m && m.ftdExposureSignal && typeof m.ftdExposureSignal.suggestedExposurePct === 'number')
+              ? m.ftdExposureSignal.suggestedExposurePct
+              : (light === 'GREEN' ? 100 : (light === 'RED' ? 35 : 75)));
 
           // 1. Invalid stop direction
           if (entry > 0 && sl > 0 && !validStop) {
@@ -2211,13 +2216,13 @@ TSLA, 345.80
             const newExp100 = newTotalExp * 100;
             if (light === 'RED' && newExp100 > sigExpCap) {
               alerts.push({ sev: 'critical', tag: `🚨 紅燈超倉警戒 (${newExp100.toFixed(1)}% > 紅燈上限 <50%)`, msg: `大市處於 🔴 紅燈防守環境，多頭總敞口必須壓喺 <50%（建議 ≤${sigExpCap}%），其餘現金泊 SGOV 或用 Stage 3 領先空頭對沖。` });
-            } else if (light === 'GREEN' && newExp100 > 100 && newExp100 <= 150) {
-              alerts.push({ sev: 'warn', tag: `⚡ 綠燈槓桿區間 (${newExp100.toFixed(1)}% / 上限 150%)`, msg: `已進入綠燈 100%–150% 槓桿區！請確認手頭原有持倉已有 ≥2 隻達 +1.5R 推保本釋放 SDD，切勿全倉未保本直衝 1.5x。` });
+            } else if (light === 'GREEN' && newExp100 > 100) {
+              alerts.push({ sev: 'warn', tag: `⚡ 綠燈槓桿區間 (${newExp100.toFixed(1)}% > 100% 預設上限)`, msg: `樣本外驗證預設無槓桿較穩健；若動用槓桿，請確保手頭已有 ≥2 隻達 +1.5R 推保本釋放 SDD。` });
             } else if (newExp100 > sigExpCap + 1) {
-              alerts.push({ sev: 'warn', tag: `⚠️ 股票總敞口超出市況上限 (${newExp100.toFixed(1)}% > ${sigExpCap}%)`, msg: `當前大市（${lightLbl}）建議總倉位不超過 ${sigExpCap}%，繼續加倉將令回調波動過大。` });
+              alerts.push({ sev: 'warn', tag: `⚠️ 股票總敞口超出市況上限 (${newExp100.toFixed(1)}% > ${sigExpCap}%)`, msg: `當前大市（${lightLbl} / FTD+派貨日綜合上限 ${sigExpCap}%）建議不超過 ${sigExpCap}%，繼續加倉將令回調波動過大。` });
             }
           } else if (isShort && light !== 'RED') {
-            alerts.push({ sev: 'warn', tag: `⚠️ ${lightLbl} 禁空提醒（2026 回測鐵律）`, msg: `2026 全年實測證明「黃燈開空單勝率僅 29.7%、拖累回報」，建議留待 🔴 紅燈先主動開 ⚡ Stage 3 領先空頭！` });
+            alerts.push({ sev: 'warn', tag: `⚠️ ${lightLbl} 禁空提醒`, msg: `黃/綠燈環境暫不建議主動空個股，建議留待 🔴 紅燈（大市轉弱）先啟動 ⚡ Stage 3 領先空頭。` });
           }
 
           // 6. Single Stock Over-Concentration (>25% NAV)
@@ -2320,7 +2325,7 @@ TSLA, 345.80
           } else if (already2r && openR >= 2.0 && !alreadyS1) {
             profitBadgeHtml = '<div class="mt-0.5"><span class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-emerald-600 dark:text-emerald-400 text-[9px] font-bold" title="已完成 2R 減倉，≥3R 用 10EMA -1.5% 緩衝追蹤食大浪">✓ 已2R減倉 (待3R)</span></div>';
           } else if (openR >= 1.5 && canMoveToBe) {
-            profitBadgeHtml = '<div class="mt-0.5"><span class="px-1.5 py-0.5 rounded bg-sky-500/25 text-sky-700 dark:text-sky-200 border border-sky-400/50 text-[9px] font-extrabold" title="2026 回測甜蜜點：達 +1.5R 立即推 Trail SL 至保本 BE，釋放 100% SDD 額度滾雪球！">⚡ ≥1.5R 推BE釋放SDD</span></div>';
+            profitBadgeHtml = '<div class="mt-0.5"><span class="px-1.5 py-0.5 rounded bg-sky-500/25 text-sky-700 dark:text-sky-200 border border-sky-400/50 text-[9px] font-extrabold" title="達 +1.5R 可考慮推 Trail SL 至保本 BE，釋放本金 SDD 額度">⚡ ≥1.5R 推BE釋放SDD</span></div>';
           } else if (openR >= 1.5 && !already2r) {
             profitBadgeHtml = '<div class="mt-0.5"><span class="px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-600 dark:text-sky-300 text-[9px] font-bold" title="已保本釋放 SDD，準備 +2R 減倉 1/3">✓ 已保本 (近2R)</span></div>';
           }

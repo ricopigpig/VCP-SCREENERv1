@@ -927,10 +927,10 @@ def build_macro_and_breadth_report(breadth_stats, etf_rotation, env_stats=None):
         env_label = "🟡 中性 (Neutral)"
 
     qt_total = idx_trend_score + breadth_score + exit_score + env_score
-    if qt_total <= 5 or (qt_total == 6 and env_score == 1):
+    if qt_total <= 6 or (not spx_idx_info["above50"] and not qqq_idx_info["above50"] and max_dd25 >= 5):
         qt_light, qt_label, cash_range, sdd_cap = "RED", "🔴 紅燈防守 (Conservative)", "50%–100% 現金", "-1% 至 -2% SDD"
     elif qt_total >= 11 or (qt_total == 10 and env_score == 3):
-        qt_light, qt_label, cash_range, sdd_cap = "GREEN", "🟢 綠燈進攻 (Aggressive)", "0%–25% (可開槓桿≤150%)", "-3% 至 -5% SDD"
+        qt_light, qt_label, cash_range, sdd_cap = "GREEN", "🟢 綠燈進攻 (Aggressive)", "0%–25% 現金（預設無槓桿）", "-3% 至 -5% SDD"
     else:
         qt_light, qt_label, cash_range, sdd_cap = "YELLOW", "🟡 黃燈嘗試 (Trial / Profit-Funded)", "25%–50% 現金", "-2% 至 -3% SDD"
 
@@ -1002,10 +1002,10 @@ def build_macro_and_breadth_report(breadth_stats, etf_rotation, env_stats=None):
     elif both_ftd_ok and not dd_elevated and spx_idx_info["above50"] and qqq_idx_info["above50"]:
         ftd_code = "SCALE_UP"
         ftd_color = "green"
-        ftd_badge = "🚀 綠燈積極進攻（雙指數多頭 + 低派貨日 • 75%–150%）"
-        ftd_band = "75%–150%（+1.5R 推保本釋放 SDD 後可用槓桿，嚴禁沽空）"
-        ftd_cap = 150
-        ftd_summary = f"S&P 500 (DD {spx_dd25}日) 與 NASDAQ 100 (DD {qqq_dd25}日) 雙雙站穩 50SMA 且派貨日健康（≤3日），屬 75%–150% 進攻窗口；達 +1.5R 即推保本釋放 SDD，+3R 用 10EMA -1.5% 緩衝追蹤！"
+        ftd_badge = "🚀 綠燈積極進攻（雙指數多頭 + 低派貨日 • 75%–100%）"
+        ftd_band = "75%–100%（預設無槓桿；達 +1.5R 推保本釋放 SDD 後再加碼，嚴禁沽空）"
+        ftd_cap = 100
+        ftd_summary = f"S&P 500 (DD {spx_dd25}日) 與 NASDAQ 100 (DD {qqq_dd25}日) 雙雙站穩 50SMA 且派貨日健康（≤3日），屬 75%–100% 進攻窗口；達 +1.5R 即推保本釋放 SDD，+3R 用 10EMA -1.0%～-1.5% 緩衝追蹤！"
     elif any_ftd_confirmed and dd_heavy:
         ftd_code = "ENTER_FTD_CAUTIOUS"
         ftd_color = "yellow"
@@ -1045,14 +1045,14 @@ def build_macro_and_breadth_report(breadth_stats, etf_rotation, env_stats=None):
     }
 
     if health_score >= 78 and qt_light == "GREEN":
-        regime, regime_label, exp_cap, sizing = "STRONG_BULL", "🟢 強勢綠燈 (75%–150%)", 150, "FP (1.0–1.25%) • SDD 上限 -5% • +1.5R 推保本可開槓桿"
-        directive = f"✅【PM 綠燈進攻】Macro Health {health_score}/100 | QT 燈號 {qt_total}/12 ({qt_label})，倉位區間 75%–150%，達 +1.5R 推保本釋放 SDD 後逐步加碼！"
+        regime, regime_label, exp_cap, sizing = "STRONG_BULL", "🟢 強勢綠燈 (75%–100%)", 100, "FP (1.0–1.25%) • SDD 上限 -5% • 預設無槓桿"
+        directive = f"✅【PM 綠燈進攻】Macro Health {health_score}/100 | QT 燈號 {qt_total}/12 ({qt_label})，倉位區間 75%–100%，達 +1.5R 推保本釋放 SDD 後逐步加碼！"
     elif health_score >= 60 or qt_light == "GREEN":
         regime, regime_label, exp_cap, sizing = "SELECTIVE_UPTREND", "🟢/🟡 偏多輪動 (75%–100%)", 100, "FP (1.0%) • SDD 上限 -3%至-5% • 嚴禁主動沽空"
         directive = f"⚡【PM 精選輪動】Macro Health {health_score}/100 | QT 燈號 {qt_total}/12 ({qt_label})，優先揀選 Leading 賽道 + RS 領先破頂龍頭。"
     elif health_score >= 42 or qt_light == "YELLOW":
         regime, regime_label, exp_cap, sizing = "CHOPPY_DIVERGENCE", "🟡 黃燈輪動控倉 (50%–75%)", 75, "0.75%–0.85% 風險 • SDD 上限 -3% • 黃燈禁空"
-        directive = f"⚠️【PM 黃燈控倉】Macro Health {health_score}/100 | QT 燈號 {qt_total}/12 ({qt_label})，維持 50%–75% 精選多頭，達 +1.5R 推保本釋放 SDD，切勿黃燈主動沽空！"
+        directive = f"⚠️【PM 黃燈控倉】Macro Health {health_score}/100 | QT 燈號 {qt_total}/12 ({qt_label})，維持 50%–75% 精選多頭，達 +1.5R 推保本釋放 SDD，黃燈暫不主動沽空！"
     else:
         regime, regime_label, exp_cap, sizing = "BEARISH_STRESS", "🔴 紅燈防守 (<50% 多頭 • 啟動領先空頭)", 35, "多頭 <50% • SDD 上限 -2% • 可開 Stage 3 領先空頭"
         directive = f"🚨【PM 紅燈防守】Macro Health {health_score}/100 | QT 燈號 {qt_total}/12 ({qt_label})，多頭壓低至 <50%，並可按紀律啟動 ⚡ Stage 3 領先空頭對沖！"
@@ -1063,9 +1063,11 @@ def build_macro_and_breadth_report(breadth_stats, etf_rotation, env_stats=None):
     elif ftd_code == "ENTER_FTD_CAUTIOUS":
         exp_cap = min(max(exp_cap, 50), ftd_cap)
     elif ftd_code == "ENTER_FTD":
-        exp_cap = max(exp_cap, 75)
-    elif ftd_code == "SCALE_UP":
-        exp_cap = max(exp_cap, 125)
+        exp_cap = min(max(exp_cap, 75), ftd_cap)
+    elif ftd_code == "SCALE_UP" and qt_light == "GREEN":
+        exp_cap = max(exp_cap, 100)
+    else:
+        exp_cap = min(exp_cap, ftd_cap)
     directive = f"{ftd_badge} — {ftd_summary}"
 
     # Curated Market-Wide Technical Analysis & Risk Alerts (consolidated: max 1 crisp line per index + key macro warnings!)
@@ -1900,13 +1902,29 @@ def evaluate_stock_and_collect_breadth(df, sym, sp500_set, ndx100_set, spy_ret_3
             )
 
             # Setup 0: Early Stage 3 Leading Deterioration (BEFORE lagging 50/200 Death Cross!)
+            # Compute causal RS line vs 20MA early-inflection flag directly here
+            rs_below_ma20_early = False
+            if spy_close_norm is not None:
+                try:
+                    c_rs_e = close.copy()
+                    if getattr(c_rs_e.index, "tz", None) is not None:
+                        c_rs_e.index = c_rs_e.index.tz_localize(None)
+                    c_rs_e.index = pd.to_datetime(c_rs_e.index).normalize()
+                    c_rs_e = c_rs_e[~c_rs_e.index.duplicated(keep="last")]
+                    aligned_e = pd.concat([c_rs_e.rename("s"), spy_close_norm.rename("b")], axis=1).dropna()
+                    if len(aligned_e) >= 25:
+                        rsl_e = aligned_e["s"] / aligned_e["b"].replace(0, np.nan)
+                        rs_below_ma20_early = bool(float(rsl_e.iloc[-1]) < float(rsl_e.rolling(20).mean().iloc[-1]))
+                except Exception:
+                    pass
+
             early_s3_hit = bool(
                 sma50 >= sma200 * 0.98 and
                 -28.0 <= pct_from_high <= -4.0 and
                 sma50 * 0.88 <= cur_close < sma50 and
                 ema10 < ema21 and
                 ud_vol_ratio < 0.95 and
-                rs_alpha < -2.0
+                (rs_below_ma20_early and rs_alpha < -2.0)
             )
 
             # Setup 3: Stage 4 Death Cross / Bearish MA Breakdown (catches megacaps like MU/GOOG)
@@ -1915,13 +1933,13 @@ def evaluate_stock_and_collect_breadth(df, sym, sp500_set, ndx100_set, spy_ret_3
                 ema10 < ema21 and ud_vol_ratio < 0.98 and rs_alpha < -2.0
             )
 
-            if early_s3_hit or lsbf_hit or wedge_hit or stage4_hit:
-                if early_s3_hit:
-                    setup_code = "EARLY_S3"
-                    setup_label = "⚡ 早期轉弱 (Stage 3 領先)"
-                elif lsbf_hit:
+            if lsbf_hit or early_s3_hit or wedge_hit or stage4_hit:
+                if lsbf_hit:
                     setup_code = "LSBF"
                     setup_label = "LSBF (50SMA 放量破位)"
+                elif early_s3_hit:
+                    setup_code = "EARLY_S3"
+                    setup_label = "⚡ 早期轉弱 (Stage 3 領先)"
                 elif wedge_hit:
                     setup_code = "WEDGE"
                     setup_label = "Wedging Up (阻力位反抽轉弱)"
@@ -1929,14 +1947,16 @@ def evaluate_stock_and_collect_breadth(df, sym, sp500_set, ndx100_set, spy_ret_3
                     setup_code = "STAGE4"
                     setup_label = "Stage 4 死亡交叉空頭"
                 res_high_5d = safe_float(high.tail(5).max(), cur_close * 1.04)
-                short_stop = round(min(res_high_5d * 1.005, cur_close * 1.08), 2)
+                # Keep TRUE structural resistance stop (do NOT silently clip to +8% in mid-air!)
+                short_stop = round(res_high_5d * 1.005, 2)
                 short_stop_pct = round(((short_stop - cur_close) / cur_close) * 100.0, 2) if cur_close > 0 else 6.0
+                wide_short_stop_warn = bool(short_stop_pct > 8.0)
                 sup_60d = round(safe_float(low.tail(60).min(), cur_close * 0.85), 2)
                 if sup_60d >= cur_close * 0.97:
                     sup_60d = round(cur_close * 0.88, 2)
                 reward_pct = round(((cur_close - sup_60d) / cur_close) * 100.0, 2) if cur_close > 0 else 10.0
                 rr_short = round(reward_pct / max(short_stop_pct, 0.5), 2)
-                if 1.2 <= short_stop_pct <= 9.5:
+                if 1.2 <= short_stop_pct <= 12.0:
                     short_cand = {
                         "ticker": sym,
                         "inSP500": bool(sym in sp500_set),
@@ -1945,11 +1965,13 @@ def evaluate_stock_and_collect_breadth(df, sym, sp500_set, ndx100_set, spy_ret_3
                         "shortEntry": round(cur_close, 2),
                         "shortStop": short_stop,
                         "stopDistPct": short_stop_pct,
+                        "wideShortStopWarning": wide_short_stop_warn,
                         "supportTarget": sup_60d,
                         "rewardRisk": rr_short,
                         "pctFromHigh": round(pct_from_high, 1),
                         "priorRunupPct": round((prior_runup - 1.0) * 100.0, 0),
                         "rsAlpha": round(rs_alpha, 1),
+                        "rsBelowMa20": rs_below_ma20_early,
                         "udVolRatio": ud_vol_ratio,
                         "closingRange": round(closing_range * 100.0, 1),
                         "avgVol50M": round(avg_vol_50 / 1e6, 2),
@@ -2109,14 +2131,14 @@ def evaluate_stock_and_collect_breadth(df, sym, sp500_set, ndx100_set, spy_ret_3
         cur_close > sma200 and cur_close > sma50 and cur_close > 1.0 and
         pct_from_high >= -20.0 and avg_vol_60 >= 500_000 and vol_1m_pct > 3.0
     )
-    # 2. DAILY-THEME (QTS Screener 2: >EMA21, Vol1W>3.5%, DollarVol>$50M, ADR>4%)
+    # 2. DAILY-THEME (QTS Screener 2: >EMA21 & >SMA50, Vol1W>3.5%, DollarVol>$50M, ADR>4%)
     daily_theme_tech = bool(
-        cur_close > ema21 and vol_1w_pct > 3.5 and
+        cur_close > ema21 and cur_close > sma50 and vol_1w_pct > 3.5 and
         max(dollar_vol_today, dollar_vol_50) >= 50_000_000 and adr_pct > 4.0
     )
-    # 3. QTS-RS Leader (QTS Screener 3: >SMA200, AvgVol60D>500K, DollarVol>$50M, ADR>4%)
+    # 3. QTS-RS Leader (QTS Screener 3: >SMA50 & >SMA200, AvgVol60D>500K, DollarVol>$50M, ADR>4%)
     qts_rs_tech = bool(
-        cur_close > sma200 and avg_vol_60 >= 500_000 and
+        cur_close > sma50 and cur_close > sma200 and avg_vol_60 >= 500_000 and
         max(dollar_vol_today, dollar_vol_50) >= 50_000_000 and adr_pct > 4.0
     )
     # 4. PURE ALPHA (2025: >SMA21 & SMA50, AvgVol50>=50K, UD>=1.5; RS>=89 & A/D=A checked post-rank)
@@ -2845,7 +2867,7 @@ def run_screener():
         pass_fac_tech = bool(c["qtsFactorTech"] and rs_r >= 75)
         pass_meta_rs = bool(c.get("metaRsTech") and (rs_r >= 85 or (c.get("rs3mNewHigh") and c.get("rsSpxSlope20d", 0) >= 3.0)))
 
-        if not (pass_fac_tech or pass_dt_tech or pass_rs_tech or pass_pa_tech or pass_vcp_tech or pass_meta_rs or c["isBgu"] or c["isMonsterGap"]):
+        if not (pass_fac_tech or pass_dt_tech or pass_rs_tech or pass_pa_tech or pass_vcp_tech or pass_meta_rs or ((c["isBgu"] or c["isMonsterGap"]) and rs_r >= 70)):
             continue
 
         c["_passFacTech"] = pass_fac_tech
